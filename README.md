@@ -2,7 +2,7 @@
 
 **A esta hora, en otra ciudad.**
 
-Horizonte permite recorrer diez destinos de América desde Gran San Juan, descubrir sus FM y guardar favoritas. Al cambiar de ciudad se conserva la selección del reproductor. Esta primera entrega es una **demostración sin audio**. Las frecuencias son ilustrativas.
+Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan y consultar candidatas FM en Radio Browser. Diez destinos también tienen una selección de muestra con favoritos. Al cambiar de ciudad se conserva la selección del reproductor. Esta primera entrega es una **demostración sin audio**. Las frecuencias son ilustrativas.
 
 ![Horizonte en Gran San Juan](docs/horizonte.png)
 
@@ -42,7 +42,7 @@ Next.js App Router y React con TypeScript estricto, Tailwind CSS y Motion. El co
 
 El mapa se carga a pedido. Usa coordenadas regionales, zoom máximo 10 y relieve sin edificios ni calles. Durante la instalación se copia el worker de MapLibre desde la dependencia fijada. No se necesita PostgreSQL.
 
-Las siguientes etapas incluyen el índice geográfico continental, el adaptador Radio Browser, una integración de señales autorizadas y la localización en inglés y portugués. La muestra actual no representa la cobertura final.
+Las siguientes etapas incluyen agrupación de destinos en el mapa, integración de señales autorizadas y localización en inglés y portugués.
 
 ## Licencias
 
@@ -51,3 +51,14 @@ Código bajo [MIT](LICENSE). Fotografías, fuente y cartografía tienen [licenci
 ## Índice de América
 
 Buscar y Ver todas consultan GET /api/locations con q, country (ISO), offset y limit (1–50). El índice se sirve desde archivos por país. Para actualizarlo con red y tar compatible con ZIP, ejecutar npm run geo:refresh. El comando lee GeoNames cities500, Georef y Census 2025. La deduplicación por nombre normalizado y proximidad es aproximada. La selección adicional se conserva bajo arias.location. Ver CREDITS.md.
+
+## Directorio FM
+
+La selección de muestra mantiene los controles simulados. Debajo, Radio Browser muestra metadatos actuales separados de las muestras. El navegador nunca recibe una URL de reproducción de estas rutas. La proximidad y los nombres son indicios, no prueban que una emisora sea local. Se puede ampliar la consulta a una región. La ubicación de las radios no siempre está disponible.
+
+- GET /api/stations?city=g3837213 acepta scope=region para ampliar la búsqueda. Usar el valor next como offset de la página siguiente. Se fusionan y deduplican por UUID las consultas de cada lote.
+- GET /api/stations/{uuid} consulta una ficha FM por su identificador.
+- GET /api/search?q=WNYC combina lugares y emisoras. El país ISO es opcional. Las búsquedas se demoran 300 ms y se cancelan al cambiar de texto.
+- Revalidación de metadatos en 15 minutos, hasta 8 segundos por intento con una segunda consulta al grupo DNS del proveedor. Puede resolver al mismo servidor. El directorio puede devolver resultados parciales. Una caída no impide navegar las ciudades.
+
+Los códigos HTTP 400, 404 y 503 indican consulta inválida, ficha ausente y proveedor inaccesible. Sincronizar el índice solo mediante el comando documentado. No almacenar señales ni credenciales.

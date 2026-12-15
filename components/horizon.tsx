@@ -22,7 +22,8 @@ import dynamic from "next/dynamic";
 import { neighbors, search, type Catalog, type City, type Station } from "@/lib/catalog";
 import { reducer, restore, serialize, storageKey } from "@/lib/preferences";
 import { PlaceSearch } from "./place-search";
-import { describe, type Place } from "@/lib/geography";
+import { Directory } from "./directory";
+import { featured, describe, type Place } from "@/lib/geography";
 const RegionMap = dynamic(() => import("./region-map"), {
   ssr: false,
   loading: () => <p>Preparando el mapa…</p>,
@@ -70,6 +71,8 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const city = extra ?? cities.find((c) => c.id === state.city)!;
   const destinations = extra ? [extra, ...cities] : cities;
   function selectPlace(p: Place) {
+    const known = cities.find((c) => featured[c.id] === p.id);
+    if (known) return visit(known);
     restoringRef.current = false;
     dialog.current?.close();
     try {
@@ -298,11 +301,9 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           <div className="wrap columns">
             <section>
               <h2 id="stations" tabIndex={-1}>
-                Radios locales
+                {extra ? "Radios locales" : "Radios de muestra"}
               </h2>
-              {extra && (
-                <p className="py-4 text-muted">Sin emisoras de muestra para esta ciudad.</p>
-              )}
+
               <ul>
                 {city.stations.map((s) => {
                   const fav = state.favorites.includes(s.id),
@@ -336,6 +337,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   );
                 })}
               </ul>
+              <Directory key={city.id} city={featured[city.id] ?? city.id} />
             </section>
             <section>
               <div className="flex justify-between items-center">
@@ -436,7 +438,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             <RegionMap cities={destinations} city={city} visit={visit} />
           ) : (
             <>
-              {panel !== "Favoritas" && (
+              {panel && panel !== "Favoritas" && (
                 <input
                   type="search"
                   autoComplete="off"
@@ -460,15 +462,25 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   <span>
                     {station ? station.name + " · " + station.frequency + " FM" : c.name}
                     <small>
-                      {station ? c.name + " · " : ""}
+                      {station ? "Muestra · " + c.name + " · " : ""}
                       {c.country}
                     </small>
                   </span>
                   {station && <PlayIcon on={state.active && station.id === state.station} />}
                 </button>
               ))}
-              {panel !== "Favoritas" && (
-                <PlaceSearch key={query} query={query} select={selectPlace} />
+              {panel && panel !== "Favoritas" && (
+                <>
+                  <PlaceSearch
+                    exclude={results.map((r) => featured[r.city.id])}
+                    key={query}
+                    query={query}
+                    select={selectPlace}
+                  />
+                  {query.trim().length >= 2 && (
+                    <Directory key={"radios-" + query} query={query.trim()} />
+                  )}
+                </>
               )}
             </>
           )}

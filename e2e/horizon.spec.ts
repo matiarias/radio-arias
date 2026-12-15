@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
+  await page.route("**/api/stations?*", (route) =>
+    route.fulfill({ json: { items: [], next: null } }),
+  );
+  await page.route("**/api/search?*", (route) =>
+    route.fulfill({ json: { stations: { items: [], more: false } } }),
+  );
   await page.goto("/");
   await expect(page.locator("time").first()).toHaveText(/\d\d:\d\d/);
 });
@@ -25,7 +31,7 @@ test("explore independently, restore paused and return to station", async ({ pag
   await expect(page.locator("audio")).toHaveCount(0);
 });
 test("search by keyboard, disambiguate and recover from no results", async ({ page }) => {
-  await page.getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).press("Enter");
   const input = page.getByRole("searchbox");
   await expect(input).toBeFocused();
   await input.fill("zzz");

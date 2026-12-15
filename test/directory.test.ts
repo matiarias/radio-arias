@@ -1,0 +1,58 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { classify, merge } from "@/lib/directory";
+import { directory, findStations } from "@/lib/radio-browser";
+import { placeById } from "@/lib/locations";
+const sj = placeById("g3837213")!;
+const row = {
+  stationuuid: "582c9d03-8af4-49ac-a1b1-8f019920ca13",
+  countrycode: "AR",
+  name: "FM San Juan 91.7",
+  state: "San Juan",
+  url_resolved: "https://example.org/live",
+  lastcheckok: 1,
+};
+afterEach(() => vi.unstubAllGlobals());
+it("distinguishes region, text, generic coordinates and weak evidence", () => {
+  const result = classify(row, sj);
+  expect(result).toMatchObject({ match: "name", frequency: 91.7, secure: true });
+  expect(result).not.toHaveProperty("url_resolved");
+  expect(merge([result, null, result])).toHaveLength(1);
+  expect(classify({ ...row, name: "FM Jáchal" }, sj)).toBeNull();
+  expect(classify({ ...row, name: "FM Jáchal" }, sj, true)?.match).toBe("region");
+  expect(classify({ ...row, name: "AM 1020" }, sj)).toBeNull();
+  expect(
+    classify({ ...row, name: "Radio 89.3", geo_lat: -31.54, geo_long: -68.52 }, sj)?.explicit,
+  ).toBe(false);
+  expect(
+    classify(
+      { ...row, name: "FM 93.7", countrycode: "US", geo_lat: 40.7128, geo_long: -74.006 },
+      placeById("g5101798"),
+    ),
+  ).toBeNull();
+  expect(classify({ ...row, stationuuid: "invalid" })).toBeNull();
+});
+it("merges partial pages and retries the provider", async () => {
+  const mock = vi.fn(async (url: string) => {
+    if (url.includes("geo_lat")) throw Error("offline");
+    return Response.json([row]);
+  });
+  vi.stubGlobal("fetch", mock);
+  const response = await directory(sj, false, 0, 20);
+  expect(response.partial).toBe(true);
+  expect(response.items).toHaveLength(1);
+  expect(mock).toHaveBeenCalledTimes(4);
+});
+it("distinguishes empty results from outages", async () => {
+  vi.stubGlobal("fetch", async () => Response.json([]));
+  expect((await directory(sj, false, 0, 20)).items).toEqual([]);
+  vi.stubGlobal("fetch", async () => Response.json({}, { status: 503 }));
+  await expect(directory(sj, false, 0, 20)).rejects.toThrow();
+});
+it("omits empty country filters for name search", async () => {
+  const mock = vi.fn(async (url: string) => {
+    expect(new URL(url).searchParams.has("countrycode")).toBe(false);
+    return Response.json([row]);
+  });
+  vi.stubGlobal("fetch", mock);
+  expect((await findStations("FM", "", 0, 20)).items).toHaveLength(1);
+});

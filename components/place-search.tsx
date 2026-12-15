@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { FiMapPin } from "react-icons/fi";
-import { describe, featured, type Place } from "@/lib/geography";
-export function PlaceSearch({ query, select }: { query: string; select: (p: Place) => void }) {
+import { describe, type Place } from "@/lib/geography";
+export function PlaceSearch({
+  query,
+  select,
+  exclude,
+}: {
+  exclude: string[];
+  query: string;
+  select: (p: Place) => void;
+}) {
   const [offset, setOffset] = useState(0);
   const [page, setPage] = useState<{ items: Place[]; total: number }>();
   const [error, setError] = useState(false);
@@ -32,14 +40,14 @@ export function PlaceSearch({ query, select }: { query: string; select: (p: Plac
   }
   if (error) return <p role="status">No se pudo consultar el índice. Volvé a buscar.</p>;
   if (!page) return <p role="status">Buscando en América…</p>;
-  const items = page.items.filter((p) => !Object.values(featured).includes(p.id));
+  const items = page.items.filter((p) => !exclude.includes(p.id));
   return (
     <section>
       <h3 className="mt-4 text-accent">Más destinos de América</h3>
       <p role="status">
         {page.total
           ? page.total.toLocaleString("es-AR") + " localidades en el índice"
-          : "Sin coincidencias. Probá otra ciudad o región."}
+          : "Sin coincidencias geográficas para este texto."}
       </p>
       {items.map((p) => (
         <button className="result" key={p.id} onClick={() => select(p)}>

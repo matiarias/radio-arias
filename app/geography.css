@@ -14,3 +14,34 @@
 dialog .result {
   overflow-wrap: anywhere;
 }
+.directory {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid #9fb9ff30;
+  border-radius: 18px;
+  background: #171d36aa;
+}
+.directory h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.directory small {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.81rem;
+}
+.directory li {
+  padding: 0.85rem 0;
+  border-top: 1px solid #9fb9ff26;
+  overflow-wrap: anywhere;
+}
+.directory p,
+.directory [role="status"] {
+  margin: 0.75rem 0;
+  color: var(--color-muted);
+}
+@media (max-width: 960px) {
+  .columns {
+    row-gap: 20px;
+  }
+}

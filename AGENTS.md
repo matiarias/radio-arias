@@ -36,3 +36,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 <!-- END:nextjs-agent-upgrade -->
 
 El índice geográfico se genera con npm run geo:refresh. No editar los JSON manualmente. Mantener el origen y la licencia en CREDITS.md.
+Radio Browser se consulta solo desde el servidor. No exponer URLs de señal. Separar coincidencias de texto, proximidad y región. En pruebas usar respuestas controladas.
