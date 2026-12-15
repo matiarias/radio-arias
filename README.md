@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Abrí [localhost:3000](http://localhost:3000). No se requieren claves. El mapa requiere WebGL y conectividad con OpenFreeMap y Mapzen. La lista de ciudades también funciona sin cartografía. Al abrir el mapa el navegador solicita el estilo y las teselas a esos servicios externos. Las fotos y Manrope se sirven localmente. Las preferencias de esta demo quedan en localStorage bajo `radio-arias.horizonte.v1`. Borrá los datos del sitio para restablecerlas.
+Abrí [localhost:3000](http://localhost:3000). No se requieren claves. El mapa requiere WebGL y conectividad con OpenFreeMap y Mapzen. La lista de ciudades también funciona sin cartografía. Al abrir el mapa el navegador solicita el estilo y las teselas a esos servicios externos. Las fotos y DM Sans se sirven localmente. Las preferencias de esta demo quedan en localStorage bajo `radio-arias.horizonte.v1`. Borrá los datos del sitio para restablecerlas.
 
 Para trabajar con agentes ejecutá `npm run skills:install` después de instalar dependencias o actualizar el lockfile de skills. Las cuatro guías se restauran por hash. El build funciona sin ese paso.
 
@@ -67,6 +67,20 @@ Los códigos HTTP 400, 404 y 503 indican consulta inválida, ficha ausente y pro
 
 [Vista regional](docs/region.png) · [Vista continental](docs/america.png) · [Vista móvil](docs/mapa-movil.png)
 
-Cada círculo luminoso representa fichas FM candidatas agrupadas por zoom. Pulsar un grupo acerca la cámara. Elegir una localidad abre su directorio. El buscador de luces permite recorrer el índice de cobertura sin usar el mapa. Nombres y relieve se pueden desactivar.
+Cada círculo luminoso representa fichas FM candidatas agrupadas por zoom. Pulsar un grupo acerca la cámara. Elegir una localidad abre su directorio. El buscador de luces permite recorrer el índice de cobertura sin usar el mapa. Los nombres se muestran siempre según el zoom y la disponibilidad cartográfica. El relieve es opcional.
 
 El corte de cobertura se regenera con npm run map:refresh tras actualizar la geografía. Solo publica cantidades por localidad y fecha, sin audios ni URL de señales. Se deduplican UUID, se excluyen coordenadas repetidas 20 veces o más y se usa el centro más próximo del mismo país a menos de 19,9 km. El directorio también busca por nombre y usa datos más recientes, por lo que las cantidades pueden diferir. No representan transmisores exactos, alcance radioeléctrico ni disponibilidad en vivo.
+
+## Ubicación y descubrimiento
+
+Mi ubicación solicita permiso del navegador al entrar (localhost o HTTPS). Usamos una lectura puntual, sin seguimiento. El navegador compara las coordenadas en memoria con el índice público de centros de localidades de /api/coordinates. Las coordenadas del usuario no se envían ni se guardan. La consulta del destino elegido sí comunica su identificador al servidor. Se aproxima por cercanía hasta 50 km, no por límites municipales. Sin permiso o sin coincidencia se mantiene la selección previa o Gran San Juan. Desactivá la opción en Mi ubicación para mantener siempre el destino manual.
+
+El carrusel mezcla fotos locales y localidades con candidatas FM de distintos países. La semilla se guarda en sessionStorage por pestaña. Renovar destinos cambia las sugerencias sin perder la emisora. Los créditos están al pie. El aviso de audio queda en el directorio y en la barra inferior.
+
+[Mapa regional](docs/region.png) · [Preferencias de ubicación](docs/ubicacion.png)
+
+## Mejora pendiente de fotografía
+
+Evaluar una sola fuente de importación, [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia), con búsquedas geográficas por lote, validación de la localidad, créditos y licencias individuales. Medir la tasa de fotos válidas para destinos pequeños antes de ampliar. Publicar solo imágenes revisadas mediante el catálogo local y mantener un fondo gráfico cuando no haya una foto adecuada. No consultar varios proveedores durante la visita.
+
+[Google Place Photos](https://developers.google.com/maps/documentation/places/web-service/place-photos) usa una clave y restringe el almacenamiento de nombres de foto. [Street View Static](https://developers.google.com/maps/documentation/streetview/usage-and-billing) requiere facturación. No hay integración activa con Pexels ni Google Maps.

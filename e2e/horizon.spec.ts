@@ -28,11 +28,12 @@ test("explore independently, restore selection and return to station", async ({ 
   await button("Seleccionar Light FM").click();
   await button("Favorita Light FM").click();
   await button("Luz ambiente").click();
+  const expected = await page.locator(".tile strong").first().innerText();
   await button("Ciudad siguiente").click();
-  await expect(page.locator("h1")).toHaveText("Ciudad de Panamá");
+  await expect(page.locator("h1")).toHaveText(expected);
   await expect(page.locator("footer")).toContainText("Sin audio");
   await page.reload();
-  await expect(page.locator("h1")).toHaveText("Ciudad de Panamá");
+  await expect(page.locator("h1")).toHaveText(expected);
   await expect(page.locator("footer")).toContainText("Light FM");
   await expect(page.getByText("Radios de muestra")).toHaveCount(0);
   await expect(button("Luz ambiente")).toHaveAttribute("aria-pressed", "true");

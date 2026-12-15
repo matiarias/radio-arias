@@ -1,4 +1,7 @@
 "use client";
+import { useDiscovery } from "./use-discovery";
+import { asCity } from "@/lib/discovery";
+import { FiCrosshair, FiShuffle } from "react-icons/fi";
 import { useRef, useState, useReducer, useEffect } from "react";
 import Image from "next/image";
 import { motion, MotionConfig } from "motion/react";
@@ -25,7 +28,7 @@ const RegionMap = dynamic(() => import("./region-map"), {
   ssr: false,
   loading: () => <p>Preparando el mapa…</p>,
 });
-type Panel = "Buscar" | "Favoritas" | "Mapa" | "Créditos" | "Ciudades";
+type Panel = "Buscar" | "Favoritas" | "Mapa" | "Créditos" | "Ciudades" | "Mi ubicación";
 
 function LocalTime({ zone }: { zone: string }) {
   const [date, setDate] = useState<Date>();
@@ -61,26 +64,15 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const restoringRef = useRef(false);
   const [extra, setExtra] = useState<City>();
   const city = extra ?? cities.find((c) => c.id === state.city)!;
-  const destinations = extra ? [extra, ...cities] : cities;
+  const discovery = useDiscovery(cities, (next) => {
+    visit(next, false);
+  });
+  const destinations = [...discovery.route];
+  const index = destinations.findIndex((d) => d.id === city.id);
+  if (index < 0) destinations.unshift(city);
+  else destinations[index] = city;
   function selectPlace(p: Place) {
-    const known = cities.find((c) => featured[c.id] === p.id);
-    if (known) return visit(known);
-    restoringRef.current = false;
-    dialog.current?.close();
-    try {
-      localStorage.setItem("arias.location", p.id);
-    } catch {}
-    setExtra({
-      id: p.id,
-      name: p.name,
-      country: describe(p),
-      latitude: p.latitude,
-      longitude: p.longitude,
-      timeZone: p.timeZone,
-      image: { src: "", license: "", author: "", url: "" },
-    });
-    title.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    visit(asCity(p, cities));
   }
   const results = panel === "Favoritas" ? [] : search(cities, query);
   const current = state.station;
@@ -142,19 +134,23 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     setQuery("");
     setPanel(value);
   }
-  function visit(destination: City) {
+  function visit(destination: City, manual = true) {
+    if (manual) discovery.cancel();
     restoringRef.current = false;
-    dialog.current?.close();
+    if (manual) dialog.current?.close();
     setExtra(destination.image.src ? undefined : destination);
     try {
       if (destination.image.src) localStorage.removeItem("arias.location");
+      else localStorage.setItem("arias.location", destination.id);
     } catch {}
-    dispatch({ type: "visit", id: destination.id });
-    title.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (destination.image.src) dispatch({ type: "visit", id: destination.id });
+    if (manual) {
+      title.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }
-  const nearby = Array.from({ length: Math.min(3, cities.length - 1) }, (_, i) =>
-    neighbors(cities, extra ? cities[cities.length - 1] : city, i + 1),
+  const nearby = Array.from({ length: Math.min(3, destinations.length - 1) }, (_, i) =>
+    neighbors(destinations, city, i + 1),
   );
   return (
     <MotionConfig reducedMotion="user">
@@ -194,8 +190,9 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 Favoritas
               </button>
             </nav>
-            <button className="demo" onClick={() => open("Créditos")}>
-              Sin audio
+            <button className="locate" onClick={() => open("Mi ubicación")}>
+              <FiCrosshair />
+              Mi ubicación
             </button>
           </div>
         </header>
@@ -261,6 +258,11 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   Ver mapa
                 </button>
               </div>
+              {discovery.notice && !panel && (
+                <p role="status" className="notice">
+                  {discovery.notice}
+                </p>
+              )}
               <div className="paging flex items-center gap-2">
                 <span>
                   {String(destinations.indexOf(city) + 1).padStart(2, "0")} / {destinations.length}
@@ -295,14 +297,28 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             <section>
               <div className="flex justify-between items-center">
                 <h2>A esta hora, en otra ciudad</h2>
-                <button className="link" onClick={() => open("Ciudades")}>
-                  Ver todas
-                </button>
+                <div className="tools">
+                  <button
+                    className="link"
+                    aria-label="Renovar destinos"
+                    title="Renovar destinos"
+                    onClick={discovery.shuffle}
+                  >
+                    <FiShuffle />
+                  </button>
+                  <button className="link" onClick={() => open("Ciudades")}>
+                    Ver todas
+                  </button>
+                </div>
               </div>
               <div className="tiles">
                 {nearby.map((c) => (
                   <button key={c.id} className="tile" onClick={() => visit(c)}>
-                    <Image fill sizes="(max-width: 820px) 42vw, 18vw" alt="" src={c.image.src} />
+                    {c.image.src ? (
+                      <Image fill sizes="(max-width: 820px) 42vw, 18vw" alt="" src={c.image.src} />
+                    ) : (
+                      <span className="absolute inset-0 geo-art" aria-hidden="true" />
+                    )}
                     <LocalTime zone={c.timeZone} />
                     <FiArrowUpRight />
                     <strong>{c.name}</strong>
@@ -313,7 +329,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             </section>
           </div>
           <div className="wrap end flex items-center justify-between">
-            <span>Radio Arias · Directorio sin audio</span>
+            <span aria-hidden="true" data-slot="memorial" />
             <button onClick={() => open("Créditos")}>Créditos y fuentes</button>
           </div>
         </main>
@@ -356,10 +372,36 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               <FiX />
             </button>
           </div>
-          {panel === "Créditos" ? (
+          {panel === "Mi ubicación" ? (
+            <div className="credits">
+              <p>
+                Usamos tu ubicación una vez para encontrar la localidad más cercana. Las coordenadas
+                se comparan en este dispositivo. Solo se consulta y recuerda la ciudad.
+              </p>
+              <label className="flex items-center gap-3">
+                <input
+                  style={{ width: 20 }}
+                  type="checkbox"
+                  checked={discovery.auto}
+                  onChange={(e) => discovery.configure(e.target.checked)}
+                />
+                Usar mi ubicación al entrar
+              </label>
+              <button
+                className="link"
+                onClick={() => {
+                  dialog.current?.close();
+                  discovery.locate();
+                }}
+              >
+                Buscar mi ciudad ahora
+              </button>
+              <p role="status">{discovery.notice}</p>
+            </div>
+          ) : panel === "Créditos" ? (
             <Credits cities={cities} />
           ) : panel === "Mapa" ? (
-            <RegionMap selectPlace={selectPlace} cities={destinations} city={city} visit={visit} />
+            <RegionMap selectPlace={selectPlace} cities={cities} city={city} visit={visit} />
           ) : (
             <>
               {panel && panel !== "Favoritas" && (
@@ -439,7 +481,7 @@ function Credits({ cities }: { cities: City[] }) {
         </p>
       ))}
       <p>
-        Manrope · <a href="/fonts/OFL.txt">SIL OFL</a>. Mapa con OpenFreeMap, OpenStreetMap y
+        DM Sans · <a href="/fonts/DM-OFL.txt">SIL OFL</a>. Mapa con OpenFreeMap, OpenStreetMap y
         Mapzen.
       </p>
     </div>

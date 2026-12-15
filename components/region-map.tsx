@@ -22,7 +22,7 @@ export default function RegionMap({
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("Cargando mapa regional…");
   const [terrain, setTerrain] = useState(true);
-  const [names, setNames] = useState(true);
+
   const select = useRef(selectPlace);
   const [coverage, setCoverage] = useState<{ points: Spot[]; date: string }>();
   const [failed, setFailed] = useState(false);
@@ -226,7 +226,7 @@ export default function RegionMap({
         anchor.className = "map-origin";
         anchor.textContent = city.name;
         m.on("zoom", () => {
-          anchor.hidden = m.getZoom() < 5 || node.dataset.hide === "yes";
+          anchor.hidden = m.getZoom() < 5;
         });
         new lib.Marker({ element: anchor, offset: [0, -33] })
           .setLngLat([city.longitude, city.latitude])
@@ -270,24 +270,6 @@ export default function RegionMap({
           }}
         >
           Relieve
-        </button>
-        <button
-          disabled={!ready}
-          aria-pressed={names}
-          onClick={() => {
-            const m = map.current;
-            if (m) {
-              for (const l of m.getStyle().layers)
-                if (l.type === "symbol" && l.id !== "numbers")
-                  m.setLayoutProperty(l.id, "visibility", names ? "none" : "visible");
-              m.getContainer().dataset.hide = names ? "yes" : "no";
-              const anchor = m.getContainer().querySelector<HTMLElement>(".map-origin");
-              if (anchor) anchor.hidden = names || m.getZoom() < 5;
-              setNames(!names);
-            }
-          }}
-        >
-          Nombres
         </button>
       </div>
       <p role="status">{status}</p>

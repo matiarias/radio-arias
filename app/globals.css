@@ -93,7 +93,9 @@ header .brand {
   font-weight: 800;
   font-size: 25px;
   letter-spacing: -0.055em;
-  padding: 0;
+  padding: 7px 14px;
+  margin-left: -14px;
+  border-radius: 16px;
 }
 .brand svg {
   width: 40px;
@@ -106,7 +108,7 @@ nav {
   font-weight: 650;
   font-size: 14px;
 }
-.demo {
+.locate {
   font-size: 13px;
   background: #1216379c;
   border: 1px solid #ece8ff40;
@@ -254,6 +256,7 @@ ul,
   gap: 14px;
 }
 .row .station {
+  text-align: left;
   flex: 1;
   padding: 0;
   justify-content: start;
@@ -293,7 +296,7 @@ ul,
   text-align: left;
 }
 .row small {
-  margin-left: auto;
+  margin-left: 0;
   font-size: 15px;
   white-space: nowrap;
 }
@@ -557,7 +560,7 @@ dialog p {
   .brand svg {
     width: 31px;
   }
-  .demo {
+  .locate {
     font-size: 12px;
   }
   nav {
@@ -690,5 +693,61 @@ dialog p {
   }
   .tile:hover img {
     transform: none;
+  }
+}
+
+.station > span:last-child {
+  flex: 1;
+  text-align: left;
+}
+.station strong,
+.station small {
+  display: block;
+  margin-inline: 0;
+  text-align: left;
+}
+.station strong {
+  line-height: 1.3;
+}
+header .brand:hover {
+  background: #a4bcff1a;
+}
+.end {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.end button {
+  font-size: 14px;
+  text-align: left;
+}
+.special {
+  color: var(--color-accent);
+}
+.tools {
+  display: flex;
+  align-items: center;
+}
+.notice {
+  font-size: 14px;
+  color: var(--color-paper);
+  margin-top: 10px;
+  max-width: 45ch;
+}
+@media (max-width: 740px) {
+  header .brand {
+    padding: 6px 9px;
+    margin-left: -9px;
+  }
+  header .locate {
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 9px;
+  }
+  .tools button {
+    padding: 0 6px;
+  }
+  .end {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
