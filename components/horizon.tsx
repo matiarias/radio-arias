@@ -21,6 +21,8 @@ import {
 import dynamic from "next/dynamic";
 import { neighbors, search, type Catalog, type City, type Station } from "@/lib/catalog";
 import { reducer, restore, serialize, storageKey } from "@/lib/preferences";
+import { PlaceSearch } from "./place-search";
+import { describe, type Place } from "@/lib/geography";
 const RegionMap = dynamic(() => import("./region-map"), {
   ssr: false,
   loading: () => <p>Preparando el mapa…</p>,
@@ -63,7 +65,29 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const city = cities.find((c) => c.id === state.city)!;
+  const restoringRef = useRef(false);
+  const [extra, setExtra] = useState<City>();
+  const city = extra ?? cities.find((c) => c.id === state.city)!;
+  const destinations = extra ? [extra, ...cities] : cities;
+  function selectPlace(p: Place) {
+    restoringRef.current = false;
+    dialog.current?.close();
+    try {
+      localStorage.setItem("arias.location", p.id);
+    } catch {}
+    setExtra({
+      id: p.id,
+      name: p.name,
+      country: describe(p),
+      latitude: p.latitude,
+      longitude: p.longitude,
+      timeZone: p.timeZone,
+      image: { src: "", license: "", author: "", url: "" },
+      stations: [],
+    });
+    title.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
   const source = cities.find((c) => c.stations.some((s) => s.id === state.station))!;
   const current = source.stations.find((s) => s.id === state.station)!;
   const selected = city === source ? current : city.stations[0];
@@ -82,7 +106,31 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     } catch {
       /* Private storage may be unavailable. */
     }
+    const controller = new AbortController();
+    try {
+      const id = localStorage.getItem("arias.location");
+      if (id) {
+        restoringRef.current = true;
+        fetch("/api/locations?id=" + encodeURIComponent(id), { signal: controller.signal })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((p) => {
+            if (p && restoringRef.current && !controller.signal.aborted)
+              setExtra({
+                id: p.id,
+                name: p.name,
+                country: describe(p),
+                latitude: p.latitude,
+                longitude: p.longitude,
+                timeZone: p.timeZone,
+                image: { src: "", license: "", author: "", url: "" },
+                stations: [],
+              });
+          })
+          .catch(() => {});
+      }
+    } catch {}
     dispatch({ type: "restore", value: restore(cities, raw) });
+    return () => controller.abort();
   }, [cities]);
   useEffect(() => {
     if (!state.ready) return;
@@ -102,7 +150,12 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     setPanel(value);
   }
   function visit(destination: City) {
+    restoringRef.current = false;
     dialog.current?.close();
+    setExtra(destination.image.src ? undefined : destination);
+    try {
+      if (destination.image.src) localStorage.removeItem("arias.location");
+    } catch {}
     dispatch({ type: "visit", id: destination.id });
     title.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -116,7 +169,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   }
   const playingHere = state.active && city === source;
   const nearby = Array.from({ length: Math.min(3, cities.length - 1) }, (_, i) =>
-    neighbors(cities, city, i + 1),
+    neighbors(cities, extra ? cities[cities.length - 1] : city, i + 1),
   );
   return (
     <MotionConfig reducedMotion="user">
@@ -176,7 +229,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               const t = e.changedTouches[0],
                 dx = t.clientX - start.x;
               if (Math.abs(dx) > 75 && Math.abs(dx) > 1.6 * Math.abs(t.clientY - start.y))
-                visit(neighbors(cities, city, dx < 0 ? 1 : -1));
+                visit(neighbors(destinations, city, dx < 0 ? 1 : -1));
             }}
           >
             <motion.div
@@ -185,14 +238,18 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               initial={false}
               animate={{ opacity: 1 }}
             >
-              <Image
-                src={city.image.src}
-                alt=""
-                fill
-                sizes="100vw"
-                preload
-                style={{ objectPosition: city.id === "mx" ? "50% 23%" : "50% 44%" }}
-              />
+              {city.image.src ? (
+                <Image
+                  src={city.image.src}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  preload
+                  style={{ objectPosition: city.id === "mx" ? "50% 23%" : "50% 44%" }}
+                />
+              ) : (
+                <div className="geo-art" aria-hidden="true" />
+              )}
             </motion.div>
             <div className="wrap front">
               <div className="flex items-center gap-2 meta">
@@ -209,10 +266,10 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 <motion.button
                   whileTap={{ scale: 0.96 }}
                   className="primary"
-                  onClick={() => tune(selected)}
+                  onClick={() => (selected ? tune(selected) : open("Buscar"))}
                 >
-                  <PlayIcon on={playingHere} />
-                  {playingHere ? "Detener" : "Sintonizar"}
+                  {selected ? <PlayIcon on={playingHere} /> : <FiSearch />}
+                  {!selected ? "Buscar ciudad" : playingHere ? "Detener" : "Sintonizar"}
                 </motion.button>
                 <button onClick={() => open("Mapa")}>
                   <FiMap />
@@ -221,17 +278,17 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               </div>
               <div className="paging flex items-center gap-2">
                 <span>
-                  {String(cities.indexOf(city) + 1).padStart(2, "0")} / {cities.length}
+                  {String(destinations.indexOf(city) + 1).padStart(2, "0")} / {destinations.length}
                 </span>
                 <button
                   aria-label="Ciudad anterior"
-                  onClick={() => visit(neighbors(cities, city, -1))}
+                  onClick={() => visit(neighbors(destinations, city, -1))}
                 >
                   <FiArrowLeft />
                 </button>
                 <button
                   aria-label="Ciudad siguiente"
-                  onClick={() => visit(neighbors(cities, city, 1))}
+                  onClick={() => visit(neighbors(destinations, city, 1))}
                 >
                   <FiArrowRight />
                 </button>
@@ -243,6 +300,9 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               <h2 id="stations" tabIndex={-1}>
                 Radios locales
               </h2>
+              {extra && (
+                <p className="py-4 text-muted">Sin emisoras de muestra para esta ciudad.</p>
+              )}
               <ul>
                 {city.stations.map((s) => {
                   const fav = state.favorites.includes(s.id),
@@ -373,7 +433,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           {panel === "Créditos" ? (
             <Credits cities={cities} />
           ) : panel === "Mapa" ? (
-            <RegionMap cities={cities} city={city} visit={visit} />
+            <RegionMap cities={destinations} city={city} visit={visit} />
           ) : (
             <>
               {panel !== "Favoritas" && (
@@ -381,17 +441,14 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   type="search"
                   autoComplete="off"
                   aria-label="Ciudad, país o emisora"
+                  maxLength={80}
                   placeholder="Ciudad, país o emisora…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               )}
-              {!results.length && (
-                <p role="status">
-                  {panel === "Favoritas"
-                    ? "Tocá el corazón de una radio para guardarla."
-                    : "Sin coincidencias. Probá otra ciudad o frecuencia."}
-                </p>
+              {panel === "Favoritas" && !results.length && (
+                <p role="status">{"Tocá el corazón de una radio para guardarla."}</p>
               )}
               {results.map(({ city: c, station }) => (
                 <button
@@ -410,6 +467,9 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   {station && <PlayIcon on={state.active && station.id === state.station} />}
                 </button>
               ))}
+              {panel !== "Favoritas" && (
+                <PlaceSearch key={query} query={query} select={selectPlace} />
+              )}
             </>
           )}
         </dialog>

@@ -1,0 +1,16 @@
+.geo-art {
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 85% 90%, #688dd9, transparent 55%),
+    repeating-radial-gradient(ellipse at 70% 132%, #3d5489 0 1px, transparent 2px 23px),
+    linear-gradient(125deg, #10214c, #442f73);
+}
+.meta {
+  flex-wrap: wrap;
+}
+.hero h1 {
+  overflow-wrap: anywhere;
+}
+dialog .result {
+  overflow-wrap: anywhere;
+}
