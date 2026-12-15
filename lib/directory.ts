@@ -1,3 +1,4 @@
+import { fmEvidence } from "./fm";
 import { normalize } from "./catalog";
 import type { Place } from "./geography";
 export const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
@@ -27,13 +28,9 @@ export function classify(value: unknown, place?: Place, regional = false): Listi
   )
     return null;
   const region = typeof row.state === "string" ? row.state.trim().slice(0, 100) : "";
-  const explicit =
-    /\bfm\b/i.test(name) ||
-    (typeof row.tags === "string" &&
-      row.tags.split(",").some((t) => t.trim().toLowerCase() === "fm"));
-  const f = name.match(/(?:^|[^\d.,])(8[789]|9\d|10[0-7])[.,](\d)(?!\d)/);
-  const frequency = f ? Number(f[1] + "." + f[2]) : null;
-  if (!explicit && (!frequency || frequency < 87.5 || /\bam\b/i.test(name))) return null;
+  const evidence = fmEvidence(name, row.tags);
+  if (!evidence) return null;
+  const { explicit, frequency } = evidence;
   const result: Listing = {
     id,
     name: name.trim().slice(0, 180),

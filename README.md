@@ -2,7 +2,7 @@
 
 **A esta hora, en otra ciudad.**
 
-Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan y consultar candidatas FM en Radio Browser. Diez destinos también tienen una selección de muestra con favoritos. Al cambiar de ciudad se conserva la selección del reproductor. Esta primera entrega es una **demostración sin audio**. Las frecuencias son ilustrativas.
+Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan y consultar candidatas FM en Radio Browser. Podés seleccionar una FM y guardar favoritas del directorio. Al cambiar de ciudad se conserva la emisora seleccionada. Esta primera entrega es una **demostración sin audio**. Las frecuencias son ilustrativas.
 
 ![Horizonte en Gran San Juan](docs/horizonte.png)
 
@@ -38,11 +38,11 @@ Usá `npm run format` para formatear, `npm run test:watch` durante el desarrollo
 
 ## Arquitectura
 
-Next.js App Router y React con TypeScript estricto, Tailwind CSS y Motion. El componente de servidor entrega un catálogo de muestra tipado. El reducer distingue ciudad explorada y estación elegida. Solo se guardan identificadores, favoritas y luz ambiente. El estado de reproducción siempre vuelve en pausa.
+Next.js App Router y React con TypeScript estricto, Tailwind CSS y Motion. El componente de servidor entrega diez destinos fotográficos. El reducer distingue ciudad explorada y estación elegida. Se guardan UUID, nombre, frecuencia, ubicación, favoritas y luz ambiente. Las muestras antiguas sin UUID real no se migran.
 
 El mapa se carga a pedido. Usa coordenadas regionales, zoom máximo 10 y relieve sin edificios ni calles. Durante la instalación se copia el worker de MapLibre desde la dependencia fijada. No se necesita PostgreSQL.
 
-Las siguientes etapas incluyen agrupación de destinos en el mapa, integración de señales autorizadas y localización en inglés y portugués.
+Las siguientes etapas incluyen integración de señales autorizadas y localización en inglés y portugués.
 
 ## Licencias
 
@@ -54,7 +54,7 @@ Buscar y Ver todas consultan GET /api/locations con q, country (ISO), offset y l
 
 ## Directorio FM
 
-La selección de muestra mantiene los controles simulados. Debajo, Radio Browser muestra metadatos actuales separados de las muestras. El navegador nunca recibe una URL de reproducción de estas rutas. La proximidad y los nombres son indicios, no prueban que una emisora sea local. Se puede ampliar la consulta a una región. La ubicación de las radios no siempre está disponible.
+La lista única de FM y los resultados por nombre provienen de Radio Browser. El navegador nunca recibe una URL de reproducción de estas rutas. La proximidad y los nombres son indicios, no prueban que una emisora sea local. Se puede ampliar la consulta a una región. La ubicación de las radios no siempre está disponible.
 
 - GET /api/stations?city=g3837213 acepta scope=region para ampliar la búsqueda. Usar el valor next como offset de la página siguiente. Se fusionan y deduplican por UUID las consultas de cada lote.
 - GET /api/stations/{uuid} consulta una ficha FM por su identificador.
@@ -62,3 +62,11 @@ La selección de muestra mantiene los controles simulados. Debajo, Radio Browser
 - Revalidación de metadatos en 15 minutos, hasta 8 segundos por intento con una segunda consulta al grupo DNS del proveedor. Puede resolver al mismo servidor. El directorio puede devolver resultados parciales. Una caída no impide navegar las ciudades.
 
 Los códigos HTTP 400, 404 y 503 indican consulta inválida, ficha ausente y proveedor inaccesible. Sincronizar el índice solo mediante el comando documentado. No almacenar señales ni credenciales.
+
+## Mapa de FM
+
+[Vista regional](docs/region.png) · [Vista continental](docs/america.png) · [Vista móvil](docs/mapa-movil.png)
+
+Cada círculo luminoso representa fichas FM candidatas agrupadas por zoom. Pulsar un grupo acerca la cámara. Elegir una localidad abre su directorio. El buscador de luces permite recorrer el índice de cobertura sin usar el mapa. Nombres y relieve se pueden desactivar.
+
+El corte de cobertura se regenera con npm run map:refresh tras actualizar la geografía. Solo publica cantidades por localidad y fecha, sin audios ni URL de señales. Se deduplican UUID, se excluyen coordenadas repetidas 20 veces o más y se usa el centro más próximo del mismo país a menos de 19,9 km. El directorio también busca por nombre y usa datos más recientes, por lo que las cantidades pueden diferir. No representan transmisores exactos, alcance radioeléctrico ni disponibilidad en vivo.

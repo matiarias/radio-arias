@@ -37,3 +37,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 El índice geográfico se genera con npm run geo:refresh. No editar los JSON manualmente. Mantener el origen y la licencia en CREDITS.md.
 Radio Browser se consulta solo desde el servidor. No exponer URLs de señal. Separar coincidencias de texto, proximidad y región. En pruebas usar respuestas controladas.
+Las luces usan conteos geográficos generados con npm run map:refresh. Mantener un solo directorio FM con favoritos por UUID. No agregar reproducción simulada.

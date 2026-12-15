@@ -1,6 +1,50 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Listing } from "@/lib/directory";
+import { FiHeart, FiCheck, FiRadio } from "react-icons/fi";
+import { choice, type Choice } from "@/lib/preferences";
+type Controls = {
+  selected?: string;
+  favorites: Choice[];
+  pick: (s: Choice) => void;
+  save: (s: Choice) => void;
+};
+export function StationRow({
+  item,
+  detail,
+  controls,
+}: {
+  item: Choice;
+  detail: string;
+  controls: Controls;
+}) {
+  const active = item.id === controls.selected;
+  const saved = controls.favorites.some((s) => s.id === item.id);
+  return (
+    <li className="row" data-selected={active}>
+      <button
+        className="station"
+        aria-pressed={active}
+        aria-label={"Seleccionar " + item.name}
+        onClick={() => controls.pick(item)}
+      >
+        <span className="round">{active ? <FiCheck /> : <FiRadio />}</span>
+        <span>
+          <strong>{item.name}</strong>
+          <small>{detail}</small>
+        </span>
+      </button>
+      <button
+        className="heart"
+        aria-label={"Favorita " + item.name}
+        aria-pressed={saved}
+        onClick={() => controls.save(item)}
+      >
+        <FiHeart fill={saved ? "currentColor" : "none"} />
+      </button>
+    </li>
+  );
+}
 const labels = {
   name: "Menciona la ciudad",
   nearby: "En un radio de 20 km",
@@ -8,7 +52,17 @@ const labels = {
   search: "Coincidencia por nombre",
 };
 type Page = { items: Listing[]; next: number | null; partial?: boolean };
-export function Directory({ city, query }: { city?: string; query?: string }) {
+export function Directory({
+  city,
+  query,
+  location,
+  controls,
+}: {
+  city?: string;
+  query?: string;
+  location?: string;
+  controls: Controls;
+}) {
   const [regional, setRegional] = useState(false);
   const [offset, setOffset] = useState(0);
   const [retry, setRetry] = useState(0);
@@ -91,18 +145,19 @@ export function Directory({ city, query }: { city?: string; query?: string }) {
           {!page.items.length && <p role="status">Sin candidatas FM en estos resultados.</p>}
           <ul>
             {page.items.map((r) => (
-              <li key={r.id}>
-                <strong>{r.name}</strong>
-                <small>
-                  {[r.region, r.country].filter(Boolean).join(", ")} · {labels[r.match]}
-                </small>
-                <small>
-                  {r.explicit ? "FM declarada" : "Posible FM"}
-                  {r.frequency ? " · " + r.frequency.toFixed(1) + " MHz" : ""} ·{" "}
-                  {r.checked ? "Chequeo positivo" : "Sin verificar"}
-                  {r.secure ? " · HTTPS" : ""}
-                </small>
-              </li>
+              <StationRow
+                key={r.id}
+                item={choice(r, location || [r.region, r.country].filter(Boolean).join(", "))}
+                controls={controls}
+                detail={[
+                  query ? r.region || r.country : labels[r.match],
+                  r.explicit ? "FM" : "Posible FM",
+                  r.frequency ? r.frequency.toFixed(1) + " MHz" : "",
+                  r.checked ? "" : "Sin verificar",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              />
             ))}
           </ul>
           <div className="flex justify-between">
