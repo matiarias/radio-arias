@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+coverage
+build
+.vercel
+.agents
+next-env.d.ts
+package-lock.json
+playwright-report
+test-results
+skills-lock.json
+
+public/fonts/OFL.txt
+public/map-worker.mjs
