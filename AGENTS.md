@@ -36,10 +36,21 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 <!-- END:nextjs-agent-upgrade -->
 
 El índice geográfico se genera con npm run geo:refresh. No editar los JSON manualmente. Mantener el origen y la licencia en CREDITS.md.
-Radio Browser se consulta solo desde el servidor. No exponer URLs de señal. Separar coincidencias de texto, proximidad y región. En pruebas usar respuestas controladas.
+Radio Browser se consulta solo desde el servidor. Las rutas de catálogo devuelven metadatos sin URLs de audio. La ruta de escucha recibe un UUID FM y redirige al navegador a la señal HTTPS resuelta por Radio Browser. Separar coincidencias de texto, proximidad y región. En pruebas usar respuestas controladas.
 Las luces usan conteos geográficos generados con npm run map:refresh. Mantener un solo directorio FM con favoritos por UUID. No agregar reproducción simulada.
 
 ## Convención permanente de entrega
 
 En cada mejora revisar y actualizar README.md, AGENTS.md y las capturas de escritorio y móvil de los flujos afectados antes de hacer commit y push. Verificar visualmente los archivos y sus enlaces en el PR. Si no hay cambios de interfaz, documentar la razón y adjuntar evidencia técnica equivalente. Alinear nombres y descripciones de las FM a la izquierda. No ocultar los nombres del mapa con controles de usuario.
 La ubicación se resuelve en el navegador con permiso, nunca registrar coordenadas personales. No publicar texto del espacio memorial reservado al pie hasta que se apruebe el contenido. Renovar sugerencias sin reiniciar la selección.
+
+## Audio
+
+No ofrecer audio de prueba en la aplicación. Reservar el WAV silencioso para E2E. Exigir inicio manual. Las FM del directorio se reproducen desde las señales públicas indicadas por Radio Browser. Conservar la autorización documentada para las altas manuales en el registro fijo. Probar detención, persistencia de volumen y errores sin conectar radios externas.
+
+Verificar extremos del volumen con puntero y teclado, foco y desplazamiento de Ver radios, estabilidad durante la geolocalización y transición de la portada en ambos modos de luz.
+
+Probar navegación circular del reproductor, favoritos compartidos y silencio sin perder volumen. No confundir el cambio de emisora con desplazamiento temporal.
+Mantener NOAA VHF separada de las FM. Verificar indicativo, permiso publicado, proveedor y vigencia antes de añadir señales. No guardar URL en preferencias. Usar medios locales en CI y comprobar que detener o cambiar de canal desconecta el anterior.
+Verificar la página oficial y el alcance del permiso de cada alta en lib/live.ts. Probar el inicio manual en Onda con un sustituto local antes de asignar src. Respetar movimiento reducido. Mantener el nombre y la ubicación completos en el contenido del pie, con elipsis visual cuando falte espacio. Ubicar el estado sobre el control, en una región de estado. Alinear el centro vertical de los controles con la ficha de emisora y el mezclador en escritorio.
+No abrir sitios externos para escuchar ni guardar direcciones en favoritos. Mostrar el selector interno de Onda cuando todavía no hay una emisora elegida. Ante una señal caída o incompatible, conservar la selección y ofrecer Reintentar. Verificar también al restaurar la selección en localhost:3218.

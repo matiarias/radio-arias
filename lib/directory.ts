@@ -39,6 +39,7 @@ export function classify(value: unknown, place?: Place, regional = false): Listi
     frequency,
     explicit,
     checked: row.lastcheckok === 1,
+
     secure: typeof row.url_resolved === "string" && row.url_resolved.startsWith("https://"),
     match: "search",
   };

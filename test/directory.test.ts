@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { GET as stream } from "@/app/api/stations/[uuid]/stream/route";
 import { classify, merge } from "@/lib/directory";
 import { directory, findStations } from "@/lib/radio-browser";
 import { placeById } from "@/lib/locations";
@@ -16,6 +17,7 @@ it("distinguishes region, text, generic coordinates and weak evidence", () => {
   const result = classify(row, sj);
   expect(result).toMatchObject({ match: "name", frequency: 91.7, secure: true });
   expect(result).not.toHaveProperty("url_resolved");
+  expect(classify({ ...row, homepage: "https://example.org" }, sj)).not.toHaveProperty("homepage");
   expect(merge([result, null, result])).toHaveLength(1);
   expect(classify({ ...row, name: "FM Jáchal" }, sj)).toBeNull();
   expect(classify({ ...row, name: "FM Jáchal" }, sj, true)?.match).toBe("region");
@@ -55,4 +57,38 @@ it("omits empty country filters for name search", async () => {
   });
   vi.stubGlobal("fetch", mock);
   expect((await findStations("FM", "", 0, 20)).items).toHaveLength(1);
+});
+
+it("redirects only a matching FM UUID to its public HTTPS media URL", async () => {
+  const endpoint = new Request(
+    "https://radio-arias.example/api/stations/" + row.stationuuid + "/stream",
+  );
+  const resolve = (uuid: string) => stream(endpoint, { params: Promise.resolve({ uuid }) });
+  let responseRow: unknown = row;
+  const fetchDirectory = vi.fn(async () => Response.json([responseRow]));
+  vi.stubGlobal("fetch", fetchDirectory);
+
+  expect((await resolve("invalid")).status).toBe(400);
+  expect(fetchDirectory).not.toHaveBeenCalled();
+  const result = await resolve(row.stationuuid);
+  expect(result.status).toBe(302);
+  expect(result.headers.get("Location")).toBe(row.url_resolved);
+  expect(result.headers.get("Cache-Control")).toBe("no-store");
+  expect(fetchDirectory).toHaveBeenCalledTimes(1);
+  expect(fetchDirectory.mock.calls[0]).toHaveLength(2);
+
+  for (const change of [
+    { stationuuid: "f34ae431-42cd-4ef1-8a24-f4eca8a70cc1" },
+    { name: "AM 1020" },
+    { url_resolved: "http://example.org/live" },
+    { url_resolved: "https://127.0.0.1/live" },
+    { url_resolved: "https://user:password@example.org/live" },
+    { url_resolved: "javascript:alert(1)" },
+  ]) {
+    responseRow = { ...row, ...change };
+    expect((await resolve(row.stationuuid)).status).toBe(404);
+  }
+
+  fetchDirectory.mockRejectedValue(new Error("offline"));
+  expect((await resolve(row.stationuuid)).status).toBe(503);
 });
