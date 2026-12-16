@@ -1,4 +1,5 @@
 "use client";
+import { SoundCheck } from "./sound-check";
 import { useDiscovery } from "./use-discovery";
 import { asCity } from "@/lib/discovery";
 import { FiCrosshair, FiShuffle } from "react-icons/fi";
@@ -339,13 +340,10 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               <FiActivity />
               <span>
                 <b>{current?.name ?? "Elegí una FM"}</b>
-                <small>{current?.location ?? city.name} · Sin audio</small>
+                <small>{current?.location ?? city.name} · FM sin emisión habilitada</small>
               </span>
             </button>
-            <button className="saved-action" onClick={() => open("Favoritas")}>
-              <FiHeart />
-              <span>Favoritas</span> {state.favorites.length}
-            </button>
+            <SoundCheck />
             <button
               className="light"
               aria-label="Luz ambiente"
@@ -358,7 +356,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           </div>
         </footer>
         <div className="sr-only" role="status">
-          {current?.name} · Explorando {city.name}. Sin audio.
+          {current?.name} · Explorando {city.name}. FM sin emisión habilitada.
         </div>
         <dialog
           ref={dialog}
@@ -463,7 +461,7 @@ function Credits({ cities }: { cities: City[] }) {
   return (
     <div className="credits">
       <p>
-        Directorio sin audio. Metadatos de{" "}
+        Directorio FM sin emisión habilitada. Metadatos de{" "}
         <a href="https://www.radio-browser.info/">Radio Browser</a>. Los horarios corresponden a la
         hora local. Las fotografías son ilustrativas.
       </p>

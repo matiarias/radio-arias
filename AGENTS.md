@@ -43,3 +43,7 @@ Las luces usan conteos geográficos generados con npm run map:refresh. Mantener 
 
 En cada mejora revisar y actualizar README.md, AGENTS.md y las capturas de escritorio y móvil de los flujos afectados antes de hacer commit y push. Verificar visualmente los archivos y sus enlaces en el PR. Si no hay cambios de interfaz, documentar la razón y adjuntar evidencia técnica equivalente. Alinear nombres y descripciones de las FM a la izquierda. No ocultar los nombres del mapa con controles de usuario.
 La ubicación se resuelve en el navegador con permiso, nunca registrar coordenadas personales. No publicar texto del espacio memorial reservado al pie hasta que se apruebe el contenido. Renovar sugerencias sin reiniciar la selección.
+
+## Audio
+
+Mantener la prueba de estática separada del directorio. Exigir inicio manual y autorización documentada para cada emisión y su contenido antes de integrarla. Probar detención, persistencia de volumen y errores sin conectar radios externas.

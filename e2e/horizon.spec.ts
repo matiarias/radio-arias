@@ -31,7 +31,7 @@ test("explore independently, restore selection and return to station", async ({ 
   const expected = await page.locator(".tile strong").first().innerText();
   await button("Ciudad siguiente").click();
   await expect(page.locator("h1")).toHaveText(expected);
-  await expect(page.locator("footer")).toContainText("Sin audio");
+  await expect(page.locator("footer")).toContainText("FM sin emisión habilitada");
   await page.reload();
   await expect(page.locator("h1")).toHaveText(expected);
   await expect(page.locator("footer")).toContainText("Light FM");
@@ -78,4 +78,29 @@ test("mobile, reduced motion, storage disabled and offline map fallback", async 
     .click();
   await expect(page.locator("h1")).toHaveText("Nueva York");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("manual local sound check stops and remembers only volume", async ({ page }) => {
+  const play = page.getByRole("button", { name: "Probar sonido" });
+  const volume = page.getByRole("slider", { name: "Volumen de prueba" });
+  await volume.fill("15");
+  await play.click();
+  await expect(page.locator(".sound-check")).toContainText("Estática");
+  await page.getByRole("button", { name: "Detener prueba" }).click();
+  await expect(play).toBeVisible();
+  await page.reload();
+  await expect(volume).toHaveValue("15");
+  await expect(play).toBeVisible();
+});
+test("sound check retries once", async ({ page }) => {
+  await page.evaluate(() => {
+    let calls = 0;
+    HTMLMediaElement.prototype.play = () => {
+      document.body.dataset.attempts = String(++calls);
+      return Promise.reject(new Error("Playback unavailable"));
+    };
+  });
+  await page.getByRole("button", { name: "Probar sonido" }).click();
+  await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-attempts", "2");
 });

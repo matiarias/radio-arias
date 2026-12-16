@@ -2,7 +2,7 @@
 
 **A esta hora, en otra ciudad.**
 
-Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan y consultar candidatas FM en Radio Browser. Podés seleccionar una FM y guardar favoritas del directorio. Al cambiar de ciudad se conserva la emisora seleccionada. Esta primera entrega es una **demostración sin audio**. Las frecuencias son ilustrativas.
+Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan y consultar candidatas FM en Radio Browser. Podés seleccionar una FM y guardar favoritas del directorio. Al cambiar de ciudad se conserva la emisora seleccionada. **Probar sonido** reproduce cuatro segundos de estática generada localmente en `/sound-check`. Podés detenerla y ajustar el volumen, que se conserva en este navegador. Si falla, se reintenta una vez. Las FM siguen siendo fichas del directorio sin reproducción en vivo hasta contar con permisos.
 
 ![Horizonte en Gran San Juan](docs/horizonte.png)
 
