@@ -22,3 +22,5 @@ Mapa · [MapLibre](https://github.com/maplibre/maplibre-gl-js/blob/v6.22.0/LICEN
 Metadatos ilustrativos inspirados en [Radio Browser](https://www.radio-browser.info/). Sin señales ni contenidos de audio.
 
 Geografía · [GeoNames cities500 y divisiones administrativas](https://download.geonames.org/export/dump/) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Georef Argentina](https://www.argentina.gob.ar/georef) y [US Census Bureau Gazetteer 2025](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html). Datos filtrados, combinados y normalizados. Los husos de los registros suplementarios de Census se estiman por proximidad.
+La cobertura agregada del mapa se deriva de los metadatos públicos de Radio Browser y del índice geográfico atribuido arriba.
+DM Sans variable · [Google Fonts](https://github.com/google/fonts/tree/main/ofl/dmsans) · [licencia SIL OFL](public/fonts/DM-OFL.txt).

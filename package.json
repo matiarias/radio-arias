@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "postinstall": "node scripts/worker.mjs",
-    "geo:refresh": "node scripts/geography.mjs"
+    "geo:refresh": "node scripts/geography.mjs",
+    "map:refresh": "node scripts/coverage.mjs"
   },
   "dependencies": {
     "maplibre-gl": "6.22.0",

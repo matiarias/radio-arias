@@ -45,3 +45,63 @@ dialog .result {
     row-gap: 20px;
   }
 }
+
+.map-origin {
+  pointer-events: none;
+  padding: 0.25rem 0.65rem;
+  background: #08152bd9;
+  color: white;
+  border: 1px solid #89caff80;
+  border-radius: 22px;
+  font-size: 13px;
+}
+.legend {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.city-list input {
+  margin: 0 0 8px;
+}
+.city-list h3 {
+  padding: 14px 8px;
+  color: var(--color-accent);
+}
+.city-list .result small {
+  display: block;
+}
+.station span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.station span small {
+  display: block;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.row .station {
+  min-width: 0;
+}
+.directory li {
+  padding: 0.6rem 0;
+}
+.origin {
+  min-width: 0;
+  overflow: hidden;
+}
+.origin span {
+  min-width: 0;
+}
+.origin b,
+.origin small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 740px) {
+  .saved-action span {
+    display: none;
+  }
+}

@@ -5,7 +5,7 @@ Leer README.md y estas reglas antes de modificar el proyecto y antes de cada com
 ## Convenciones
 
 - Node 24 y npm ci. Versiones y lockfile sincronizados. TypeScript estricto y alias @/. Next App Router con componentes de servidor por defecto. Aislar estado y APIs del navegador en cliente.
-- Tailwind y tokens semánticos, Manrope local, Motion con movimiento reducido. Mantener solo Horizonte y acento azul pervinca. Verificar contraste, teclado, foco, móvil y estados vacíos.
+- Tailwind y tokens semánticos, DM Sans variable local, Motion con movimiento reducido. Mantener solo Horizonte y acento azul pervinca. Verificar contraste, teclado, foco, móvil y estados vacíos.
 - Los datos de muestra se adaptan en el servidor. Evitar URLs de audio en preferencias y dependencias externas obligatorias para tests. Mantener el mapa regional de carga diferida sin detalle urbano.
 - Tras npm ci, npm run skills:install restaura las cuatro revisiones de skills-lock.json. No versionar .agents/skills ni editar hashes manualmente. Revisar origen, commit y hash en cada actualización.
 - Usar frontend-design para diseño, modern-web-guidance para APIs del navegador, vercel-react-best-practices para React y Next y web-design-guidelines para revisar accesibilidad e interacción. Leer el SKILL.md pertinente antes de intervenir.
@@ -37,3 +37,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 El índice geográfico se genera con npm run geo:refresh. No editar los JSON manualmente. Mantener el origen y la licencia en CREDITS.md.
 Radio Browser se consulta solo desde el servidor. No exponer URLs de señal. Separar coincidencias de texto, proximidad y región. En pruebas usar respuestas controladas.
+Las luces usan conteos geográficos generados con npm run map:refresh. Mantener un solo directorio FM con favoritos por UUID. No agregar reproducción simulada.
+
+## Convención permanente de entrega
+
+En cada mejora revisar y actualizar README.md, AGENTS.md y las capturas de escritorio y móvil de los flujos afectados antes de hacer commit y push. Verificar visualmente los archivos y sus enlaces en el PR. Si no hay cambios de interfaz, documentar la razón y adjuntar evidencia técnica equivalente. Alinear nombres y descripciones de las FM a la izquierda. No ocultar los nombres del mapa con controles de usuario.
+La ubicación se resuelve en el navegador con permiso, nunca registrar coordenadas personales. No publicar texto del espacio memorial reservado al pie hasta que se apruebe el contenido. Renovar sugerencias sin reiniciar la selección.

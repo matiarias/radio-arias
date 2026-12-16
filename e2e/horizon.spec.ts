@@ -1,7 +1,20 @@
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/stations?*", (route) =>
-    route.fulfill({ json: { items: [], next: null } }),
+    route.fulfill({
+      json: {
+        items: [
+          {
+            id: "f34ae431-42cd-4ef1-8a24-f4eca8a70cc1",
+            name: "Light FM",
+            frequency: 97.3,
+            match: "name",
+            explicit: true,
+          },
+        ],
+        next: null,
+      },
+    }),
   );
   await page.route("**/api/search?*", (route) =>
     route.fulfill({ json: { stations: { items: [], more: false } } }),
@@ -9,24 +22,25 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("time").first()).toHaveText(/\d\d:\d\d/);
 });
-test("explore independently, restore paused and return to station", async ({ page }) => {
+test("explore independently, restore selection and return to station", async ({ page }) => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await expect(page.locator("h1")).toHaveText("Gran San Juan");
-  await button("Sintonizar Light FM 97.3 FM").click();
+  await button("Seleccionar Light FM").click();
   await button("Favorita Light FM").click();
   await button("Luz ambiente").click();
+  const expected = await page.locator(".tile strong").first().innerText();
   await button("Ciudad siguiente").click();
-  await expect(page.locator("h1")).toHaveText("Ciudad de Panamá");
-  await expect(page.locator("footer")).toContainText("Simulando");
+  await expect(page.locator("h1")).toHaveText(expected);
+  await expect(page.locator("footer")).toContainText("Sin audio");
   await page.reload();
-  await expect(page.locator("h1")).toHaveText("Ciudad de Panamá");
+  await expect(page.locator("h1")).toHaveText(expected);
   await expect(page.locator("footer")).toContainText("Light FM");
-  await expect(button("Simular reproducción")).toBeVisible();
+  await expect(page.getByText("Radios de muestra")).toHaveCount(0);
   await expect(button("Luz ambiente")).toHaveAttribute("aria-pressed", "true");
   await button("Favoritas").click();
   await expect(page.getByRole("dialog")).toContainText("Light FM");
   await page.keyboard.press("Escape");
-  await button("Volver a Gran San Juan, Light FM").click();
+  await button("Radio Arias, volver al inicio").click();
   await expect(button("Favorita Light FM")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("audio")).toHaveCount(0);
 });
@@ -42,7 +56,7 @@ test("search by keyboard, disambiguate and recover from no results", async ({ pa
     .getByRole("button", { name: /San Juan.*Puerto Rico/ })
     .press("Enter");
   await expect(page.locator("h1")).toHaveText("San Juan");
-  await expect(page.locator("main")).toContainText("Hot 102");
+  await expect(page.locator("main")).toContainText("Puerto Rico");
 });
 test("mobile, reduced motion, storage disabled and offline map fallback", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
@@ -60,6 +74,7 @@ test("mobile, reduced motion, storage disabled and offline map fallback", async 
   await page
     .locator(".city-list")
     .getByRole("button", { name: /Nueva York/ })
+    .last()
     .click();
   await expect(page.locator("h1")).toHaveText("Nueva York");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

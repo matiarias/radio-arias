@@ -14,3 +14,5 @@ skills-lock.json
 public/fonts/OFL.txt
 public/map-worker.mjs
 data/locations/
+public/coverage.json
+public/fonts/DM-OFL.txt

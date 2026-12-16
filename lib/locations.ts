@@ -107,3 +107,7 @@ export function params(url: string) {
     return null;
   return { q, country, offset, limit };
 }
+
+export function coordinates() {
+  return Array.from(index().values(), ({ place }) => [place.id, place.latitude, place.longitude]);
+}

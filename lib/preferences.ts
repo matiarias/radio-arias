@@ -1,49 +1,62 @@
 import type { City } from "./catalog";
+import { uuid, type Listing } from "./directory";
 export const storageKey = "radio-arias.horizonte.v1";
-export type Preferences = { city: string; station: string; favorites: string[]; light: boolean };
+export type Choice = Pick<Listing, "id" | "name" | "frequency"> & { location: string };
+export type Preferences = {
+  city: string;
+  station: Choice | null;
+  favorites: Choice[];
+  light: boolean;
+};
+export function choice(r: Listing, location: string): Choice {
+  return { id: r.id, name: r.name, frequency: r.frequency, location };
+}
+function valid(value: unknown): value is Choice {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Choice;
+  return (
+    typeof v.id === "string" &&
+    uuid.test(v.id) &&
+    typeof v.location === "string" &&
+    typeof v.name === "string" &&
+    (v.frequency === null || Number.isFinite(v.frequency))
+  );
+}
 export function restore(cities: City[], raw?: string | null): Preferences {
-  const fallback = {
-    city: cities[0].id,
-    station: cities[0].stations[0].id,
-    favorites: [],
-    light: false,
-  };
+  const fallback = { city: cities[0].id, station: null, favorites: [], light: false };
   if (!raw) return fallback;
   try {
     const p = JSON.parse(raw);
-    const known = new Set(cities.flatMap((c) => c.stations.map((s) => s.id)));
-    const city = cities.find((c) => c.id === p.city) ?? cities[0];
     return {
-      city: city.id,
-      station: known.has(p.station) ? p.station : city.stations[0].id,
-      favorites: Array.isArray(p.favorites)
-        ? Array.from(new Set<string>(p.favorites.filter((id: string) => known.has(id))))
-        : [],
+      city: cities.find((c) => c.id === p.city)?.id ?? fallback.city,
+      station: valid(p.station) ? p.station : null,
+      favorites: Array.isArray(p.favorites) ? p.favorites.filter(valid) : [],
       light: p.light === true,
     };
   } catch {
     return fallback;
   }
 }
-type State = Preferences & { active: boolean; ready: boolean };
+type State = Preferences & { ready: boolean };
 type Action =
   | { type: "restore"; value: Preferences }
-  | { type: "visit" | "tune" | "favorite"; id: string }
+  | { type: "visit"; id: string }
+  | { type: "tune" | "favorite"; item: Choice }
   | { type: "light" };
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "restore":
-      return { ...action.value, active: false, ready: true };
+      return { ...action.value, ready: true };
     case "visit":
       return { ...state, city: action.id };
     case "tune":
-      return { ...state, station: action.id, active: state.station !== action.id || !state.active };
+      return { ...state, station: action.item };
     case "favorite":
       return {
         ...state,
-        favorites: state.favorites.includes(action.id)
-          ? state.favorites.filter((id) => id !== action.id)
-          : [...state.favorites, action.id],
+        favorites: state.favorites.some((s) => s.id === action.item.id)
+          ? state.favorites.filter((s) => s.id !== action.item.id)
+          : [...state.favorites, action.item],
       };
     case "light":
       return { ...state, light: !state.light };

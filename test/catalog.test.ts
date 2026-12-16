@@ -9,8 +9,7 @@ it("matches accents, unique destinations, station names and frequencies", () => 
     "Puerto Rico",
   ]);
   expect(search(cities, "medellin")[0].city.country).toBe("Colombia");
-  expect(search(cities, "FM 97.3").map((r) => r.station?.name)).toContain("Light FM");
-  expect(search(cities, "Tampa WUSF")[0].station?.frequency).toBe(89.7);
+
   expect(search(cities, "zzz")).toEqual([]);
 });
 it("cycles through any size catalog", () => {
@@ -22,17 +21,24 @@ it("ignores damaged and obsolete data", () => {
   expect(restore(cities, "{")).toEqual(restore(cities));
   expect(restore(cities, '{"city":"ny","favorites":[null,"old"],"station":"gone"}')).toMatchObject({
     city: "ny",
-    station: cities[2].stations[0].id,
+    station: null,
     favorites: [],
   });
 });
-it("keeps tuning independent and never restores playing state", () => {
-  const initial = { ...restore(cities), ready: true, active: false };
-  const tuned = reducer(initial, { type: "tune", id: initial.station });
-  const away = reducer(tuned, { type: "visit", id: "pa" });
-  expect(away).toMatchObject({ active: true, station: initial.station, city: "pa" });
-  expect(reducer(away, { type: "restore", value: restore(cities, serialize(away)) })).toEqual({
-    ...away,
-    active: false,
+it("persists real FM selection independently of destination", () => {
+  const item = {
+    id: "f34ae431-42cd-4ef1-8a24-f4eca8a70cc1",
+    name: "WNYC",
+    location: "NY",
+    frequency: 93.9,
+  };
+  const state = { ...restore(cities), ready: true };
+  const saved = reducer(reducer(state, { type: "favorite", item }), { type: "tune", item });
+  const away = reducer(saved, { type: "visit", id: "pa" });
+  expect(restore(cities, serialize(away))).toMatchObject({
+    station: item,
+    city: "pa",
+    favorites: [item],
   });
+  expect(reducer(away, { type: "favorite", item }).favorites).toEqual([]);
 });

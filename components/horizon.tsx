@@ -1,4 +1,7 @@
 "use client";
+import { useDiscovery } from "./use-discovery";
+import { asCity } from "@/lib/discovery";
+import { FiCrosshair, FiShuffle } from "react-icons/fi";
 import { useRef, useState, useReducer, useEffect } from "react";
 import Image from "next/image";
 import { motion, MotionConfig } from "motion/react";
@@ -12,23 +15,20 @@ import {
   FiMapPin,
   FiSearch,
   FiX,
-  FiSkipBack,
-  FiSkipForward,
-  FiPlay,
-  FiSquare,
+  FiRadio,
   FiActivity,
 } from "react-icons/fi";
 import dynamic from "next/dynamic";
-import { neighbors, search, type Catalog, type City, type Station } from "@/lib/catalog";
-import { reducer, restore, serialize, storageKey } from "@/lib/preferences";
+import { neighbors, search, type Catalog, type City } from "@/lib/catalog";
+import { type Choice, reducer, restore, serialize, storageKey } from "@/lib/preferences";
 import { PlaceSearch } from "./place-search";
-import { Directory } from "./directory";
+import { Directory, StationRow } from "./directory";
 import { featured, describe, type Place } from "@/lib/geography";
 const RegionMap = dynamic(() => import("./region-map"), {
   ssr: false,
   loading: () => <p>Preparando el mapa…</p>,
 });
-type Panel = "Buscar" | "Favoritas" | "Mapa" | "Créditos" | "Ciudades";
+type Panel = "Buscar" | "Favoritas" | "Mapa" | "Créditos" | "Ciudades" | "Mi ubicación";
 
 function LocalTime({ zone }: { zone: string }) {
   const [date, setDate] = useState<Date>();
@@ -51,15 +51,10 @@ function LocalTime({ zone }: { zone: string }) {
     </time>
   );
 }
-function PlayIcon({ on }: { on: boolean }) {
-  return on ? <FiSquare fill="currentColor" /> : <FiPlay fill="currentColor" />;
-}
-
 export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const [state, dispatch] = useReducer(reducer, {
     ...restore(cities),
     ready: false,
-    active: false,
   });
   const [panel, setPanel] = useState<Panel>();
   const [query, setQuery] = useState("");
@@ -69,39 +64,27 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const restoringRef = useRef(false);
   const [extra, setExtra] = useState<City>();
   const city = extra ?? cities.find((c) => c.id === state.city)!;
-  const destinations = extra ? [extra, ...cities] : cities;
+  const discovery = useDiscovery(cities, (next) => {
+    visit(next, false);
+  });
+  const destinations = [...discovery.route];
+  const index = destinations.findIndex((d) => d.id === city.id);
+  if (index < 0) destinations.unshift(city);
+  else destinations[index] = city;
   function selectPlace(p: Place) {
-    const known = cities.find((c) => featured[c.id] === p.id);
-    if (known) return visit(known);
-    restoringRef.current = false;
-    dialog.current?.close();
-    try {
-      localStorage.setItem("arias.location", p.id);
-    } catch {}
-    setExtra({
-      id: p.id,
-      name: p.name,
-      country: describe(p),
-      latitude: p.latitude,
-      longitude: p.longitude,
-      timeZone: p.timeZone,
-      image: { src: "", license: "", author: "", url: "" },
-      stations: [],
-    });
-    title.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    visit(asCity(p, cities));
   }
-  const source = cities.find((c) => c.stations.some((s) => s.id === state.station))!;
-  const current = source.stations.find((s) => s.id === state.station)!;
-  const selected = city === source ? current : city.stations[0];
-  const results =
-    panel === "Favoritas"
-      ? cities.flatMap((c) =>
-          c.stations
-            .filter((s) => state.favorites.includes(s.id))
-            .map((station) => ({ city: c, station })),
-        )
-      : search(cities, query);
+  const results = panel === "Favoritas" ? [] : search(cities, query);
+  const current = state.station;
+  const controls = {
+    selected: current?.id,
+    favorites: state.favorites,
+    pick: (item: Choice) => {
+      dispatch({ type: "tune", item });
+      dialog.current?.close();
+    },
+    save: (item: Choice) => dispatch({ type: "favorite", item }),
+  };
   useEffect(() => {
     let raw: string | null = null;
     try {
@@ -126,7 +109,6 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 longitude: p.longitude,
                 timeZone: p.timeZone,
                 image: { src: "", license: "", author: "", url: "" },
-                stations: [],
               });
           })
           .catch(() => {});
@@ -152,27 +134,23 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     setQuery("");
     setPanel(value);
   }
-  function visit(destination: City) {
+  function visit(destination: City, manual = true) {
+    if (manual) discovery.cancel();
     restoringRef.current = false;
-    dialog.current?.close();
+    if (manual) dialog.current?.close();
     setExtra(destination.image.src ? undefined : destination);
     try {
       if (destination.image.src) localStorage.removeItem("arias.location");
+      else localStorage.setItem("arias.location", destination.id);
     } catch {}
-    dispatch({ type: "visit", id: destination.id });
-    title.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (destination.image.src) dispatch({ type: "visit", id: destination.id });
+    if (manual) {
+      title.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }
-  function tune(station: Station) {
-    dispatch({ type: "tune", id: station.id });
-  }
-  function choose(destination: City, station?: Station) {
-    visit(destination);
-    if (station) tune(station);
-  }
-  const playingHere = state.active && city === source;
-  const nearby = Array.from({ length: Math.min(3, cities.length - 1) }, (_, i) =>
-    neighbors(cities, extra ? cities[cities.length - 1] : city, i + 1),
+  const nearby = Array.from({ length: Math.min(3, destinations.length - 1) }, (_, i) =>
+    neighbors(destinations, city, i + 1),
   );
   return (
     <MotionConfig reducedMotion="user">
@@ -212,8 +190,9 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 Favoritas
               </button>
             </nav>
-            <button className="demo" onClick={() => open("Créditos")}>
-              Demo sin audio
+            <button className="locate" onClick={() => open("Mi ubicación")}>
+              <FiCrosshair />
+              Mi ubicación
             </button>
           </div>
         </header>
@@ -269,16 +248,21 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 <motion.button
                   whileTap={{ scale: 0.96 }}
                   className="primary"
-                  onClick={() => (selected ? tune(selected) : open("Buscar"))}
+                  onClick={() => document.getElementById("stations")?.focus()}
                 >
-                  {selected ? <PlayIcon on={playingHere} /> : <FiSearch />}
-                  {!selected ? "Buscar ciudad" : playingHere ? "Detener" : "Sintonizar"}
+                  <FiRadio />
+                  Ver radios
                 </motion.button>
                 <button onClick={() => open("Mapa")}>
                   <FiMap />
                   Ver mapa
                 </button>
               </div>
+              {discovery.notice && !panel && (
+                <p role="status" className="notice">
+                  {discovery.notice}
+                </p>
+              )}
               <div className="paging flex items-center gap-2">
                 <span>
                   {String(destinations.indexOf(city) + 1).padStart(2, "0")} / {destinations.length}
@@ -301,55 +285,40 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           <div className="wrap columns">
             <section>
               <h2 id="stations" tabIndex={-1}>
-                {extra ? "Radios locales" : "Radios de muestra"}
+                Radios locales
               </h2>
-
-              <ul>
-                {city.stations.map((s) => {
-                  const fav = state.favorites.includes(s.id),
-                    chosen = s.id === state.station,
-                    on = chosen && state.active;
-                  return (
-                    <li className="row" key={s.id} data-selected={chosen}>
-                      <button
-                        className="station"
-                        onClick={() => tune(s)}
-                        aria-label={
-                          (on ? "Detener " : "Sintonizar ") + s.name + " " + s.frequency + " FM"
-                        }
-                      >
-                        <span className="round">
-                          <PlayIcon on={on} />
-                        </span>
-                        <strong>{s.name}</strong>
-                        <small>{s.frequency.toFixed(1)} FM</small>
-                      </button>
-                      <motion.button
-                        whileTap={{ scale: 0.85 }}
-                        className="heart"
-                        aria-pressed={fav}
-                        aria-label={"Favorita " + s.name}
-                        onClick={() => dispatch({ type: "favorite", id: s.id })}
-                      >
-                        <FiHeart fill={fav ? "currentColor" : "none"} />
-                      </motion.button>
-                    </li>
-                  );
-                })}
-              </ul>
-              <Directory key={city.id} city={featured[city.id] ?? city.id} />
+              <Directory
+                key={city.id}
+                city={featured[city.id] ?? city.id}
+                controls={controls}
+                location={city.name}
+              />
             </section>
             <section>
               <div className="flex justify-between items-center">
                 <h2>A esta hora, en otra ciudad</h2>
-                <button className="link" onClick={() => open("Ciudades")}>
-                  Ver todas
-                </button>
+                <div className="tools">
+                  <button
+                    className="link"
+                    aria-label="Renovar destinos"
+                    title="Renovar destinos"
+                    onClick={discovery.shuffle}
+                  >
+                    <FiShuffle />
+                  </button>
+                  <button className="link" onClick={() => open("Ciudades")}>
+                    Ver todas
+                  </button>
+                </div>
               </div>
               <div className="tiles">
                 {nearby.map((c) => (
                   <button key={c.id} className="tile" onClick={() => visit(c)}>
-                    <Image fill sizes="(max-width: 820px) 42vw, 18vw" alt="" src={c.image.src} />
+                    {c.image.src ? (
+                      <Image fill sizes="(max-width: 820px) 42vw, 18vw" alt="" src={c.image.src} />
+                    ) : (
+                      <span className="absolute inset-0 geo-art" aria-hidden="true" />
+                    )}
                     <LocalTime zone={c.timeZone} />
                     <FiArrowUpRight />
                     <strong>{c.name}</strong>
@@ -360,51 +329,23 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             </section>
           </div>
           <div className="wrap end flex items-center justify-between">
-            <span>Radio Arias · Simulación sin audio</span>
+            <span aria-hidden="true" data-slot="memorial" />
             <button onClick={() => open("Créditos")}>Créditos y fuentes</button>
           </div>
         </main>
         <footer>
           <div className="wrap dock">
-            <button
-              className="origin"
-              onClick={() => visit(source)}
-              aria-label={"Volver a " + source.name + ", " + current.name}
-            >
+            <button className="origin" onClick={() => open("Buscar")}>
               <FiActivity />
               <span>
-                <b>
-                  {current.name} · {current.frequency.toFixed(1)}
-                </b>
-                <small>
-                  {source.name} · {state.active ? "Simulando" : "En pausa"}
-                </small>
+                <b>{current?.name ?? "Elegí una FM"}</b>
+                <small>{current?.location ?? city.name} · Sin audio</small>
               </span>
             </button>
-            <div className="transport flex items-center">
-              <button
-                aria-label="Emisora anterior"
-                disabled={source.stations.length === 1}
-                onClick={() => tune(neighbors(source.stations, current, -1))}
-              >
-                <FiSkipBack fill="currentColor" />
-              </button>
-              <button
-                className="primary play"
-                data-on={state.active}
-                aria-label={state.active ? "Detener simulación" : "Simular reproducción"}
-                onClick={() => tune(current)}
-              >
-                <PlayIcon on={state.active} />
-              </button>
-              <button
-                aria-label="Emisora siguiente"
-                disabled={source.stations.length === 1}
-                onClick={() => tune(neighbors(source.stations, current, 1))}
-              >
-                <FiSkipForward fill="currentColor" />
-              </button>
-            </div>
+            <button className="saved-action" onClick={() => open("Favoritas")}>
+              <FiHeart />
+              <span>Favoritas</span> {state.favorites.length}
+            </button>
             <button
               className="light"
               aria-label="Luz ambiente"
@@ -417,8 +358,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           </div>
         </footer>
         <div className="sr-only" role="status">
-          {state.active ? "Simulación activa" : "En pausa"} · {current.name}, {source.name}.
-          Explorando {city.name}
+          {current?.name} · Explorando {city.name}. Sin audio.
         </div>
         <dialog
           ref={dialog}
@@ -432,10 +372,36 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               <FiX />
             </button>
           </div>
-          {panel === "Créditos" ? (
+          {panel === "Mi ubicación" ? (
+            <div className="credits">
+              <p>
+                Usamos tu ubicación una vez para encontrar la localidad más cercana. Las coordenadas
+                se comparan en este dispositivo. Solo se consulta y recuerda la ciudad.
+              </p>
+              <label className="flex items-center gap-3">
+                <input
+                  style={{ width: 20 }}
+                  type="checkbox"
+                  checked={discovery.auto}
+                  onChange={(e) => discovery.configure(e.target.checked)}
+                />
+                Usar mi ubicación al entrar
+              </label>
+              <button
+                className="link"
+                onClick={() => {
+                  dialog.current?.close();
+                  discovery.locate();
+                }}
+              >
+                Buscar mi ciudad ahora
+              </button>
+              <p role="status">{discovery.notice}</p>
+            </div>
+          ) : panel === "Créditos" ? (
             <Credits cities={cities} />
           ) : panel === "Mapa" ? (
-            <RegionMap cities={destinations} city={city} visit={visit} />
+            <RegionMap selectPlace={selectPlace} cities={cities} city={city} visit={visit} />
           ) : (
             <>
               {panel && panel !== "Favoritas" && (
@@ -449,24 +415,28 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               )}
-              {panel === "Favoritas" && !results.length && (
-                <p role="status">{"Tocá el corazón de una radio para guardarla."}</p>
-              )}
-              {results.map(({ city: c, station }) => (
-                <button
-                  className="result"
-                  key={station?.id ?? c.id}
-                  onClick={() => choose(c, station)}
-                >
+              {panel === "Favoritas" &&
+                (!state.favorites.length ? (
+                  <p role="status">Tocá el corazón de una radio para guardarla.</p>
+                ) : (
+                  <ul>
+                    {state.favorites.map((item) => (
+                      <StationRow
+                        key={item.id}
+                        item={item}
+                        controls={controls}
+                        detail={item.location}
+                      />
+                    ))}
+                  </ul>
+                ))}
+              {results.map(({ city: c }) => (
+                <button className="result" key={c.id} onClick={() => visit(c)}>
                   <Image src={c.image.src} alt="" width={66} height={44} />
                   <span>
-                    {station ? station.name + " · " + station.frequency + " FM" : c.name}
-                    <small>
-                      {station ? "Muestra · " + c.name + " · " : ""}
-                      {c.country}
-                    </small>
+                    {c.name}
+                    <small>{c.country}</small>
                   </span>
-                  {station && <PlayIcon on={state.active && station.id === state.station} />}
                 </button>
               ))}
               {panel && panel !== "Favoritas" && (
@@ -478,7 +448,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                     select={selectPlace}
                   />
                   {query.trim().length >= 2 && (
-                    <Directory key={"radios-" + query} query={query.trim()} />
+                    <Directory controls={controls} key={"radios-" + query} query={query.trim()} />
                   )}
                 </>
               )}
@@ -493,7 +463,7 @@ function Credits({ cities }: { cities: City[] }) {
   return (
     <div className="credits">
       <p>
-        Demostración sin audio. Emisoras y frecuencias de muestra inspiradas en{" "}
+        Directorio sin audio. Metadatos de{" "}
         <a href="https://www.radio-browser.info/">Radio Browser</a>. Los horarios corresponden a la
         hora local. Las fotografías son ilustrativas.
       </p>
@@ -511,7 +481,7 @@ function Credits({ cities }: { cities: City[] }) {
         </p>
       ))}
       <p>
-        Manrope · <a href="/fonts/OFL.txt">SIL OFL</a>. Mapa con OpenFreeMap, OpenStreetMap y
+        DM Sans · <a href="/fonts/DM-OFL.txt">SIL OFL</a>. Mapa con OpenFreeMap, OpenStreetMap y
         Mapzen.
       </p>
     </div>
