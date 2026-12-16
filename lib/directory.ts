@@ -2,6 +2,21 @@ import { fmEvidence } from "./fm";
 import { normalize } from "./catalog";
 import type { Place } from "./geography";
 export const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+export function streamAddress(address: unknown) {
+  if (typeof address !== "string") return null;
+  const url = URL.parse(address);
+  if (!url || url.protocol !== "https:" || url.username || url.password) return null;
+  // URL normalizes numeric IPv4 addresses and encloses IPv6 literals in brackets.
+  const host = url.hostname.replace(/\.$/, "");
+  if (
+    !host.includes(".") ||
+    host.startsWith("[") ||
+    /^\d+(?:\.\d+){3}$/.test(host) ||
+    /\.(?:localhost|local|internal)$/.test(host)
+  )
+    return null;
+  return url.href;
+}
 export type Listing = {
   id: string;
   name: string;
@@ -11,6 +26,7 @@ export type Listing = {
   explicit: boolean;
   secure: boolean;
   checked: boolean;
+  distance?: number;
   match: "name" | "nearby" | "region" | "search";
 };
 export function classify(value: unknown, place?: Place, regional = false): Listing | null {
@@ -40,7 +56,7 @@ export function classify(value: unknown, place?: Place, regional = false): Listi
     explicit,
     checked: row.lastcheckok === 1,
 
-    secure: typeof row.url_resolved === "string" && row.url_resolved.startsWith("https://"),
+    secure: streamAddress(row.url_resolved) !== null,
     match: "search",
   };
   if (!place) return result;
@@ -81,17 +97,30 @@ export function classify(value: unknown, place?: Place, regional = false): Listi
         )
       : null;
   if (distance !== null && distance > 21) return null;
-  if (named && (!state || same || distance !== null)) return { ...result, match: "name" };
-  if (distance !== null && distance <= 20) return { ...result, match: "nearby" };
+  if (named && (!state || same || distance !== null))
+    return { ...result, match: "name", ...(distance === null ? {} : { distance }) };
+  if (distance !== null && distance <= 20) return { ...result, match: "nearby", distance };
   return null;
 }
+const relevance = { name: 2, nearby: 1, region: 0, search: 0 };
+function compare(a: Listing, b: Listing) {
+  return (
+    Number(b.secure) - Number(a.secure) ||
+    relevance[b.match] - relevance[a.match] ||
+    Number(b.checked) - Number(a.checked) ||
+    Number(b.explicit) - Number(a.explicit) ||
+    (a.distance ?? Infinity) - (b.distance ?? Infinity) ||
+    a.name.localeCompare(b.name)
+  );
+}
+
 export function merge(rows: (Listing | null)[]) {
   const unique = new Map<string, Listing>();
-  for (const r of rows) if (r && !unique.has(r.id)) unique.set(r.id, r);
-  const score = (r: Listing) =>
-    Number(r.match === "name") * 8 +
-    Number(r.checked) * 4 +
-    Number(r.secure) * 2 +
-    Number(r.explicit);
-  return [...unique.values()].sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+  for (const row of rows) {
+    if (!row) continue;
+    const id = row.id.toLowerCase();
+    const previous = unique.get(id);
+    if (!previous || compare(row, previous) < 0) unique.set(id, row);
+  }
+  return [...unique.values()].sort(compare);
 }

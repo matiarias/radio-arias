@@ -13,17 +13,22 @@
 - **Mi ubicación** permite elegir la primera ciudad del recorrido. **Renovar destinos** cambia las otras nueve sin alterar la ciudad en pantalla ni la FM elegida.
 - **Ver radios** enfoca el directorio. Si hay pocas opciones, ampliá a la región. El corazón guarda favoritas. Sin selección, Onda abre el selector interno. Play inicia la conexión, anterior y siguiente recorren la página visible y silenciar conserva el volumen. Si aparece **Sin señal**, reintentá o elegí otra FM.
 
+Si el navegador pausa o bloquea la reproducción, podés volver a iniciarla desde Onda. Al ampliar a la región se conservan las coincidencias locales. El directorio prioriza las fichas con un enlace HTTPS compatible y avisa cuando el catálogo no ofrece uno. La disponibilidad se comprueba al pulsar Play.
+
+Al abrir una ciudad, el directorio inicia la consulta de inmediato. Al escribir, espera 300 ms desde la última pulsación. El servidor comparte las consultas idénticas en curso dentro de cada instancia.
+
 ## Capturas
 
-| Pantalla         | Escritorio                           | Móvil                                 |
-| ---------------- | ------------------------------------ | ------------------------------------- |
-| Inicio           | [Escritorio](docs/horizonte.png)     | [Móvil](docs/movil.png)               |
-| Buscar           | [Escritorio](docs/buscar.png)        | [Móvil](docs/buscar-movil.png)        |
-| Más resultados   | [Escritorio](docs/resultados.png)    | [Móvil](docs/resultados-movil.png)    |
-| Mi ubicación     | [Escritorio](docs/ubicacion.png)     | [Móvil](docs/ubicacion-movil.png)     |
-| Mapa regional    | [Escritorio](docs/region.png)        | [Móvil](docs/mapa-movil.png)          |
-| Selector de Onda | [Escritorio](docs/selector-onda.png) | [Móvil](docs/selector-onda-movil.png) |
-| FM seleccionada  | [Escritorio](docs/onda1150.png)      | [Móvil](docs/onda390.png)             |
+| Pantalla                      | Escritorio                             | Móvil                                 |
+| ----------------------------- | -------------------------------------- | ------------------------------------- |
+| Inicio                        | [Escritorio](docs/horizonte.png)       | [Móvil](docs/movil.png)               |
+| Buscar                        | [Escritorio](docs/buscar.png)          | [Móvil](docs/buscar-movil.png)        |
+| Más resultados                | [Escritorio](docs/resultados.png)      | [Móvil](docs/resultados-movil.png)    |
+| Mi ubicación                  | [Escritorio](docs/ubicacion.png)       | [Móvil](docs/ubicacion-movil.png)     |
+| Mapa regional                 | [Escritorio](docs/region.png)          | [Móvil](docs/mapa-movil.png)          |
+| Selector de Onda              | [Escritorio](docs/selector-onda.png)   | [Móvil](docs/selector-onda-movil.png) |
+| FM seleccionada               | [Escritorio](docs/onda1150.png)        | [Móvil](docs/onda390.png)             |
+| Directorio y aviso de bloqueo | [Escritorio](docs/directorio-1150.png) | [Móvil](docs/directorio-390.png)      |
 
 [Mapa continental](docs/america.png)
 

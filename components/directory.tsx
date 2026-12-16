@@ -53,6 +53,11 @@ const labels = {
   region: "Región",
   search: "Coincidencia por nombre",
 };
+function stationChoice(row: Listing, city?: string) {
+  const region = [row.region, row.country].filter(Boolean).join(", ");
+  return choice(row, row.match === "region" || !city ? region : city);
+}
+
 type Page = { items: Listing[]; next: number | null; partial?: boolean };
 export function Directory({
   city,
@@ -82,22 +87,25 @@ export function Directory({
         offset;
   useEffect(() => {
     const ctrl = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(url, { signal: ctrl.signal });
-        if (!res.ok) throw Error();
-        const body = await res.json();
-        const page = query === undefined ? body : body.stations;
-        if (!page) throw Error();
-        if (!ctrl.signal.aborted)
-          setResponse({
-            url,
-            page: query === undefined ? page : { ...page, next: page.more ? offset + 20 : null },
-          });
-      } catch {
-        if (!ctrl.signal.aborted) setResponse({ url });
-      }
-    }, 300);
+    const timer = setTimeout(
+      async () => {
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw Error();
+          const body = await res.json();
+          const page = query === undefined ? body : body.stations;
+          if (!page) throw Error();
+          if (!ctrl.signal.aborted)
+            setResponse({
+              url,
+              page: query === undefined ? page : { ...page, next: page.more ? offset + 20 : null },
+            });
+        } catch {
+          if (!ctrl.signal.aborted) setResponse({ url });
+        }
+      },
+      query === undefined ? 0 : 300,
+    );
     return () => {
       clearTimeout(timer);
       ctrl.abort();
@@ -106,7 +114,7 @@ export function Directory({
   const current = response?.url === url ? response : null;
   const page = current?.page;
   useEffect(() => {
-    onQueue?.(page?.items.map((r) => choice(r, location ?? "")) ?? []);
+    onQueue?.(page?.items.map((r) => stationChoice(r, location)) ?? []);
   }, [onQueue, page, location]);
   return (
     <section className="directory" aria-label="Directorio Radio Browser">
@@ -155,13 +163,14 @@ export function Directory({
               <StationRow
                 key={r.id}
 
-                item={choice(r, location || [r.region, r.country].filter(Boolean).join(", "))}
+                item={stationChoice(r, location)}
                 controls={controls}
                 detail={[
-                  query ? r.region || r.country : labels[r.match],
+                  query || r.match === "region" ? r.region || r.country : labels[r.match],
                   r.explicit ? "FM" : "Posible FM",
                   r.frequency ? r.frequency.toFixed(1) + " MHz" : "",
                   r.checked ? "" : "Sin verificar",
+                  r.secure === false ? "Sin enlace HTTPS compatible" : "",
                 ]
                   .filter(Boolean)
                   .join(" · ")}

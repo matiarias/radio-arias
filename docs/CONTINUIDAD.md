@@ -6,10 +6,22 @@ Revisión del 16 de diciembre de 2026. Este documento está pensado para comenza
 
 La fase de fotografía se cierra con 120 galerías, 83 con varias portadas, búsqueda bajo demanda y fondo gráfico. [Buscar](buscar.png) renueva diez sugerencias y [Más resultados](resultados.png) conserva la posición. [Mapa](region.png) rota ocho destacados entre 24 líderes por fichas FM. [Mi ubicación](ubicacion.png) comparte alineación y radio de botón con el resto de Horizonte. Consultar [README](../README.md) o su [versión inglesa](../README.en.md) para uso, pruebas y capturas móviles.
 
-1. Validar la calidad de reproducción de Onda empezando por San Juan y Argentina. Medir el tiempo hasta el primer evento playing, fallos, cortes y recuperación por navegador con fuentes habilitadas.
+1. Fase 1 validada localmente con 23 pruebas unitarias y 63 E2E. Ver el [directorio en escritorio](directorio-1150.png) y [en móvil](directorio-390.png). La fase 2 comienza con español e inglés y la evaluación de rutas por idioma.
 2. Preparar privacidad, términos, contacto y un canal de corrección o retiro antes de difundir el proyecto.
 3. Evaluar la interfaz en inglés y portugués y las mejoras de cobertura según uso. La documentación bilingüe ya está disponible.
 4. Reservar la memoria familiar para una etapa con autorización expresa. Biblioteca propia, altas voluntarias y aplicaciones móviles quedan como opciones futuras.
+
+## Estabilidad de Onda y directorio
+
+Onda espera hasta 28 segundos por intento inicial para dar margen a ambas réplicas del catálogo y al arranque del audio. Una espera durante la escucha tiene un límite de 12 segundos. El reintento automático sigue limitado a uno. Si el navegador pausa o bloquea el audio, Onda libera la fuente y ofrece reintentar manualmente.
+
+El catálogo aplica el mismo criterio HTTPS que el resolver para ordenar y etiquetar fichas. Conserva las fichas, la selección y el intento manual aunque falte un enlace compatible en los metadatos del catálogo. Ampliar a la región agrega coincidencias provinciales y conserva las locales, con deduplicación por UUID.
+
+### Rendimiento y validación local
+
+Las consultas de ciudad se programan sin demora adicional. Buscar conserva 300 ms de espera al escribir. Cada instancia comparte solicitudes idénticas pendientes hasta que finalizan o fallan. Next.js conserva la revalidación de 900 segundos. El resolver sigue enviando una redirección sin caché al navegador.
+
+En el build local, Chromium completó 20 inicios por ancho con el WAV silencioso. A 1150 px, la mediana hasta playing fue de 29,5 ms y el p95 de 34,9 ms. A 390 px fueron 26,75 y 33,9 ms. Se liberaron las 40 fuentes. En Gran San Juan se conservaron seis fichas locales y nueve al ampliar, con cuatro y siete redirecciones HTTPS respectivamente. Estas comprobaciones llegan hasta la redirección para las señales externas. Falta medir escucha prolongada con fuentes autorizadas y dispositivos físicos.
 
 ## Iteración de cobertura y fotografía
 
