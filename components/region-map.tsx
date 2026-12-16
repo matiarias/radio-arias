@@ -1,20 +1,19 @@
-import { describe, type Place } from "@/lib/geography";
+import { describe, type CoverageIndex, type CoverageSpot, type Place } from "@/lib/geography";
 import { normalize } from "@/lib/catalog";
-type Spot = Place & { count: number };
 import { useEffect, useRef, useState } from "react";
 import type { City } from "@/lib/catalog";
 import type { Map as MapGL, StyleSpecification, ExpressionSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export default function RegionMap({
-  cities,
   city,
-  visit,
+  coverage,
+  highlights,
   selectPlace,
 }: {
-  cities: City[];
   city: City;
-  visit: (c: City) => void;
+  coverage?: CoverageIndex | null;
+  highlights: CoverageSpot[];
   selectPlace: (p: Place) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -24,26 +23,12 @@ export default function RegionMap({
   const [terrain, setTerrain] = useState(true);
 
   const select = useRef(selectPlace);
-  const [coverage, setCoverage] = useState<{ points: Spot[]; date: string }>();
-  const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState("");
-  const [visible, setVisible] = useState<Spot[]>([]);
+  const [visible, setVisible] = useState<CoverageSpot[]>([]);
   const [limit, setLimit] = useState(30);
   useEffect(() => {
     select.current = selectPlace;
   }, [selectPlace]);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/coverage.json", { signal: controller.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        if (!controller.signal.aborted) setCoverage(data);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, []);
   const options = filter
     ? (coverage?.points.filter((p) =>
         normalize(p.name + " " + describe(p)).includes(normalize(filter)),
@@ -242,7 +227,7 @@ export default function RegionMap({
       map.current?.remove();
       map.current = null;
     };
-  }, [cities, city]);
+  }, [city]);
   return (
     <>
       <div className="layers flex flex-wrap gap-2">
@@ -274,7 +259,7 @@ export default function RegionMap({
       </div>
       <p role="status">{status}</p>
       <p className="legend">
-        {failed
+        {coverage === null
           ? "Sin datos de cobertura."
           : coverage
             ? "Cada luz agrupa posibles FM cerca de una localidad. Los números cuentan fichas, no señales en vivo. Datos del " +
@@ -295,6 +280,19 @@ export default function RegionMap({
               setLimit(30);
             }}
           />
+          {!filter && highlights.length > 0 && (
+            <section aria-labelledby="map-highlights">
+              <h3 id="map-highlights">Destinos destacados</h3>
+              {highlights.map((place) => (
+                <button className="result" key={place.id} onClick={() => selectPlace(place)}>
+                  <span>
+                    {place.name} · {place.count} FM<small>{describe(place)}</small>
+                  </span>
+                </button>
+              ))}
+            </section>
+          )}
+          {!filter && options.length > 0 && <h3>En esta vista</h3>}
           {options.slice(0, limit).map((p) => (
             <button key={p.id} className="result" onClick={() => selectPlace(p)}>
               <span>
@@ -306,16 +304,6 @@ export default function RegionMap({
             <button onClick={() => setLimit((n) => n + 30)}>Ver más</button>
           )}
           {!options.length && <p>{filter ? "Sin coincidencias" : "Sin luces en esta vista"}</p>}
-          {!filter && <h3>Destinos destacados</h3>}
-          {!filter &&
-            cities.map((c) => (
-              <button className="result" key={c.id} onClick={() => visit(c)}>
-                <span>
-                  {c.name}
-                  <small>{c.country}</small>
-                </span>
-              </button>
-            ))}
         </div>
       </div>
     </>

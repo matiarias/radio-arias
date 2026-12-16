@@ -1,10 +1,10 @@
 "use client";
 import { activa, sourceFor } from "@/lib/live";
 import { OndaPlayer } from "./onda-player";
-import { useDiscovery } from "./use-discovery";
-import { anchorItinerary, asCity } from "@/lib/discovery";
+import { discoverySeed, useDiscovery } from "./use-discovery";
+import { anchorItinerary, asCity, mapHighlights, searchSuggestions } from "@/lib/discovery";
 import { FiCrosshair, FiShuffle } from "react-icons/fi";
-import { useRef, useState, useReducer, useEffect } from "react";
+import { useRef, useState, useReducer, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { motion, MotionConfig } from "motion/react";
 import {
@@ -101,7 +101,19 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   function selectPlace(p: Place) {
     visit(asCity(p, cities));
   }
-  const results = panel === "Favoritas" ? [] : search(cities, query);
+  const blankSearch = panel === "Buscar" && !query.trim();
+  const results = panel === "Favoritas" || blankSearch ? [] : search(cities, query);
+  const [searchRound, setSearchRound] = useState({ seed: 0, previous: [] as string[] });
+  const [mapRound, setMapRound] = useState({ seed: 0, previous: [] as string[] });
+  const suggestions = useMemo(
+    () =>
+      searchSuggestions(discovery.coverage?.points ?? [], searchRound.previous, searchRound.seed),
+    [discovery.coverage, searchRound],
+  );
+  const highlights = useMemo(
+    () => mapHighlights(discovery.coverage?.points ?? [], mapRound.previous, mapRound.seed),
+    [discovery.coverage, mapRound],
+  );
   const current = state.station;
   const originDetail =
     current?.location || (current ? "Radio Browser" : city.name + " · Ver señales");
@@ -110,9 +122,6 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const source = sourceFor(current?.id);
   const fm = current?.id === activa.id;
   const localFM = city.name === "Chivilcoy";
-  const showFM = "fm activa 90.5 chivilcoy buenos aires argentina".includes(
-    query.trim().toLowerCase(),
-  );
   const queue = fm ? [activa] : localQueue;
   const position = queue.findIndex((item) => item.id === current?.id);
   function step(direction: number) {
@@ -182,6 +191,12 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     if (panel === "Buscar" || panel === "Ciudades") dialog.current?.querySelector("input")?.focus();
   }, [panel]);
   function open(value: Panel) {
+    if (value === "Buscar") {
+      setSearchRound({ seed: discoverySeed(), previous: suggestions.map((place) => place.id) });
+    }
+    if (value === "Mapa") {
+      setMapRound({ seed: discoverySeed(), previous: highlights.map((place) => place.id) });
+    }
     setQuery("");
     setPanel(value);
   }
@@ -457,22 +472,21 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               {fmRow}
             </>
           ) : panel === "Mi ubicación" ? (
-            <div className="credits">
+            <div className="location-panel">
               <p>
                 Usamos tu ubicación una vez para encontrar la localidad más cercana. Las coordenadas
                 se comparan en este dispositivo. Solo se consulta y recuerda la ciudad.
               </p>
-              <label className="flex items-center gap-3">
+              <label className="location-option">
+                <span>Usar mi ubicación al entrar</span>
                 <input
-                  style={{ width: 20 }}
                   type="checkbox"
                   checked={discovery.auto}
                   onChange={(e) => discovery.configure(e.target.checked)}
                 />
-                Usar mi ubicación al entrar
               </label>
               <button
-                className="link"
+                className="location-action"
                 onClick={() => {
                   dialog.current?.close();
                   discovery.locate();
@@ -485,7 +499,12 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           ) : panel === "Créditos" ? (
             <Credits active={city} photo={photo} />
           ) : panel === "Mapa" ? (
-            <RegionMap selectPlace={selectPlace} cities={cities} city={city} visit={visit} />
+            <RegionMap
+              selectPlace={selectPlace}
+              city={city}
+              coverage={discovery.coverage}
+              highlights={highlights}
+            />
           ) : (
             <>
               {panel && panel !== "Favoritas" && (
@@ -499,7 +518,30 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               )}
-              {panel === "Buscar" && showFM && fmRow}
+              {blankSearch && (
+                <section aria-labelledby="search-destinations">
+                  <h3 id="search-destinations" className="text-accent">
+                    Ciudades para explorar
+                  </h3>
+                  {suggestions.length ? (
+                    suggestions.map((place) => (
+                      <button className="result" key={place.id} onClick={() => selectPlace(place)}>
+                        <FiMapPin aria-hidden="true" />
+                        <span>
+                          {place.name}
+                          <small>{describe(place)}</small>
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <p role="status">
+                      {discovery.coverage === undefined
+                        ? "Cargando ciudades…"
+                        : "Escribí el nombre de una ciudad para buscarla."}
+                    </p>
+                  )}
+                </section>
+              )}
               {panel === "Favoritas" &&
                 (!state.favorites.length ? (
                   <p role="status">Tocá el corazón de una radio para guardarla.</p>
@@ -524,7 +566,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   </span>
                 </button>
               ))}
-              {panel && panel !== "Favoritas" && (
+              {panel && panel !== "Favoritas" && !blankSearch && (
                 <>
                   <PlaceSearch
                     exclude={results.map((r) => featured[r.city.id])}

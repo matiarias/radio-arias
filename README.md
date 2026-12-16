@@ -1,25 +1,72 @@
 # Radio Arias
 
-**A esta hora, en otra ciudad.**
+**Español** · [English](README.en.md)
 
-Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan. Seleccioná una FM de Radio Browser y pulsá Play en Onda para escucharla dentro de Radio Arias. Podés guardar favoritas y cambiar de ciudad sin perder la emisora. Si todavía no elegiste una radio, pulsá Onda para abrir el [selector interno](docs/selector-onda.png) ([móvil](docs/selector-onda-movil.png)).
+**A esta hora, en otra ciudad.** Explorá más de 71.000 localidades de América desde Gran San Juan, Argentina. Elegí una FM y pulsá Play en Onda. Podés recorrer otras ciudades sin interrumpir la escucha.
 
-![Horizonte en Gran San Juan](docs/horizonte.png)
+![Horizonte · Gran San Juan](docs/horizonte.png)
 
-[Vista móvil](docs/movil.png) · [Créditos fotográficos](CREDITS.md) · [CI](https://github.com/matiarias/radio-arias/actions/workflows/ci.yml)
+## Cómo explorar
 
-## Desarrollo
+- **Buscar** propone diez ciudades de distintos países y territorios con fichas FM. Al reabrir evita las diez anteriores si hay suficientes destinos. Escribí para buscar localidades y radios. **Más resultados** agrega hasta 20 localidades sin mover la vista. Si falla, podés reintentar esa página.
+- **Mapa** destaca ocho destinos que rotan entre los 24 mejor clasificados por cantidad de fichas FM, con un candidato por país o territorio. Acercate con las luces agrupadas o usá **Filtrar luces** incluso sin WebGL. Las luces estiman cobertura del catálogo. La disponibilidad real depende de la emisora.
+- **Mi ubicación** permite elegir la primera ciudad del recorrido. **Renovar destinos** cambia las otras nueve sin alterar la ciudad en pantalla ni la FM elegida.
+- **Ver radios** enfoca el directorio. Si hay pocas opciones, ampliá a la región. El corazón guarda favoritas. Sin selección, Onda abre el selector interno. Play inicia la conexión, anterior y siguiente recorren la página visible y silenciar conserva el volumen. Si aparece **Sin señal**, reintentá o elegí otra FM.
 
-Usá Node 24 y npm. Desde un clon limpio ejecutá lo siguiente.
+## Capturas
+
+| Pantalla         | Escritorio                           | Móvil                                 |
+| ---------------- | ------------------------------------ | ------------------------------------- |
+| Inicio           | [Escritorio](docs/horizonte.png)     | [Móvil](docs/movil.png)               |
+| Buscar           | [Escritorio](docs/buscar.png)        | [Móvil](docs/buscar-movil.png)        |
+| Más resultados   | [Escritorio](docs/resultados.png)    | [Móvil](docs/resultados-movil.png)    |
+| Mi ubicación     | [Escritorio](docs/ubicacion.png)     | [Móvil](docs/ubicacion-movil.png)     |
+| Mapa regional    | [Escritorio](docs/region.png)        | [Móvil](docs/mapa-movil.png)          |
+| Selector de Onda | [Escritorio](docs/selector-onda.png) | [Móvil](docs/selector-onda-movil.png) |
+| FM seleccionada  | [Escritorio](docs/onda1150.png)      | [Móvil](docs/onda390.png)             |
+
+[Mapa continental](docs/america.png)
+
+## Desarrollo local
+
+Con Node.js 24 y npm, desde un clon limpio ejecutá
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Abrí [localhost:3000](http://localhost:3000). No se requieren claves. El mapa requiere WebGL y conectividad con OpenFreeMap y Mapzen. La lista de ciudades también funciona sin cartografía. Al abrir el mapa el navegador solicita el estilo y las teselas a esos servicios externos. Las portadas se sirven desde el proveedor de cada foto. DM Sans se sirve localmente. Las preferencias de esta demo quedan en localStorage bajo `radio-arias.horizonte.v1`. Borrá los datos del sitio para restablecerlas.
+Abrí [localhost:3000](http://localhost:3000). Para usar [localhost:3218](http://localhost:3218), ejecutá `npm run dev -- --port 3218`. No necesitás claves ni base de datos. Las fotos, la cartografía y las FM requieren conexión externa. Para trabajar con agentes, `npm run skills:install` restaura las cuatro guías fijadas en el lockfile.
 
-Para trabajar con agentes ejecutá `npm run skills:install` después de instalar dependencias o actualizar el lockfile de skills. Las cuatro guías se restauran por hash. El build funciona sin ese paso.
+## Arquitectura y datos
+
+Next.js App Router, React, TypeScript estricto, Tailwind CSS, Motion y DM Sans local. Horizonte separa el destino explorado de la emisora elegida. El navegador guarda preferencias y favoritas en localStorage. Borrá los datos del sitio para restablecerlas.
+
+| Consulta GET                             | Resultado                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `/api/locations?q=San&offset=0&limit=20` | Índice geográfico por país. Admite `country` ISO y límites de 1 a 50.                             |
+| `/api/search?q=WNYC`                     | Lugares y emisoras por texto.                                                                     |
+| `/api/stations?city=g3837213`            | Fichas de Radio Browser por UUID. Usá `scope=region` para ampliar y `next` como próximo `offset`. |
+| `/api/stations/{uuid}`                   | Metadatos de la FM.                                                                               |
+| `/api/stations/{uuid}/stream`            | Redirección temporal a la señal HTTPS al pulsar Play.                                             |
+| `/api/coordinates`                       | Centros de localidades para calcular cercanía en el navegador.                                    |
+| `/api/photos?id=g5368361`                | Metadatos de una portada remota o `null`.                                                         |
+
+### Fotos
+
+Guardamos metadatos de 219 fotos para 120 destinos. En 83 hay varias portadas que rotan al volver durante la sesión. Para otras localidades, Next.js valida nombre y coordenadas en Wikipedia y consulta Wikimedia Commons bajo demanda. El navegador descarga la imagen del proveedor. Si falta una foto adecuada o falla la carga, conserva el fondo gráfico. Unsplash se usa como respaldo editorial mediante `scripts/photo-candidates.mjs` y la variable privada `UNSPLASH_ACCESS_KEY`. Mantené `.env` fuera de Git.
+
+[Investigación](docs/FOTOGRAFIA.md) · [Piloto](docs/piloto-fotos.csv) · [Tanda 1](docs/tanda-fm-01.csv) · [Tanda 2](docs/tanda-fm-02.csv)
+
+### Privacidad y disponibilidad
+
+Con permiso en HTTPS o localhost, el navegador compara una ubicación puntual con centros a menos de 50 km. Las coordenadas personales se procesan en memoria. Solo se consulta al servidor por el identificador del destino. Sin coincidencia se conserva la selección anterior o Gran San Juan. Podés desactivar la detección en Mi ubicación.
+
+MapLibre se carga al abrir el mapa y consulta OpenFreeMap y Mapzen. Las fotos y el audio conectan directamente al navegador con sus proveedores, que reciben su IP. Next.js no graba ni retransmite audio. El formato, la disponibilidad del servidor y HTTPS condicionan la escucha. El nombre o la proximidad de una ficha pueden ser imprecisos.
+
+### Actualizar índices
+
+Ejecutá `npm run geo:refresh` con red y tar compatible con ZIP para importar GeoNames cities500, Georef y Census 2025. Después ejecutá `npm run map:refresh`. El mapa deduplica UUID, descarta coordenadas repetidas 20 veces o más y asigna el centro más cercano del mismo país a menos de 19,9 km. El directorio en vivo también busca por nombre y puede mostrar otras cantidades.
 
 ## Verificación
 
@@ -34,74 +81,10 @@ npm run test:e2e
 npm audit --package-lock-only --include=dev --audit-level=high
 ```
 
-Usá `npm run format` para formatear, `npm run test:watch` durante el desarrollo y `npm start` para servir la compilación. Playwright arranca el build en el puerto 3100 o usa `PLAYWRIGHT_BASE_URL`. Husky ejecuta lint-staged antes del commit.
+Playwright sirve la compilación en el puerto 3100 o usa `PLAYWRIGHT_BASE_URL`. Las pruebas usan medios controlados. Para desarrollo continuo usá `npm run test:watch`, para formatear `npm run format` y para servir producción `npm start`. Husky ejecuta lint-staged antes del commit.
 
-## Arquitectura
-
-Next.js App Router y React con TypeScript estricto, Tailwind CSS y Motion. El componente de servidor entrega diez destinos fotográficos. El reducer distingue ciudad explorada y estación elegida. Se guardan UUID, nombre, frecuencia, ubicación, favoritas y luz ambiente. Las muestras antiguas sin UUID real no se migran.
-
-El mapa se carga a pedido. Usa coordenadas regionales, zoom máximo 10 y relieve sin edificios ni calles. Durante la instalación se copia el worker de MapLibre desde la dependencia fijada. No se necesita PostgreSQL.
-
-La localización en inglés y portugués queda para una etapa posterior.
+[CI](https://github.com/matiarias/radio-arias/actions/workflows/ci.yml) · [Radio Browser](https://docs.radio-browser.info/) · [Continuidad](docs/CONTINUIDAD.md)
 
 ## Licencias
 
-Código bajo [MIT](LICENSE). Fotografías, fuente y cartografía tienen [licencias propias](CREDITS.md).
-
-## Índice de América
-
-Buscar y Ver todas consultan GET /api/locations con q, country (ISO), offset y limit (1–50). El índice se sirve desde archivos por país. Para actualizarlo con red y tar compatible con ZIP, ejecutar npm run geo:refresh. El comando lee GeoNames cities500, Georef y Census 2025. La deduplicación por nombre normalizado y proximidad es aproximada. La selección adicional se conserva bajo arias.location. Ver CREDITS.md.
-
-## Directorio FM
-
-La lista única de FM y los resultados por nombre provienen de Radio Browser. Las búsquedas y fichas entregan metadatos. La ruta de reproducción resuelve la señal por UUID. La proximidad y los nombres son indicios, no prueban que una emisora sea local. Se puede ampliar la consulta a una región. La ubicación de las radios no siempre está disponible.
-
-- GET /api/stations?city=g3837213 acepta scope=region para ampliar la búsqueda. Usar el valor next como offset de la página siguiente. Se fusionan y deduplican por UUID las consultas de cada lote.
-- GET /api/stations/{uuid} consulta una ficha FM por su identificador.
-- GET /api/stations/{uuid}/stream valida el UUID y la ficha FM, y devuelve una redirección temporal a la URL HTTPS resuelta por Radio Browser. Onda la solicita al pulsar Play. El navegador conecta con el proveedor y este recibe la IP del oyente.
-- GET /api/search?q=WNYC combina lugares y emisoras. El país ISO es opcional. Las búsquedas se demoran 300 ms y se cancelan al cambiar de texto.
-- Revalidación de metadatos en 15 minutos, hasta 8 segundos por intento con una segunda consulta al grupo DNS del proveedor. Puede resolver al mismo servidor. El directorio puede devolver resultados parciales. Una caída no impide navegar las ciudades.
-
-Los códigos HTTP 400, 404 y 503 indican consulta inválida, ficha ausente y proveedor inaccesible. Sincronizar el índice solo mediante el comando documentado. No almacenar señales ni credenciales.
-
-## Mapa de FM
-
-[Vista regional](docs/region.png) · [Vista continental](docs/america.png) · [Vista móvil](docs/mapa-movil.png)
-
-Cada círculo luminoso representa fichas FM candidatas agrupadas por zoom. Pulsar un grupo acerca la cámara. Elegir una localidad abre su directorio. El buscador de luces permite recorrer el índice de cobertura sin usar el mapa. Los nombres se muestran siempre según el zoom y la disponibilidad cartográfica. El relieve es opcional.
-
-El corte de cobertura se regenera con npm run map:refresh tras actualizar la geografía. Solo publica cantidades por localidad y fecha, sin audios ni URL de señales. Se deduplican UUID, se excluyen coordenadas repetidas 20 veces o más y se usa el centro más próximo del mismo país a menos de 19,9 km. El directorio también busca por nombre y usa datos más recientes, por lo que las cantidades pueden diferir. No representan transmisores exactos, alcance radioeléctrico ni disponibilidad en vivo.
-
-## Ubicación y descubrimiento
-
-Mi ubicación solicita permiso del navegador al entrar (localhost o HTTPS). Usamos una lectura puntual, sin seguimiento. El navegador compara las coordenadas en memoria con el índice público de centros de localidades de /api/coordinates. Las coordenadas del usuario no se envían ni se guardan. La consulta del destino elegido sí comunica su identificador al servidor. Se aproxima por cercanía hasta 50 km, no por límites municipales. Sin permiso o sin coincidencia se mantiene la selección previa o Gran San Juan. Desactivá la opción en Mi ubicación para mantener siempre el destino manual.
-
-La primera de las diez ciudades es la localidad detectada con permiso. Si falta esa ubicación, el recorrido parte de Gran San Juan. Las otras nueve mezclan destinos con fotos y localidades con candidatas FM de distintos países. Cada carga genera una nueva selección. Renovar destinos conserva la primera ciudad, la ciudad explorada y la emisora. Los créditos están al pie. El aviso de audio queda en el directorio y en la barra inferior.
-
-[Mapa regional](docs/region.png) · [Preferencias de ubicación](docs/ubicacion.png)
-
-## Fotografía de ciudades
-
-El piloto de fotografías remotas cubre 96 de 100 destinos. En 62 hay varias portadas. Volver a elegir la misma ciudad cambia la foto de forma circular hasta recargar la página. [Resultados por ciudad](docs/piloto-fotos.csv). Las dos tandas del mapa agregan 24 ciudades y dejan el catálogo en 120 destinos con portada. El resto puede resolver una portada de Commons al elegir la ciudad. [Tanda FM 01](docs/tanda-fm-01.csv) · [Tanda FM 02](docs/tanda-fm-02.csv)
-
-La comparación de Wikimedia Commons, Openverse y bancos de imágenes, junto con los resultados de ocho ciudades y el plan de alternancia, está en [Descubrimiento de fotografía urbana](docs/FOTOGRAFIA.md).
-
-**Ver radios** lleva el foco al listado local. El volumen admite todo el intervalo de 0 a 100, también con Inicio y Fin. El aviso de ubicación aparece sobre la portada sin desplazar los controles.
-
-### Barra de reproducción
-
-Anterior y siguiente recorren circularmente la página visible del directorio local o regional. El corazón comparte el estado de Favoritas. Silenciar conserva el nivel elegido. FM Activa de Chivilcoy conserva su señal directa. La selección de una FM no inicia audio. El nombre y la ubicación usan puntos suspensivos si el espacio del pie se agota. El estado de reproducción aparece sobre Play.
-
-### Investigación de Radio Garden
-
-Coincidimos en MapLibre. Su [GitHub](https://github.com/radio-garden) publica un módulo para React Native. No encontramos el cliente web completo ni evidencia de que use Radio Browser. Su [formulario de altas y correcciones](https://radio.garden/settings/submit) y sus [restricciones territoriales](https://radio.garden/settings/uk-statement) son relevantes para el catálogo. La política de privacidad de 2019 describe datos personales y proveedores, sin detallar el transporte de audio.
-
-Para evaluar el arranque, medir desde el clic hasta el primer evento playing, separar conexiones frías y repetidas y comparar mediana, percentil 95 y errores por navegador. No enviar coordenadas ni URL de escucha.
-
-### FM en vivo y reproductor Onda
-
-[FM Activa 90.5 de Chivilcoy](https://fmactivachivil.com.ar/) publica una invitación a compartir su señal en un reproductor y la dirección HTTPS. Verificación del 16/12/2026. El navegador conecta directamente al servidor de la emisora al pulsar Play. El proveedor recibe la IP del oyente. No hay grabación, almacenamiento ni retransmisión en Next.js. El alcance es la escucha de esa señal íntegra. La licencia MIT del código no cubre emisiones de terceros.
-
-Onda es el único diseño del reproductor en vivo. Las barras son decorativas y respetan la preferencia de movimiento reducido. [Escritorio](docs/onda1150.png) · [Móvil](docs/onda390.png).
-
-Las FM del catálogo se reproducen por conexión directa con el servidor que publica la señal. Radio Browser provee la dirección y Onda controla el inicio, la detención y un reintento automático. La ruta de escucha admite FM de cualquier país o territorio de Radio Browser. El índice y las luces del mapa muestran cobertura estimada. La reproducción depende de la dirección HTTPS, del servidor de la emisora y de los formatos que admite el navegador. Si falla, Onda muestra **Sin señal** y conserva la emisora para reintentar. Consultá la [documentación de Radio Browser](https://docs.radio-browser.info/) y la [continuidad del proyecto](docs/CONTINUIDAD.md).
+La [licencia MIT](LICENSE) cubre el código. Las emisiones pertenecen a sus respectivos titulares. Consultá los [créditos y licencias](CREDITS.md) de fotografías, tipografía, cartografía y datos.

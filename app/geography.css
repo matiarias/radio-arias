@@ -91,7 +91,6 @@ dialog .result {
   max-inline-size: 100%;
   justify-content: flex-start;
   padding-inline: 8px;
-  border-radius: 14px;
 }
 .origin > span {
   min-inline-size: 0;
@@ -141,7 +140,6 @@ dialog .result {
 }
 .onda-player .onda-play {
   width: 154px;
-  border-radius: 30px;
   font-size: 14px;
   background: var(--color-accent);
   color: var(--color-night);
@@ -311,7 +309,6 @@ dialog .result {
 .transport .onda-play {
   width: 146px;
   height: 48px;
-  border-radius: 18px;
   background: linear-gradient(105deg, #25355f, #25284e);
   box-shadow:
     inset 0 0 0 1px #99baff88,
@@ -322,7 +319,7 @@ dialog .result {
   position: absolute;
   width: 46px;
   height: 46px;
-  border-radius: 15px;
+  border-radius: inherit;
   background: linear-gradient(135deg, #96edff, #9bb1ff);
   box-shadow: 0 0 15px #76dfff55;
 }
@@ -393,4 +390,47 @@ dialog .result {
 .live-info {
   margin: 1rem 0;
   color: var(--color-muted);
+}
+
+.location-panel {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  text-align: start;
+}
+
+dialog .location-panel p {
+  margin: 0;
+}
+
+.location-option {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+}
+
+dialog .location-option input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-accent);
+}
+
+dialog .location-panel .location-action {
+  max-width: 100%;
+  justify-content: flex-start;
+  padding-inline: 12px;
+  border: 1px solid #9fb9ff59;
+  background: #9fb9ff1a;
+  color: var(--color-paper);
+  text-align: start;
+}
+
+dialog .location-panel .location-action:hover {
+  background: #9fb9ff2d;
 }

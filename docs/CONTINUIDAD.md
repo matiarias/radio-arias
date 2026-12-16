@@ -2,6 +2,15 @@
 
 Revisión del 16 de diciembre de 2026. Este documento está pensado para comenzar otro chat sin perder las decisiones de producto ni el estado de la implementación.
 
+## Estado actual y próximos pasos
+
+La fase de fotografía se cierra con 120 galerías, 83 con varias portadas, búsqueda bajo demanda y fondo gráfico. [Buscar](buscar.png) renueva diez sugerencias y [Más resultados](resultados.png) conserva la posición. [Mapa](region.png) rota ocho destacados entre 24 líderes por fichas FM. [Mi ubicación](ubicacion.png) comparte alineación y radio de botón con el resto de Horizonte. Consultar [README](../README.md) o su [versión inglesa](../README.en.md) para uso, pruebas y capturas móviles.
+
+1. Validar la calidad de reproducción de Onda empezando por San Juan y Argentina. Medir el tiempo hasta el primer evento playing, fallos, cortes y recuperación por navegador con fuentes habilitadas.
+2. Preparar privacidad, términos, contacto y un canal de corrección o retiro antes de difundir el proyecto.
+3. Evaluar la interfaz en inglés y portugués y las mejoras de cobertura según uso. La documentación bilingüe ya está disponible.
+4. Reservar la memoria familiar para una etapa con autorización expresa. Biblioteca propia, altas voluntarias y aplicaciones móviles quedan como opciones futuras.
+
 ## Iteración de cobertura y fotografía
 
 Desde main se abrió feat/city-photo-discovery. El piloto y dos tandas ordenadas por fichas FM dejaron 219 fotos remotas para 120 localidades. El resto del índice consulta /api/photos al elegir la ciudad. Next.js valida título y coordenadas en Wikipedia y obtiene las URLs y los créditos de Wikimedia Commons. Si falla la validación o la descarga, se muestra el fondo gráfico. Unsplash queda como respaldo editorial, con acceso de producción solicitado. [Informe de fotografía](FOTOGRAFIA.md) · [Piloto](piloto-fotos.csv) · [Tanda 01](tanda-fm-01.csv) · [Tanda 02](tanda-fm-02.csv)
@@ -10,7 +19,7 @@ Se retiró NOAA de Onda, Buscar y créditos. Las preferencias guardadas de FM se
 
 ## Integración de FM por UUID
 
-Onda solicita la señal de Radio Browser al pulsar Play y mantiene la selección, el volumen, el inicio manual y el diseño Horizonte. La ruta de escucha valida la ficha FM y redirige a la dirección HTTPS resuelta. El audio viaja directamente al navegador. El catálogo y las preferencias siguen guardando metadatos. El registro fijo conserva FM Activa de Chivilcoy y NOAA VHF. La disponibilidad depende de la emisora y de los formatos que admite el navegador. El resto del documento registra el corte anterior de la capa 7.
+Onda solicita la señal de Radio Browser al pulsar Play y mantiene la selección, el volumen, el inicio manual y el diseño Horizonte. La ruta de escucha valida la ficha FM y redirige a la dirección HTTPS resuelta. El audio viaja directamente al navegador. El catálogo y las preferencias siguen guardando metadatos. El registro fijo conserva FM Activa de Chivilcoy como única alta manual. La disponibilidad depende de la emisora y de los formatos que admite el navegador. El resto del documento registra el corte anterior de la capa 7.
 
 ### Prueba real del 16 de diciembre de 2026
 
@@ -24,14 +33,9 @@ Onda solicita la señal de Radio Browser al pulsar Play y mantiene la selección
 - El 16 de diciembre de 2026 se examinaron 69.087 fichas de Radio Browser. En los 56 países y territorios del índice, 9.751 UUID tenían indicios de FM. Había 7.954 candidatas HTTPS en 46 países y territorios, 7.947 con el último chequeo del proveedor aprobado. Otras 1.790 publicaban una URL resuelta HTTP. El mapa de luces del 15 de diciembre incluye 38 códigos con suficientes datos geográficos. Son conteos de metadatos, no una garantía de escucha ni una medición de todas las señales.
 - La muestra de Chromium reprodujo una ficha de Argentina, Brasil, Canadá, Colombia, Estados Unidos, Jamaica, México, Panamá, Puerto Rico y Uruguay. La prueba midió el avance y bytes de audio decodificados, y verificó que Detener liberara la fuente. El nombre y la ubicación conservan su texto completo y se muestran con elipsis cuando falta espacio. En escritorio se midió el mismo centro vertical para la ficha, los tres controles de Onda, el mezclador y Luz ambiente. El estado conserva 7 px de separación sobre Play.
 
-## Mensaje para el próximo chat
-
-> Trabajá en la carpeta radio-arias, rama feat/audio-player. Leé AGENTS.md, README.md y este documento. Revisá el estado de Git, incluidos archivos nuevos y eliminados. Conservá los cambios locales. Dejá localhost:3218 levantado. Seguí con la capa 7, priorizando FM de San Juan y Argentina con integración directa dentro de Onda. No reproduzcas estática ni abras terceros como alternativa a una señal. No envíes correos ni hagas commit, push, PR o merge sin mi OK. Verificá en el navegador antes de afirmar que una radio se escucha.
-
 ## Repositorio y entorno
 
 - Repositorio público [matiarias/radio-arias](https://github.com/matiarias/radio-arias), licencia MIT para el código. Carpeta real `C:\Users\matta\Documents\ChatGPT\radio-arias`. La carpeta hermana `nuevo-proyecto` contiene prototipos.
-- Los PR 1 y 2 llegaron a main. La rama de audio parte de main actualizado tras el PR 2. Último commit local al revisar, `93656b5`. Ese commit previo todavía contiene la prueba sonora. Los cambios posteriores están en el árbol local, incluidos archivos sin seguimiento. Un clon de GitHub no contiene esta revisión.
 - Antes de seguir, revisar `git status -sb`, `git diff --stat` y `git ls-files --others --exclude-standard`. No restaurar archivos ni limpiar el árbol. Hay capturas de Halo históricas que no forman parte del diseño elegido.
 - Desarrollo en Windows con Node 24 y npm. Si no está levantado, ejecutar `npm.cmd run dev -- --port 3218` dentro de radio-arias. Usar [localhost](http://localhost:3218/) siempre con el mismo host. 127.0.0.1 y localhost tienen almacenamientos distintos.
 - Stack de package.json al revisar, Next.js 16.5.1 App Router, React 19.3.1, TypeScript 6.0.3 estricto, Tailwind 4.3.5, Motion 15.0.2 y MapLibre GL JS 6.22.0. Mantener el repositorio único full stack, sin PostgreSQL, sin cuentas ni servicios de pago en el MVP.
@@ -53,7 +57,11 @@ La idea es «A esta hora, en otra ciudad». Conocer historias locales por radio,
 6. Mapa regional MapLibre, etiquetas y luces por cobertura estimada. Sin detalle de edificios. Lista alternativa sin WebGL.
 7. Onda, reproductor persistente con inicio manual, volumen 0–100, silencio, favoritos, anterior y siguiente, reconexión limitada, animación decorativa y movimiento reducido. Capa abierta por cobertura y verificación real.
 
-## Diagnóstico y corrección de esta revisión
+## Archivo histórico anterior a la integración por UUID
+
+Las secciones siguientes registran pruebas y pendientes anteriores. Para retomar el trabajo usar el estado actual al inicio del documento.
+
+### Diagnóstico y corrección de aquella revisión
 
 El reproductor anterior elegía la presentación según la existencia de una fuente en lib/live.ts. Una FM de Radio Browser podía quedar seleccionada y restaurarse al recargar, pero no tener fuente asignada. Al pulsar Play se usaba la ruta de prueba como sustituto. La combinación explicaba la estática y dos apariencias de botón. No se confirmó una causa de caché.
 
@@ -86,14 +94,14 @@ Los cuatro canales meteorológicos avanzaron en Chromium silenciado en una prueb
 4. La ruta eliminada /sound-check devuelve 404 en el servidor de desarrollo. La comprobación de navegador usó un perfil limpio de Playwright en localhost:3218, no la pestaña personal de Matías.
 5. Controles reproducibles con npm.cmd run format:check, npm.cmd run typecheck, npm.cmd run lint, npm.cmd test, npm.cmd run build y npm.cmd run test:e2e -- --workers=2 --reporter=list. Playwright usa el build en 3100. Las pruebas no deben depender de audio externo.
 
-## Pendientes en orden
+### Pendientes históricos
 
 - Prioridad de producto, escuchar FM argentinas dentro de Onda. Investigar señales con permisos públicos aplicables al uso concreto, empezando por San Juan, registrar evidencia y fecha, comprobar HTTPS, tipo de contenido, disponibilidad real y compatibilidad. No confundir una coincidencia de nombre con una identidad confirmada. No hacer altas por URL arbitraria del navegador.
 - Evitar afirmar que todas las radios del directorio están integradas. No cerrar la capa 7 por el solo hecho de pasar pruebas con audio local. Medir tiempo hasta el evento playing, errores y cortes con fuentes habilitadas.
 - En otra iteración, términos, privacidad, contacto y mecanismo de corrección o retiro. No publicar datos de contacto sin confirmación. Evaluar fotografías para localidades pequeñas, idiomas, biblioteca propia, altas voluntarias y apps móviles más adelante.
 - La memoria familiar queda para la fase dedicada. Conservar el enfoque principal de radio.
 
-## Resultado final de la revisión
+### Resultado histórico de la revisión
 
 - TypeScript, ESLint, Prettier, build y git diff --check correctos. Pasaron 12 pruebas unitarias y 45 pruebas E2E, 15 por navegador en Chromium, Firefox y WebKit.
 - Los primeros intentos detectaron la pérdida del nombre de ciudad sin selección y una incompatibilidad de WebKit con el audio simulado. Se recuperó el texto y se aisló un servidor temporal de WAV silencioso en loopback para las dos pruebas de audio. La última corrida completa pasó sin omitir casos.

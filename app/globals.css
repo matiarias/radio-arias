@@ -8,6 +8,7 @@
   --color-muted: #b9bed9;
 }
 :root {
+  --radius-button: 26px;
   color-scheme: dark;
   scroll-padding-bottom: 115px;
 }
@@ -39,7 +40,7 @@ body {
   gap: 9px;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 26px;
+  border-radius: var(--radius-button);
   padding: 0 12px;
   cursor: pointer;
   transition:
@@ -95,7 +96,6 @@ header .brand {
   letter-spacing: -0.055em;
   padding: 7px 14px;
   margin-left: -14px;
-  border-radius: 16px;
 }
 .brand svg {
   width: 40px;
@@ -319,7 +319,6 @@ ul,
   height: clamp(192px, 26vh, 286px);
   padding: 16px;
   gap: 4px;
-  border-radius: 18px;
   overflow: hidden;
   align-items: flex-start;
   justify-content: end;
@@ -408,7 +407,6 @@ footer {
 .dock .play {
   width: 56px;
   height: 56px;
-  border-radius: 50%;
 }
 .dock .play[data-on="true"]:where(:not(.geography *)) {
   background: var(--color-air);
@@ -470,7 +468,6 @@ dialog .result {
   justify-content: start;
   text-align: left;
   padding: 10px;
-  border-radius: 10px;
 }
 .result img {
   width: 66px;

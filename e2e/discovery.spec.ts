@@ -25,6 +25,13 @@ test("localizes with permission without sending coordinates", async ({ page, con
   await page.getByRole("button", { name: "Ciudad anterior" }).click();
   await expect(page.locator("h1")).toHaveText("Austin");
   await page.getByRole("button", { name: "Mi ubicación" }).click();
+  const action = page.getByRole("button", { name: "Buscar mi ciudad ahora" });
+  await expect(action).toBeVisible();
+  const radius = await action.evaluate((button) => getComputedStyle(button).borderRadius);
+  const radii = await page
+    .locator(".app button:not(.geography *)")
+    .evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).borderRadius));
+  expect([...new Set(radii)]).toEqual([radius]);
   await page.getByRole("checkbox").uncheck();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Radio Arias, volver al inicio" }).click();
@@ -73,4 +80,82 @@ test("uses the default background if the remote cover fails", async ({ page }) =
   expect(new URL((await request).url()).hostname).toMatch(/\.wikimedia\.org$/);
   await expect(page.locator(".city-backdrop img")).toHaveCount(0);
   await expect(page.locator(".city-backdrop .geo-art")).toBeVisible();
+});
+
+test("search rotates ten destinations and keeps its scroll while appending results", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.addInitScript(() => localStorage.setItem("arias.auto", "false"));
+  await page.route("**/api/search?*", (route) =>
+    route.fulfill({ json: { stations: { items: [], more: false } } }),
+  );
+  let allowNext: () => void = () => {};
+  const nextPage = new Promise<void>((resolve) => {
+    allowNext = resolve;
+  });
+  await page.route("**/api/locations?*", async (route) => {
+    const offset = Number(new URL(route.request().url()).searchParams.get("offset"));
+    if (offset > 0) await nextPage;
+    const items = Array.from({ length: 20 }, (_, i) => ({
+      id: "g" + (offset + i + 1),
+      name: "Destino " + (offset + i + 1),
+      code: "AR",
+      country: "Argentina",
+      region: "San Juan",
+      timeZone: "America/Argentina/San_Juan",
+      latitude: -31.5,
+      longitude: -68.5,
+    }));
+    await route.fulfill({ json: { items, total: 40 } });
+  });
+  await page.goto("/");
+  const openSearch = page.getByRole("button", { name: "Buscar", exact: true });
+  const dialog = page.getByRole("dialog");
+  const suggestions = dialog
+    .getByRole("region", { name: "Ciudades para explorar" })
+    .getByRole("button");
+  await openSearch.click();
+  await expect(suggestions).toHaveCount(10);
+  await expect(dialog.getByText("FM en vivo · Argentina")).toHaveCount(0);
+  const previous = await suggestions.allTextContents();
+  await page.keyboard.press("Escape");
+  await openSearch.click();
+  await expect(suggestions).toHaveCount(10);
+  expect((await suggestions.allTextContents()).filter((name) => previous.includes(name))).toEqual(
+    [],
+  );
+  await dialog.getByRole("searchbox").fill("Destino");
+  const list = dialog.getByRole("region", { name: "Más destinos de América" });
+  const next = list.getByRole("button", { name: "Más resultados" });
+  await expect(list.locator(".result")).toHaveCount(20);
+  await next.scrollIntoViewIfNeeded();
+  const before = await dialog.evaluate((element) => element.scrollTop);
+  await next.click();
+  await expect(list.getByRole("button", { name: "Cargando resultados…" })).toBeVisible();
+  await expect(list.locator(".result")).toHaveCount(20);
+  allowNext();
+  await expect(list.locator(".result")).toHaveCount(40);
+  await expect(list.locator(".result").first()).toContainText("Destino 1");
+  const after = await dialog.evaluate((element) => element.scrollTop);
+  expect(Math.abs(after - before)).toBeLessThanOrEqual(8);
+});
+
+test("map rotates ranked destinations even without WebGL", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("arias.auto", "false"));
+  await page.route("https://tiles.openfreemap.org/**", (route) => route.abort());
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Ver mapa" });
+  const highlights = page.getByRole("region", { name: "Destinos destacados" }).getByRole("button");
+  await open.click();
+  await expect(highlights).toHaveCount(8);
+  const previous = await highlights.allTextContents();
+  const counts = previous.map((row) => Number(row.match(/(\d+) FM/)?.[1]));
+  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  await page.keyboard.press("Escape");
+  await open.click();
+  await expect(highlights).toHaveCount(8);
+  expect((await highlights.allTextContents()).filter((name) => previous.includes(name))).toEqual(
+    [],
+  );
 });

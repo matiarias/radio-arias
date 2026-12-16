@@ -73,6 +73,7 @@ test("mobile, reduced motion, storage disabled and offline map fallback", async 
   await page.route("https://tiles.openfreemap.org/**", (route) => route.abort());
   await page.reload();
   await page.getByRole("button", { name: "Ver mapa" }).click();
+  await page.getByRole("searchbox", { name: "Filtrar luces" }).fill("Nueva York");
   await page
     .locator(".city-list")
     .getByRole("button", { name: /Nueva York/ })
@@ -226,7 +227,7 @@ test("a fixed FM releases audio when switching to a catalog FM", async ({ page, 
     };
   }, silentUrl);
   await page.reload();
-  await btn("Buscar").click();
+  await btn("Elegir señal en vivo").click();
   await btn("Seleccionar FM Activa 90.5").click();
   await btn("Favorita del reproductor").click();
   await btn("Silenciar").click();
@@ -243,7 +244,7 @@ test("a fixed FM releases audio when switching to a catalog FM", async ({ page, 
   await expect(page.locator("footer")).toContainText("Light FM");
   await page.reload();
   await expect(btn("Escuchar")).toBeVisible();
-  await btn("Buscar").click();
+  await btn("Favoritas").click();
   await btn("Seleccionar FM Activa 90.5").click();
   await expect(btn("Favorita del reproductor")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("body")).not.toHaveAttribute("data-audio-source", /.+/);
@@ -269,7 +270,7 @@ test("Argentine FM uses the published signal only after pressing Onda play", asy
     };
   }, silentUrl);
   await page.goto("/");
-  await btn("Buscar").click();
+  await btn("Elegir señal en vivo").click();
   await btn("Seleccionar FM Activa 90.5").click();
   await expect(page.locator("footer .meter")).toBeVisible();
   await expect(page.locator("body")).not.toHaveAttribute("data-station-source", /.+/);

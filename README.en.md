@@ -1,0 +1,90 @@
+# Radio Arias
+
+[Español](README.md) · **English**
+
+**At this hour, in another city.** Explore over 71,000 places across the Americas, starting in Gran San Juan, Argentina. Choose an FM station and press Play in Onda. You can explore other cities while listening. The interface and screenshots are in Spanish.
+
+![Horizonte · Gran San Juan](docs/horizonte.png)
+
+## Explore Radio Arias
+
+**Buscar** suggests ten cities from different countries and territories with FM listings. Reopening the dialog avoids the previous ten when enough places are available. Type to find places and stations. **Más resultados** appends up to 20 places without moving the viewport. If a request fails, retry the same page.
+**Mapa** rotates eight highlights from the top 24 destinations by FM listing count, with one candidate per country or territory. Select a cluster to zoom in or use **Filtrar luces** even without WebGL. Lights estimate directory coverage. Live availability depends on each broadcaster.
+**Mi ubicación** lets you start the tour near your location. **Renovar destinos** refreshes the other nine stops while keeping the current city and station.
+**Ver radios** focuses the directory. Expand to the region for more stations. Use the heart to save favorites. With no selection, Onda opens the station picker. Play starts the connection, previous and next cycle through the visible page, and mute preserves volume. If **Sin señal** appears, retry or choose another station.
+
+## Screenshots
+
+| Screen           | Desktop                           | Mobile                                 |
+| ---------------- | --------------------------------- | -------------------------------------- |
+| Home             | [Desktop](docs/horizonte.png)     | [Mobile](docs/movil.png)               |
+| Search           | [Desktop](docs/buscar.png)        | [Mobile](docs/buscar-movil.png)        |
+| More results     | [Desktop](docs/resultados.png)    | [Mobile](docs/resultados-movil.png)    |
+| My location      | [Desktop](docs/ubicacion.png)     | [Mobile](docs/ubicacion-movil.png)     |
+| Regional map     | [Desktop](docs/region.png)        | [Mobile](docs/mapa-movil.png)          |
+| Station picker   | [Desktop](docs/selector-onda.png) | [Mobile](docs/selector-onda-movil.png) |
+| Selected station | [Desktop](docs/onda1150.png)      | [Mobile](docs/onda390.png)             |
+
+[Continental map](docs/america.png)
+
+## Local development
+
+With Node.js 24 and npm, run these commands from a clean checkout.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). For [localhost:3218](http://localhost:3218), run `npm run dev -- --port 3218`. No keys or database are required. Photos, map tiles and radio rely on external services. For agent workflows, `npm run skills:install` restores the four guides pinned in the lockfile.
+
+## Architecture and data
+
+Next.js App Router, React, strict TypeScript, Tailwind CSS, Motion and locally hosted DM Sans. Horizonte tracks the explored city separately from the selected station. Preferences and favorites live in localStorage. Clear site data to reset them.
+
+| GET request                              | Result                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `/api/locations?q=San&offset=0&limit=20` | Geographic index by country. Supports ISO `country` and limits of 1–50.                          |
+| `/api/search?q=WNYC`                     | Places and stations by text.                                                                     |
+| `/api/stations?city=g3837213`            | Radio Browser listings by UUID. Expand with `scope=region` and pass `next` as the next `offset`. |
+| `/api/stations/{uuid}`                   | Station metadata.                                                                                |
+| `/api/stations/{uuid}/stream`            | Temporary redirect to the HTTPS stream on Play.                                                  |
+| `/api/coordinates`                       | Town centers for in-browser proximity matching.                                                  |
+| `/api/photos?id=g5368361`                | Remote cover metadata or `null`.                                                                 |
+
+### Photography
+
+The catalog stores metadata for 219 photos covering 120 destinations. Of these, 83 rotate through multiple covers on repeat visits during the session. For other places, Next.js validates names and coordinates against Wikipedia and queries Wikimedia Commons on demand. The browser loads images directly from the provider. A graphic background remains when a suitable photo is unavailable or fails to load. Unsplash is an editorial fallback through `scripts/photo-candidates.mjs` and the private `UNSPLASH_ACCESS_KEY` variable. Keep `.env` out of Git.
+
+[Research in Spanish](docs/FOTOGRAFIA.md) · [Pilot](docs/piloto-fotos.csv) · [Batch 1](docs/tanda-fm-01.csv) · [Batch 2](docs/tanda-fm-02.csv)
+
+### Privacy and availability
+
+With permission on HTTPS or localhost, the browser compares a single location reading with town centers within 50 km. Personal coordinates stay in memory. The server receives the selected place ID. If there is no match, the previous selection or Gran San Juan remains. Disable detection in Mi ubicación.
+
+MapLibre loads when you open the map and requests data from OpenFreeMap and Mapzen. Photo and audio providers receive the browser’s IP through direct connections. Next.js does not record or relay audio. Playback depends on format support, server availability and HTTPS. Station names and proximity matches may be inaccurate.
+
+### Refresh indexes
+
+Run `npm run geo:refresh` with network access and ZIP-capable tar to import GeoNames cities500, Georef and Census 2025. Then run `npm run map:refresh`. The map deduplicates UUIDs, excludes coordinates shared by 20 or more records and uses the nearest center in the same country within 19.9 km. The live directory also matches names, so counts may differ.
+
+## Verification
+
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:e2e
+npm audit --package-lock-only --include=dev --audit-level=high
+```
+
+Playwright serves the production build on port 3100 or uses `PLAYWRIGHT_BASE_URL`. Tests use controlled media. Use `npm run test:watch` for watch mode, `npm run format` for formatting and `npm start` to serve production. Husky runs lint-staged before commits.
+
+[CI](https://github.com/matiarias/radio-arias/actions/workflows/ci.yml) · [Radio Browser](https://docs.radio-browser.info/) · [Project notes in Spanish](docs/CONTINUIDAD.md)
+
+## Licensing
+
+The [MIT license](LICENSE) covers the code. Broadcasters retain rights to their streams. See [credits and licenses](CREDITS.md) for photos, fonts, maps and data.
