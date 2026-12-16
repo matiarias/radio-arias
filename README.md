@@ -2,7 +2,7 @@
 
 **A esta hora, en otra ciudad.**
 
-Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan y consultar candidatas FM en Radio Browser. Podés seleccionar una FM y guardar favoritas del directorio. Al cambiar de ciudad se conserva la emisora seleccionada. **Probar sonido** reproduce cuatro segundos de estática generada localmente en `/sound-check`. Podés detenerla y ajustar el volumen, que se conserva en este navegador. Si falla, se reintenta una vez. Las FM siguen siendo fichas del directorio sin reproducción en vivo hasta contar con permisos.
+Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan. Seleccioná una FM de Radio Browser y pulsá Play en Onda para escucharla dentro de Radio Arias. Podés guardar favoritas y cambiar de ciudad sin perder la emisora. Si todavía no elegiste una radio, pulsá Onda para abrir el [selector interno](docs/selector-onda.png).
 
 ![Horizonte en Gran San Juan](docs/horizonte.png)
 
@@ -42,7 +42,7 @@ Next.js App Router y React con TypeScript estricto, Tailwind CSS y Motion. El co
 
 El mapa se carga a pedido. Usa coordenadas regionales, zoom máximo 10 y relieve sin edificios ni calles. Durante la instalación se copia el worker de MapLibre desde la dependencia fijada. No se necesita PostgreSQL.
 
-Las siguientes etapas incluyen integración de señales autorizadas y localización en inglés y portugués.
+La localización en inglés y portugués queda para una etapa posterior.
 
 ## Licencias
 
@@ -54,10 +54,11 @@ Buscar y Ver todas consultan GET /api/locations con q, country (ISO), offset y l
 
 ## Directorio FM
 
-La lista única de FM y los resultados por nombre provienen de Radio Browser. El navegador nunca recibe una URL de reproducción de estas rutas. La proximidad y los nombres son indicios, no prueban que una emisora sea local. Se puede ampliar la consulta a una región. La ubicación de las radios no siempre está disponible.
+La lista única de FM y los resultados por nombre provienen de Radio Browser. Las búsquedas y fichas entregan metadatos. La ruta de reproducción resuelve la señal por UUID. La proximidad y los nombres son indicios, no prueban que una emisora sea local. Se puede ampliar la consulta a una región. La ubicación de las radios no siempre está disponible.
 
 - GET /api/stations?city=g3837213 acepta scope=region para ampliar la búsqueda. Usar el valor next como offset de la página siguiente. Se fusionan y deduplican por UUID las consultas de cada lote.
 - GET /api/stations/{uuid} consulta una ficha FM por su identificador.
+- GET /api/stations/{uuid}/stream valida el UUID y la ficha FM, y devuelve una redirección temporal a la URL HTTPS resuelta por Radio Browser. Onda la solicita al pulsar Play. El navegador conecta con el proveedor y este recibe la IP del oyente.
 - GET /api/search?q=WNYC combina lugares y emisoras. El país ISO es opcional. Las búsquedas se demoran 300 ms y se cancelan al cambiar de texto.
 - Revalidación de metadatos en 15 minutos, hasta 8 segundos por intento con una segunda consulta al grupo DNS del proveedor. Puede resolver al mismo servidor. El directorio puede devolver resultados parciales. Una caída no impide navegar las ciudades.
 
@@ -84,3 +85,38 @@ El carrusel mezcla fotos locales y localidades con candidatas FM de distintos pa
 Evaluar una sola fuente de importación, [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia), con búsquedas geográficas por lote, validación de la localidad, créditos y licencias individuales. Medir la tasa de fotos válidas para destinos pequeños antes de ampliar. Publicar solo imágenes revisadas mediante el catálogo local y mantener un fondo gráfico cuando no haya una foto adecuada. No consultar varios proveedores durante la visita.
 
 [Google Place Photos](https://developers.google.com/maps/documentation/places/web-service/place-photos) usa una clave y restringe el almacenamiento de nombres de foto. [Street View Static](https://developers.google.com/maps/documentation/streetview/usage-and-billing) requiere facturación. No hay integración activa con Pexels ni Google Maps.
+
+**Ver radios** lleva el foco al listado local. El volumen admite todo el intervalo de 0 a 100, también con Inicio y Fin. El aviso de ubicación aparece sobre la portada sin desplazar los controles.
+
+### Barra de reproducción
+
+Anterior y siguiente recorren circularmente la página visible del directorio local o regional. El corazón comparte el estado de Favoritas. Silenciar conserva el nivel elegido. Con una señal del registro fijo seleccionada, anterior y siguiente recorren ese registro. La selección de una FM no inicia audio. El nombre y la ubicación usan puntos suspensivos si el espacio del pie se agota. El estado de reproducción aparece sobre Play.
+
+### Investigación de Radio Garden
+
+Coincidimos en MapLibre. Su [GitHub](https://github.com/radio-garden) publica un módulo para React Native. No encontramos el cliente web completo ni evidencia de que use Radio Browser. Su [formulario de altas y correcciones](https://radio.garden/settings/submit) y sus [restricciones territoriales](https://radio.garden/settings/uk-statement) son relevantes para el catálogo. La política de privacidad de 2019 describe datos personales y proveedores, sin detallar el transporte de audio.
+
+Para evaluar el arranque, medir desde el clic hasta el primer evento playing, separar conexiones frías y repetidas y comparar mediana, percentil 95 y errores por navegador. No enviar coordenadas ni URL de escucha.
+
+### Radio meteorológica en vivo
+
+Abrí **Buscar → Escuchar ahora · Meteorología**, seleccioná una estación y pulsá **Escuchar**. Cambio de señal y recarga requieren inicio manual. La ubicación en la portada se explora de forma independiente.
+
+| Ciudad      | NOAA Weather Radio | MHz VHF |
+| ----------- | ------------------ | ------- |
+| San Antonio | WXK67              | 162,550 |
+| Nueva York  | KWO35              | 162,550 |
+| Chicago     | KWO39              | 162,550 |
+| Seattle     | KHB60              | 162,550 |
+
+Voz meteorológica en inglés del [National Weather Service](https://www.weather.gov/DISCLAIMER.PHP). [WeatherIndex](https://wxindex.org/api/) documenta la reproducción en apps de los canales publicados. Verificamos los cuatro identificadores y sus fuentes el 16/12/2026. La conexión de audio va desde el navegador al servidor comunitario de [GWES](https://weatherradio.org/), que recibe la IP al iniciar. Sin respaldo institucional, garantía de disponibilidad ni puntualidad. No usar para alertas de seguridad. Los enlaces pueden cambiar. Revisarlos contra WeatherIndex antes de actualizar la lista fija de lib/weather.ts.
+
+[Selector de señales](docs/weather.png) · [Escucha en móvil](docs/weather-mobile.png)
+
+### FM en vivo y reproductor Onda
+
+[FM Activa 90.5 de Chivilcoy](https://fmactivachivil.com.ar/) publica una invitación a compartir su señal en un reproductor y la dirección HTTPS. Verificación del 16/12/2026. El navegador conecta directamente al servidor de la emisora al pulsar Play. El proveedor recibe la IP del oyente. No hay grabación, almacenamiento ni retransmisión en Next.js. El alcance es la escucha de esa señal íntegra. La licencia MIT del código no cubre emisiones de terceros.
+
+Onda es el único diseño del reproductor en vivo. Las barras son decorativas y respetan la preferencia de movimiento reducido. [Escritorio](docs/onda1150.png) · [Móvil](docs/onda390.png).
+
+Las FM del catálogo se reproducen por conexión directa con el servidor que publica la señal. Radio Browser provee la dirección y Onda controla el inicio, la detención y un reintento automático. La ruta de escucha admite FM de cualquier país o territorio de Radio Browser. El índice y las luces del mapa muestran cobertura estimada. La reproducción depende de la dirección HTTPS, del servidor de la emisora y de los formatos que admite el navegador. Si falla, Onda muestra **Sin señal** y conserva la emisora para reintentar. Consultá la [documentación de Radio Browser](https://docs.radio-browser.info/) y la [continuidad del proyecto](docs/CONTINUIDAD.md).

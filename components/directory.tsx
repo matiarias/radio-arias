@@ -12,10 +12,12 @@ type Controls = {
 export function StationRow({
   item,
   detail,
+
   controls,
 }: {
   item: Choice;
   detail: string;
+
   controls: Controls;
 }) {
   const active = item.id === controls.selected;
@@ -56,11 +58,13 @@ export function Directory({
   city,
   query,
   location,
+  onQueue,
   controls,
 }: {
   city?: string;
   query?: string;
   location?: string;
+  onQueue?: (items: Choice[]) => void;
   controls: Controls;
 }) {
   const [regional, setRegional] = useState(false);
@@ -101,6 +105,9 @@ export function Directory({
   }, [url, query, offset, retry]);
   const current = response?.url === url ? response : null;
   const page = current?.page;
+  useEffect(() => {
+    onQueue?.(page?.items.map((r) => choice(r, location ?? "")) ?? []);
+  }, [onQueue, page, location]);
   return (
     <section className="directory" aria-label="Directorio Radio Browser">
       <div className="flex flex-wrap justify-between items-center gap-1">
@@ -123,7 +130,7 @@ export function Directory({
           </button>
         )}
       </div>
-      <small>Radio Browser · Datos orientativos, sin audio</small>
+      <small>Radio Browser · Seleccioná una emisora y pulsá Play en Onda</small>
       {!current ? (
         <p role="status">Consultando emisoras…</p>
       ) : !page ? (
@@ -147,6 +154,7 @@ export function Directory({
             {page.items.map((r) => (
               <StationRow
                 key={r.id}
+
                 item={choice(r, location || [r.region, r.country].filter(Boolean).join(", "))}
                 controls={controls}
                 detail={[

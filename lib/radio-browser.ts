@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { classify, merge } from "./directory";
 import type { Place } from "./geography";
 const servers = ["de1.api.radio-browser.info", "all.api.radio-browser.info"];
@@ -23,6 +24,21 @@ export async function byId(id: string) {
   const rows = await request("byuuid/" + id);
   return classify(rows[0]);
 }
+export async function streamById(id: string) {
+  const [row] = await request("byuuid/" + id);
+  const item = classify(row);
+  if (!item || item.id.toLowerCase() !== id.toLowerCase()) return null;
+  const { url_resolved: address } = row as { url_resolved?: unknown };
+  if (typeof address !== "string") return null;
+
+  const url = URL.parse(address);
+  if (!url || url.protocol !== "https:" || url.username || url.password) return null;
+  const host = url.hostname.replace(/\.$/, "");
+  if (!host.includes(".") || isIP(host) || /\.(?:localhost|local|internal)$/.test(host))
+    return null;
+  return url.href;
+}
+
 export async function findStations(q: string, country: string, offset: number, limit: number) {
   const rows = await request(
     "search?" +

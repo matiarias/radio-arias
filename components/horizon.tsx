@@ -1,5 +1,7 @@
 "use client";
-import { SoundCheck } from "./sound-check";
+import { activa, stations, sourceFor } from "@/lib/live";
+import { weather } from "@/lib/weather";
+import { OndaPlayer } from "./onda-player";
 import { useDiscovery } from "./use-discovery";
 import { asCity } from "@/lib/discovery";
 import { FiCrosshair, FiShuffle } from "react-icons/fi";
@@ -29,7 +31,8 @@ const RegionMap = dynamic(() => import("./region-map"), {
   ssr: false,
   loading: () => <p>Preparando el mapa…</p>,
 });
-type Panel = "Buscar" | "Favoritas" | "Mapa" | "Créditos" | "Ciudades" | "Mi ubicación";
+type Panel =
+  "Señales en vivo" | "Buscar" | "Favoritas" | "Mapa" | "Créditos" | "Ciudades" | "Mi ubicación";
 
 function LocalTime({ zone }: { zone: string }) {
   const [date, setDate] = useState<Date>();
@@ -77,6 +80,36 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   }
   const results = panel === "Favoritas" ? [] : search(cities, query);
   const current = state.station;
+  const originDetail =
+    current?.location || (current ? "Radio Browser" : city.name + " · Ver señales");
+  const [localQueue, setQueue] = useState<Choice[]>([]);
+  const [muted, setMuted] = useState(false);
+  const source = sourceFor(current?.id);
+  const fm = current?.id === activa.id;
+  const weatherSelected = weather.some((item) => item.id === current?.id);
+  const curated = fm || weatherSelected;
+  const localFM = city.name === "Chivilcoy";
+  const showFM = "fm activa 90.5 chivilcoy buenos aires argentina".includes(
+    query.trim().toLowerCase(),
+  );
+  const queue = curated ? stations : localQueue;
+  const matchesWeather = weather.filter((item) =>
+    (
+      item.name +
+      " " +
+      item.location +
+      " clima meteorología weather " +
+      (item.id === "noaa:KWO35" ? "New York" : "")
+    )
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  const position = queue.findIndex((item) => item.id === current?.id);
+  function step(direction: number) {
+    const start = position < 0 && direction < 0 ? 0 : position;
+    const next = queue[(start + direction + queue.length) % queue.length];
+    if (next) controls.pick(next);
+  }
   const controls = {
     selected: current?.id,
     favorites: state.favorites,
@@ -86,6 +119,14 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     },
     save: (item: Choice) => dispatch({ type: "favorite", item }),
   };
+  const fmRow = (
+    <section className="weather-list">
+      <h3>FM en vivo · Argentina</h3>
+      <ul>
+        <StationRow item={activa} detail={activa.location} controls={controls} />
+      </ul>
+    </section>
+  );
   useEffect(() => {
     let raw: string | null = null;
     try {
@@ -216,7 +257,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             }}
           >
             <motion.div
-              className="absolute inset-0"
+              className="city-backdrop absolute inset-0"
               key={city.id}
               initial={false}
               animate={{ opacity: 1 }}
@@ -249,7 +290,16 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 <motion.button
                   whileTap={{ scale: 0.96 }}
                   className="primary"
-                  onClick={() => document.getElementById("stations")?.focus()}
+                  onClick={() => {
+                    const heading = document.getElementById("stations");
+                    heading?.focus({ preventScroll: true });
+                    heading?.scrollIntoView({
+                      block: "start",
+                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "instant"
+                        : "smooth",
+                    });
+                  }}
                 >
                   <FiRadio />
                   Ver radios
@@ -288,11 +338,13 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               <h2 id="stations" tabIndex={-1}>
                 Radios locales
               </h2>
+              {localFM && fmRow}
               <Directory
                 key={city.id}
                 city={featured[city.id] ?? city.id}
                 controls={controls}
                 location={city.name}
+                onQueue={setQueue}
               />
             </section>
             <section>
@@ -336,14 +388,27 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
         </main>
         <footer>
           <div className="wrap dock">
-            <button className="origin" onClick={() => open("Buscar")}>
-              <FiActivity />
+            <button
+              className="origin"
+              title={current ? current.name + " · " + originDetail : undefined}
+              onClick={() => open("Buscar")}
+            >
+              <FiActivity aria-hidden="true" />
               <span>
                 <b>{current?.name ?? "Elegí una FM"}</b>
-                <small>{current?.location ?? city.name} · FM sin emisión habilitada</small>
+                <small>{originDetail}</small>
               </span>
             </button>
-            <SoundCheck />
+            <OndaPlayer
+              choose={() => open("Señales en vivo")}
+              source={source}
+              muted={muted}
+              setMuted={setMuted}
+              step={step}
+              disabled={!queue.length || (queue.length === 1 && position === 0)}
+              favorite={state.favorites.some((item) => item.id === current?.id)}
+              save={current ? () => controls.save(current) : undefined}
+            />
             <button
               className="light"
               aria-label="Luz ambiente"
@@ -356,7 +421,8 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           </div>
         </footer>
         <div className="sr-only" role="status">
-          {current?.name} · Explorando {city.name}. FM sin emisión habilitada.
+          {current?.name} · Explorando {city.name}.{" "}
+          {weatherSelected ? "Radio meteorológica." : current ? "Emisora FM seleccionada." : ""}
         </div>
         <dialog
           ref={dialog}
@@ -370,7 +436,29 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               <FiX />
             </button>
           </div>
-          {panel === "Mi ubicación" ? (
+          {panel === "Señales en vivo" ? (
+            <>
+              <p className="live-info">Elegí una señal y pulsá Play en Onda.</p>
+              {fmRow}
+              <section className="weather-list">
+                <h3>Meteorología · EE. UU.</h3>
+                <ul>
+                  {weather.map((item) => (
+                    <StationRow
+                      key={item.id}
+                      item={item}
+                      detail={item.location}
+                      controls={controls}
+                    />
+                  ))}
+                </ul>
+                <p>
+                  NOAA vía GWES · WeatherIndex. Puede haber demora. No usar para alertas de
+                  seguridad.
+                </p>
+              </section>
+            </>
+          ) : panel === "Mi ubicación" ? (
             <div className="credits">
               <p>
                 Usamos tu ubicación una vez para encontrar la localidad más cercana. Las coordenadas
@@ -412,6 +500,27 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
+              )}
+              {panel === "Buscar" && showFM && fmRow}
+              {panel === "Buscar" && matchesWeather.length > 0 && (
+                <section className="weather-list">
+                  <h3>Escuchar ahora · Meteorología</h3>
+                  <p>EE. UU. · Voz en inglés · 162,550 MHz VHF</p>
+                  <ul>
+                    {matchesWeather.map((item) => (
+                      <StationRow
+                        key={item.id}
+                        item={item}
+                        controls={controls}
+                        detail={item.location}
+                      />
+                    ))}
+                  </ul>
+                  <p>
+                    NOAA vía GWES · WeatherIndex. Puede haber demora. No usar para alertas de
+                    seguridad.
+                  </p>
+                </section>
               )}
               {panel === "Favoritas" &&
                 (!state.favorites.length ? (
@@ -461,9 +570,11 @@ function Credits({ cities }: { cities: City[] }) {
   return (
     <div className="credits">
       <p>
-        Directorio FM sin emisión habilitada. Metadatos de{" "}
-        <a href="https://www.radio-browser.info/">Radio Browser</a>. Los horarios corresponden a la
-        hora local. Las fotografías son ilustrativas.
+        Radio meteorológica de NOAA vía <a href="https://weatherradio.org/">GWES</a> y{" "}
+        <a href="https://wxindex.org/api/">WeatherIndex</a>. Señal de{" "}
+        <a href="https://fmactivachivil.com.ar/">FM Activa 90.5</a>. Al escuchar, el servidor de
+        audio recibe tu IP. Metadatos de <a href="https://www.radio-browser.info/">Radio Browser</a>
+        . Los horarios corresponden a la hora local. Las fotografías son ilustrativas.
       </p>
       <p>Fotos de Wikimedia Commons encuadradas con CSS y optimizadas para la web.</p>
       {cities.map(({ name, id, image }) => (
