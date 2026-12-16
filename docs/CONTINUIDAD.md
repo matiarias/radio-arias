@@ -2,6 +2,12 @@
 
 Revisión del 16 de diciembre de 2026. Este documento está pensado para comenzar otro chat sin perder las decisiones de producto ni el estado de la implementación.
 
+## Iteración de cobertura y fotografía
+
+Desde main se abrió feat/city-photo-discovery. El piloto y dos tandas ordenadas por fichas FM dejaron 219 fotos remotas para 120 localidades. El resto del índice consulta /api/photos al elegir la ciudad. Next.js valida título y coordenadas en Wikipedia y obtiene las URLs y los créditos de Wikimedia Commons. Si falla la validación o la descarga, se muestra el fondo gráfico. Unsplash queda como respaldo editorial, con acceso de producción solicitado. [Informe de fotografía](FOTOGRAFIA.md) · [Piloto](piloto-fotos.csv) · [Tanda 01](tanda-fm-01.csv) · [Tanda 02](tanda-fm-02.csv)
+
+Se retiró NOAA de Onda, Buscar y créditos. Las preferencias guardadas de FM se mantienen y las antiguas señales de NOAA quedan fuera al restaurarlas. El carrusel fija como primera la ciudad detectada con permiso, parte de Gran San Juan en su ausencia y renueva las otras nueve sin cambiar la selección. Lo que sigue conserva la historia de la capa 7.
+
 ## Integración de FM por UUID
 
 Onda solicita la señal de Radio Browser al pulsar Play y mantiene la selección, el volumen, el inicio manual y el diseño Horizonte. La ruta de escucha valida la ficha FM y redirige a la dirección HTTPS resuelta. El audio viaja directamente al navegador. El catálogo y las preferencias siguen guardando metadatos. El registro fijo conserva FM Activa de Chivilcoy y NOAA VHF. La disponibilidad depende de la emisora y de los formatos que admite el navegador. El resto del documento registra el corte anterior de la capa 7.

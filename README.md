@@ -2,7 +2,7 @@
 
 **A esta hora, en otra ciudad.**
 
-Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan. Seleccioná una FM de Radio Browser y pulsá Play en Onda para escucharla dentro de Radio Arias. Podés guardar favoritas y cambiar de ciudad sin perder la emisora. Si todavía no elegiste una radio, pulsá Onda para abrir el [selector interno](docs/selector-onda.png).
+Horizonte permite explorar más de 71.000 localidades de América desde Gran San Juan. Seleccioná una FM de Radio Browser y pulsá Play en Onda para escucharla dentro de Radio Arias. Podés guardar favoritas y cambiar de ciudad sin perder la emisora. Si todavía no elegiste una radio, pulsá Onda para abrir el [selector interno](docs/selector-onda.png) ([móvil](docs/selector-onda-movil.png)).
 
 ![Horizonte en Gran San Juan](docs/horizonte.png)
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Abrí [localhost:3000](http://localhost:3000). No se requieren claves. El mapa requiere WebGL y conectividad con OpenFreeMap y Mapzen. La lista de ciudades también funciona sin cartografía. Al abrir el mapa el navegador solicita el estilo y las teselas a esos servicios externos. Las fotos y DM Sans se sirven localmente. Las preferencias de esta demo quedan en localStorage bajo `radio-arias.horizonte.v1`. Borrá los datos del sitio para restablecerlas.
+Abrí [localhost:3000](http://localhost:3000). No se requieren claves. El mapa requiere WebGL y conectividad con OpenFreeMap y Mapzen. La lista de ciudades también funciona sin cartografía. Al abrir el mapa el navegador solicita el estilo y las teselas a esos servicios externos. Las portadas se sirven desde el proveedor de cada foto. DM Sans se sirve localmente. Las preferencias de esta demo quedan en localStorage bajo `radio-arias.horizonte.v1`. Borrá los datos del sitio para restablecerlas.
 
 Para trabajar con agentes ejecutá `npm run skills:install` después de instalar dependencias o actualizar el lockfile de skills. Las cuatro guías se restauran por hash. El build funciona sin ese paso.
 
@@ -76,42 +76,27 @@ El corte de cobertura se regenera con npm run map:refresh tras actualizar la geo
 
 Mi ubicación solicita permiso del navegador al entrar (localhost o HTTPS). Usamos una lectura puntual, sin seguimiento. El navegador compara las coordenadas en memoria con el índice público de centros de localidades de /api/coordinates. Las coordenadas del usuario no se envían ni se guardan. La consulta del destino elegido sí comunica su identificador al servidor. Se aproxima por cercanía hasta 50 km, no por límites municipales. Sin permiso o sin coincidencia se mantiene la selección previa o Gran San Juan. Desactivá la opción en Mi ubicación para mantener siempre el destino manual.
 
-El carrusel mezcla fotos locales y localidades con candidatas FM de distintos países. La semilla se guarda en sessionStorage por pestaña. Renovar destinos cambia las sugerencias sin perder la emisora. Los créditos están al pie. El aviso de audio queda en el directorio y en la barra inferior.
+La primera de las diez ciudades es la localidad detectada con permiso. Si falta esa ubicación, el recorrido parte de Gran San Juan. Las otras nueve mezclan destinos con fotos y localidades con candidatas FM de distintos países. Cada carga genera una nueva selección. Renovar destinos conserva la primera ciudad, la ciudad explorada y la emisora. Los créditos están al pie. El aviso de audio queda en el directorio y en la barra inferior.
 
 [Mapa regional](docs/region.png) · [Preferencias de ubicación](docs/ubicacion.png)
 
-## Mejora pendiente de fotografía
+## Fotografía de ciudades
 
-Evaluar una sola fuente de importación, [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia), con búsquedas geográficas por lote, validación de la localidad, créditos y licencias individuales. Medir la tasa de fotos válidas para destinos pequeños antes de ampliar. Publicar solo imágenes revisadas mediante el catálogo local y mantener un fondo gráfico cuando no haya una foto adecuada. No consultar varios proveedores durante la visita.
+El piloto de fotografías remotas cubre 96 de 100 destinos. En 62 hay varias portadas. Volver a elegir la misma ciudad cambia la foto de forma circular hasta recargar la página. [Resultados por ciudad](docs/piloto-fotos.csv). Las dos tandas del mapa agregan 24 ciudades y dejan el catálogo en 120 destinos con portada. El resto puede resolver una portada de Commons al elegir la ciudad. [Tanda FM 01](docs/tanda-fm-01.csv) · [Tanda FM 02](docs/tanda-fm-02.csv)
 
-[Google Place Photos](https://developers.google.com/maps/documentation/places/web-service/place-photos) usa una clave y restringe el almacenamiento de nombres de foto. [Street View Static](https://developers.google.com/maps/documentation/streetview/usage-and-billing) requiere facturación. No hay integración activa con Pexels ni Google Maps.
+La comparación de Wikimedia Commons, Openverse y bancos de imágenes, junto con los resultados de ocho ciudades y el plan de alternancia, está en [Descubrimiento de fotografía urbana](docs/FOTOGRAFIA.md).
 
 **Ver radios** lleva el foco al listado local. El volumen admite todo el intervalo de 0 a 100, también con Inicio y Fin. El aviso de ubicación aparece sobre la portada sin desplazar los controles.
 
 ### Barra de reproducción
 
-Anterior y siguiente recorren circularmente la página visible del directorio local o regional. El corazón comparte el estado de Favoritas. Silenciar conserva el nivel elegido. Con una señal del registro fijo seleccionada, anterior y siguiente recorren ese registro. La selección de una FM no inicia audio. El nombre y la ubicación usan puntos suspensivos si el espacio del pie se agota. El estado de reproducción aparece sobre Play.
+Anterior y siguiente recorren circularmente la página visible del directorio local o regional. El corazón comparte el estado de Favoritas. Silenciar conserva el nivel elegido. FM Activa de Chivilcoy conserva su señal directa. La selección de una FM no inicia audio. El nombre y la ubicación usan puntos suspensivos si el espacio del pie se agota. El estado de reproducción aparece sobre Play.
 
 ### Investigación de Radio Garden
 
 Coincidimos en MapLibre. Su [GitHub](https://github.com/radio-garden) publica un módulo para React Native. No encontramos el cliente web completo ni evidencia de que use Radio Browser. Su [formulario de altas y correcciones](https://radio.garden/settings/submit) y sus [restricciones territoriales](https://radio.garden/settings/uk-statement) son relevantes para el catálogo. La política de privacidad de 2019 describe datos personales y proveedores, sin detallar el transporte de audio.
 
 Para evaluar el arranque, medir desde el clic hasta el primer evento playing, separar conexiones frías y repetidas y comparar mediana, percentil 95 y errores por navegador. No enviar coordenadas ni URL de escucha.
-
-### Radio meteorológica en vivo
-
-Abrí **Buscar → Escuchar ahora · Meteorología**, seleccioná una estación y pulsá **Escuchar**. Cambio de señal y recarga requieren inicio manual. La ubicación en la portada se explora de forma independiente.
-
-| Ciudad      | NOAA Weather Radio | MHz VHF |
-| ----------- | ------------------ | ------- |
-| San Antonio | WXK67              | 162,550 |
-| Nueva York  | KWO35              | 162,550 |
-| Chicago     | KWO39              | 162,550 |
-| Seattle     | KHB60              | 162,550 |
-
-Voz meteorológica en inglés del [National Weather Service](https://www.weather.gov/DISCLAIMER.PHP). [WeatherIndex](https://wxindex.org/api/) documenta la reproducción en apps de los canales publicados. Verificamos los cuatro identificadores y sus fuentes el 16/12/2026. La conexión de audio va desde el navegador al servidor comunitario de [GWES](https://weatherradio.org/), que recibe la IP al iniciar. Sin respaldo institucional, garantía de disponibilidad ni puntualidad. No usar para alertas de seguridad. Los enlaces pueden cambiar. Revisarlos contra WeatherIndex antes de actualizar la lista fija de lib/weather.ts.
-
-[Selector de señales](docs/weather.png) · [Escucha en móvil](docs/weather-mobile.png)
 
 ### FM en vivo y reproductor Onda
 

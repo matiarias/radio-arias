@@ -231,23 +231,18 @@ dialog .result {
     min-width: 36px;
   }
 }
-.weather-list {
+.live-list {
   background: var(--color-panel);
   border: 1px solid #9fb9ff38;
   border-radius: 18px;
   padding: 16px;
   margin-block: 12px;
 }
-.weather-list h3 {
+.live-list h3 {
   color: var(--color-accent);
   font-weight: 750;
 }
-.weather-list p {
-  font-size: 13px;
-  color: var(--color-muted);
-  margin-block: 6px;
-}
-.weather-list .row {
+.live-list .row {
   margin: 0;
   padding-block: 5px;
 }

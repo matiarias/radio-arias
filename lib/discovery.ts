@@ -1,3 +1,4 @@
+import { hasGallery } from "./photos";
 import type { City } from "./catalog";
 import { describe, featured, type Place } from "./geography";
 export function asCity(p: Place, cities: City[]): City {
@@ -9,7 +10,6 @@ export function asCity(p: Place, cities: City[]): City {
       latitude: p.latitude,
       longitude: p.longitude,
       timeZone: p.timeZone,
-      image: { src: "", author: "", license: "", url: "" },
     }
   );
 }
@@ -41,6 +41,7 @@ export function itinerary(cities: City[], points: Place[], seed: number) {
   const photos = shuffle(cities.slice(1));
   const used = new Set<string>();
   const fresh = shuffle(points)
+    .sort((a, b) => Number(hasGallery(b.id)) - Number(hasGallery(a.id)))
     .filter((p) => {
       if (used.has(p.code) || Object.values(featured).includes(p.id)) return false;
       used.add(p.code);
@@ -48,10 +49,17 @@ export function itinerary(cities: City[], points: Place[], seed: number) {
     })
     .map((p) => asCity(p, cities));
   const result = [cities[0]];
-  for (let i = 0; i < 3; i++) {
-    result.push(...photos.splice(0, 2));
-    const next = fresh.shift() ?? photos.shift();
-    if (next) result.push(next);
+  while (result.length < 10) {
+    const next =
+      result.length % 2 ? (fresh.shift() ?? photos.shift()) : (photos.shift() ?? fresh.shift());
+    if (!next) break;
+    result.push(next);
   }
   return result;
+}
+
+export function anchorItinerary(route: City[], home: City) {
+  const suggestions = route.slice(1).filter((city) => city.id !== home.id);
+  if (suggestions.length < 9 && route[0].id !== home.id) suggestions.push(route[0]);
+  return [home, ...suggestions];
 }

@@ -1,9 +1,8 @@
 "use client";
-import { activa, stations, sourceFor } from "@/lib/live";
-import { weather } from "@/lib/weather";
+import { activa, sourceFor } from "@/lib/live";
 import { OndaPlayer } from "./onda-player";
 import { useDiscovery } from "./use-discovery";
-import { asCity } from "@/lib/discovery";
+import { anchorItinerary, asCity } from "@/lib/discovery";
 import { FiCrosshair, FiShuffle } from "react-icons/fi";
 import { useRef, useState, useReducer, useEffect } from "react";
 import Image from "next/image";
@@ -26,6 +25,7 @@ import { neighbors, search, type Catalog, type City } from "@/lib/catalog";
 import { type Choice, reducer, restore, serialize, storageKey } from "@/lib/preferences";
 import { PlaceSearch } from "./place-search";
 import { Directory, StationRow } from "./directory";
+import { cover, photographs, photoKey, type Photograph } from "@/lib/photos";
 import { featured, describe, type Place } from "@/lib/geography";
 const RegionMap = dynamic(() => import("./region-map"), {
   ssr: false,
@@ -68,13 +68,36 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const restoringRef = useRef(false);
   const [extra, setExtra] = useState<City>();
   const city = extra ?? cities.find((c) => c.id === state.city)!;
+  const [positions, setPositions] = useState<Record<string, number>>({});
+  const editorial = cover(city, positions);
+  const photoCityId = photoKey(city);
+  const [remotePhotos, setRemotePhotos] = useState<Record<string, Photograph | null>>({});
+  const remotePhoto = remotePhotos[photoCityId];
+  const photo = editorial ?? remotePhoto ?? undefined;
+  useEffect(() => {
+    if (editorial || remotePhoto !== undefined) return;
+    const controller = new AbortController();
+    fetch("/api/photos?" + new URLSearchParams({ id: photoCityId }), { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const { photo }: { photo: Photograph | null } = await response.json();
+        if (!controller.signal.aborted) {
+          setRemotePhotos((previous) => ({ ...previous, [photoCityId]: photo }));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [editorial, photoCityId, remotePhoto]);
   const discovery = useDiscovery(cities, (next) => {
     visit(next, false);
   });
-  const destinations = [...discovery.route];
-  const index = destinations.findIndex((d) => d.id === city.id);
-  if (index < 0) destinations.unshift(city);
-  else destinations[index] = city;
+  const destinations = anchorItinerary(discovery.route, discovery.home);
+  const index = destinations.findIndex((destination) => destination.id === city.id);
+  function destinationAt(offset: number) {
+    return index < 0
+      ? destinations.at(offset > 0 ? offset - 1 : offset)!
+      : neighbors(destinations, destinations[index], offset);
+  }
   function selectPlace(p: Place) {
     visit(asCity(p, cities));
   }
@@ -86,24 +109,11 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const [muted, setMuted] = useState(false);
   const source = sourceFor(current?.id);
   const fm = current?.id === activa.id;
-  const weatherSelected = weather.some((item) => item.id === current?.id);
-  const curated = fm || weatherSelected;
   const localFM = city.name === "Chivilcoy";
   const showFM = "fm activa 90.5 chivilcoy buenos aires argentina".includes(
     query.trim().toLowerCase(),
   );
-  const queue = curated ? stations : localQueue;
-  const matchesWeather = weather.filter((item) =>
-    (
-      item.name +
-      " " +
-      item.location +
-      " clima meteorología weather " +
-      (item.id === "noaa:KWO35" ? "New York" : "")
-    )
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  );
+  const queue = fm ? [activa] : localQueue;
   const position = queue.findIndex((item) => item.id === current?.id);
   function step(direction: number) {
     const start = position < 0 && direction < 0 ? 0 : position;
@@ -120,7 +130,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     save: (item: Choice) => dispatch({ type: "favorite", item }),
   };
   const fmRow = (
-    <section className="weather-list">
+    <section className="live-list">
       <h3>FM en vivo · Argentina</h3>
       <ul>
         <StationRow item={activa} detail={activa.location} controls={controls} />
@@ -150,7 +160,6 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 latitude: p.latitude,
                 longitude: p.longitude,
                 timeZone: p.timeZone,
-                image: { src: "", license: "", author: "", url: "" },
               });
           })
           .catch(() => {});
@@ -178,21 +187,30 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   }
   function visit(destination: City, manual = true) {
     if (manual) discovery.cancel();
+    const currentKey = photoKey(city);
+    const nextKey = photoKey(destination);
+    const count = photographs(destination).length;
+    setPositions((previous) => {
+      const next = { ...previous, [currentKey]: previous[currentKey] ?? 0 };
+      if (manual && count > 1) next[nextKey] = ((next[nextKey] ?? -1) + 1) % count;
+      return next;
+    });
     restoringRef.current = false;
     if (manual) dialog.current?.close();
-    setExtra(destination.image.src ? undefined : destination);
+    const inCatalog = cities.some((item) => item.id === destination.id);
+    setExtra(inCatalog ? undefined : destination);
     try {
-      if (destination.image.src) localStorage.removeItem("arias.location");
+      if (inCatalog) localStorage.removeItem("arias.location");
       else localStorage.setItem("arias.location", destination.id);
     } catch {}
-    if (destination.image.src) dispatch({ type: "visit", id: destination.id });
+    if (inCatalog) dispatch({ type: "visit", id: destination.id });
     if (manual) {
       title.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
   }
   const nearby = Array.from({ length: Math.min(3, destinations.length - 1) }, (_, i) =>
-    neighbors(destinations, city, i + 1),
+    destinationAt(i + 1),
   );
   return (
     <MotionConfig reducedMotion="user">
@@ -204,7 +222,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           <div className="wrap flex items-center justify-between">
             <button
               className="brand"
-              onClick={() => visit(cities[0])}
+              onClick={() => visit(discovery.home)}
               aria-label="Radio Arias, volver al inicio"
             >
               <svg
@@ -253,7 +271,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               const t = e.changedTouches[0],
                 dx = t.clientX - start.x;
               if (Math.abs(dx) > 75 && Math.abs(dx) > 1.6 * Math.abs(t.clientY - start.y))
-                visit(neighbors(destinations, city, dx < 0 ? 1 : -1));
+                visit(destinationAt(dx < 0 ? 1 : -1));
             }}
           >
             <motion.div
@@ -262,17 +280,14 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               initial={false}
               animate={{ opacity: 1 }}
             >
-              {city.image.src ? (
-                <Image
-                  src={city.image.src}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  preload
-                  style={{ objectPosition: city.id === "mx" ? "50% 23%" : "50% 44%" }}
+              <div className="geo-art" aria-hidden="true" />
+              {photo && (
+                <PhotoImage
+                  key={photo.src}
+                  src={photo.src}
+                  priority
+                  position={city.id === "mx" ? "50% 23%" : "50% 44%"}
                 />
-              ) : (
-                <div className="geo-art" aria-hidden="true" />
               )}
             </motion.div>
             <div className="wrap front">
@@ -309,6 +324,11 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   Ver mapa
                 </button>
               </div>
+              {photo?.provider === "unsplash" && (
+                <p className="mt-3 max-w-full rounded-md bg-night/85 px-2.5 py-1 text-xs text-white [&_a]:underline">
+                  <PhotoCredit photo={photo} />
+                </p>
+              )}
               {discovery.notice && !panel && (
                 <p role="status" className="notice">
                   {discovery.notice}
@@ -316,18 +336,12 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               )}
               <div className="paging flex items-center gap-2">
                 <span>
-                  {String(destinations.indexOf(city) + 1).padStart(2, "0")} / {destinations.length}
+                  {index < 0 ? "—" : String(index + 1).padStart(2, "0")} / {destinations.length}
                 </span>
-                <button
-                  aria-label="Ciudad anterior"
-                  onClick={() => visit(neighbors(destinations, city, -1))}
-                >
+                <button aria-label="Ciudad anterior" onClick={() => visit(destinationAt(-1))}>
                   <FiArrowLeft />
                 </button>
-                <button
-                  aria-label="Ciudad siguiente"
-                  onClick={() => visit(neighbors(destinations, city, 1))}
-                >
+                <button aria-label="Ciudad siguiente" onClick={() => visit(destinationAt(1))}>
                   <FiArrowRight />
                 </button>
               </div>
@@ -365,19 +379,21 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 </div>
               </div>
               <div className="tiles">
-                {nearby.map((c) => (
-                  <button key={c.id} className="tile" onClick={() => visit(c)}>
-                    {c.image.src ? (
-                      <Image fill sizes="(max-width: 820px) 42vw, 18vw" alt="" src={c.image.src} />
-                    ) : (
+                {nearby.map((c) => {
+                  const preview = cover(c, positions);
+                  return (
+                    <button key={c.id} className="tile" onClick={() => visit(c)}>
                       <span className="absolute inset-0 geo-art" aria-hidden="true" />
-                    )}
-                    <LocalTime zone={c.timeZone} />
-                    <FiArrowUpRight />
-                    <strong>{c.name}</strong>
-                    <small>{c.country}</small>
-                  </button>
-                ))}
+                      {preview && preview.provider === "wikimedia" && (
+                        <PhotoImage key={preview.thumb} src={preview.thumb} />
+                      )}
+                      <LocalTime zone={c.timeZone} />
+                      <FiArrowUpRight />
+                      <strong>{c.name}</strong>
+                      <small>{c.country}</small>
+                    </button>
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -421,8 +437,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           </div>
         </footer>
         <div className="sr-only" role="status">
-          {current?.name} · Explorando {city.name}.{" "}
-          {weatherSelected ? "Radio meteorológica." : current ? "Emisora FM seleccionada." : ""}
+          {current?.name} · Explorando {city.name}. {current ? "Emisora FM seleccionada." : ""}
         </div>
         <dialog
           ref={dialog}
@@ -440,23 +455,6 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             <>
               <p className="live-info">Elegí una señal y pulsá Play en Onda.</p>
               {fmRow}
-              <section className="weather-list">
-                <h3>Meteorología · EE. UU.</h3>
-                <ul>
-                  {weather.map((item) => (
-                    <StationRow
-                      key={item.id}
-                      item={item}
-                      detail={item.location}
-                      controls={controls}
-                    />
-                  ))}
-                </ul>
-                <p>
-                  NOAA vía GWES · WeatherIndex. Puede haber demora. No usar para alertas de
-                  seguridad.
-                </p>
-              </section>
             </>
           ) : panel === "Mi ubicación" ? (
             <div className="credits">
@@ -485,7 +483,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               <p role="status">{discovery.notice}</p>
             </div>
           ) : panel === "Créditos" ? (
-            <Credits cities={cities} />
+            <Credits active={city} photo={photo} />
           ) : panel === "Mapa" ? (
             <RegionMap selectPlace={selectPlace} cities={cities} city={city} visit={visit} />
           ) : (
@@ -502,26 +500,6 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 />
               )}
               {panel === "Buscar" && showFM && fmRow}
-              {panel === "Buscar" && matchesWeather.length > 0 && (
-                <section className="weather-list">
-                  <h3>Escuchar ahora · Meteorología</h3>
-                  <p>EE. UU. · Voz en inglés · 162,550 MHz VHF</p>
-                  <ul>
-                    {matchesWeather.map((item) => (
-                      <StationRow
-                        key={item.id}
-                        item={item}
-                        controls={controls}
-                        detail={item.location}
-                      />
-                    ))}
-                  </ul>
-                  <p>
-                    NOAA vía GWES · WeatherIndex. Puede haber demora. No usar para alertas de
-                    seguridad.
-                  </p>
-                </section>
-              )}
               {panel === "Favoritas" &&
                 (!state.favorites.length ? (
                   <p role="status">Tocá el corazón de una radio para guardarla.</p>
@@ -539,7 +517,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 ))}
               {results.map(({ city: c }) => (
                 <button className="result" key={c.id} onClick={() => visit(c)}>
-                  <Image src={c.image.src} alt="" width={66} height={44} />
+                  <FiMapPin aria-hidden="true" />
                   <span>
                     {c.name}
                     <small>{c.country}</small>
@@ -566,29 +544,67 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     </MotionConfig>
   );
 }
-function Credits({ cities }: { cities: City[] }) {
+function PhotoImage({
+  src,
+  priority,
+  position,
+}: {
+  src: string;
+  priority?: boolean;
+  position?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <Image
+      src={src}
+      alt=""
+      fill
+      unoptimized
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      style={{ objectPosition: position }}
+    />
+  );
+}
+
+function PhotoCredit({ photo }: { photo: Photograph }) {
+  if (photo.provider === "unsplash" && photo.authorUrl) {
+    return (
+      <span>
+        Foto de <a href={photo.authorUrl}>{photo.author}</a> en <a href={photo.link}>Unsplash</a>
+      </span>
+    );
+  }
+  return (
+    <span>
+      <a href={photo.url}>{photo.title}</a> ·{" "}
+      {photo.authorUrl ? <a href={photo.authorUrl}>{photo.author}</a> : photo.author} ·{" "}
+      <a href={photo.link}>{photo.license}</a>
+    </span>
+  );
+}
+
+function Credits({ active, photo }: { active: City; photo?: Photograph }) {
   return (
     <div className="credits">
       <p>
-        Radio meteorológica de NOAA vía <a href="https://weatherradio.org/">GWES</a> y{" "}
-        <a href="https://wxindex.org/api/">WeatherIndex</a>. Señal de{" "}
-        <a href="https://fmactivachivil.com.ar/">FM Activa 90.5</a>. Al escuchar, el servidor de
-        audio recibe tu IP. Metadatos de <a href="https://www.radio-browser.info/">Radio Browser</a>
-        . Los horarios corresponden a la hora local. Las fotografías son ilustrativas.
+        Señal de <a href="https://fmactivachivil.com.ar/">FM Activa 90.5</a>. Al escuchar, el
+        servidor de audio recibe tu IP. Metadatos de{" "}
+        <a href="https://www.radio-browser.info/">Radio Browser</a>. Los horarios corresponden a la
+        hora local. Las fotografías son ilustrativas.
       </p>
-      <p>Fotos de Wikimedia Commons encuadradas con CSS y optimizadas para la web.</p>
-      {cities.map(({ name, id, image }) => (
-        <p key={id}>
-          {name} · <a href={image.url}>{image.author}</a> ·{" "}
-          {image.license ? (
-            <a href={"https://creativecommons.org/licenses/" + image.license + "/"}>
-              CC {image.license.replace("/", " ").toUpperCase()}
-            </a>
-          ) : (
-            "Dominio público"
-          )}
+      <p>Portadas de Wikimedia Commons y Unsplash, encuadradas para Radio Arias.</p>
+      {photo && (
+        <p>
+          Portada de {active.name} · <PhotoCredit photo={photo} />
         </p>
-      ))}
+      )}
+      <p>
+        <a href="/api/photos/credits">Créditos del catálogo de portadas</a>
+      </p>
       <p>
         DM Sans · <a href="/fonts/DM-OFL.txt">SIL OFL</a>. Mapa con OpenFreeMap, OpenStreetMap y
         Mapzen.

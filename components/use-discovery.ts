@@ -3,40 +3,42 @@ import type { City } from "@/lib/catalog";
 import type { Place } from "@/lib/geography";
 import { asCity, closest, itinerary } from "@/lib/discovery";
 
-const seedKey = "arias.itinerary.v1";
-function seed(refresh = false) {
-  const value = crypto.getRandomValues(new Uint32Array(1))[0];
-  try {
-    const saved = sessionStorage.getItem(seedKey);
-    if (!refresh && saved) return Number(saved);
-    sessionStorage.setItem(seedKey, String(value));
-  } catch {}
-  return value;
+function seed() {
+  return crypto.getRandomValues(new Uint32Array(1))[0];
 }
 export function useDiscovery(cities: City[], choose: (city: City) => void) {
   const [route, setRoute] = useState(cities);
+  const [home, setHome] = useState(cities[0]);
   const [notice, notify] = useState("");
   const [auto, setAuto] = useState(true);
   const request = useRef(0);
   const callback = useRef(choose);
   const points = useRef<Place[]>([]);
+  const routeSeed = useRef(0);
   useEffect(() => {
     callback.current = choose;
   }, [choose]);
   useEffect(() => {
     const ctrl = new AbortController();
+    routeSeed.current = seed();
     fetch("/coverage.json", { signal: ctrl.signal })
-      .then((r) => r.json())
+      .then((response) => {
+        if (!response.ok) throw Error("Coverage unavailable");
+        return response.json();
+      })
       .then((data) => {
         if (ctrl.signal.aborted) return;
-        points.current = data.points;
-        setRoute(itinerary(cities, points.current, seed()));
+        points.current = Array.isArray(data.points) ? data.points : [];
+        setRoute(itinerary(cities, points.current, routeSeed.current));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!ctrl.signal.aborted) setRoute(itinerary(cities, [], routeSeed.current));
+      });
     return () => ctrl.abort();
   }, [cities]);
   function shuffle() {
-    setRoute(itinerary(cities, points.current, seed(true)));
+    routeSeed.current = seed();
+    setRoute(itinerary(cities, points.current, routeSeed.current));
   }
   function invalidate() {
     request.current += 1;
@@ -66,7 +68,9 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
           if (!result.ok) throw Error();
           const place = await result.json();
           if (token === request.current) {
-            callback.current(asCity(place, cities));
+            const destination = asCity(place, cities);
+            setHome(destination);
+            callback.current(destination);
             notify("");
           }
         } catch {
@@ -83,7 +87,10 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
       localStorage.setItem("arias.auto", String(enabled));
     } catch {}
     if (enabled) locate();
-    else cancel();
+    else {
+      setHome(cities[0]);
+      cancel();
+    }
   }
   useEffect(() => {
     let enabled = true;
@@ -99,5 +106,5 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
       invalidate();
     };
   }, [locate]);
-  return { notice, auto, configure, locate, cancel, route, shuffle };
+  return { notice, auto, configure, locate, cancel, route, home, shuffle };
 }

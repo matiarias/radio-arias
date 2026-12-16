@@ -5,7 +5,6 @@ export interface City {
   timeZone: string;
   latitude: number;
   longitude: number;
-  image: { src: string; author: string; license: string; url: string };
 }
 export interface Catalog {
   cities: City[];
