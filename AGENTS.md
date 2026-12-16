@@ -5,7 +5,7 @@ Leer README.md y estas reglas antes de modificar el proyecto y antes de cada com
 ## Convenciones
 
 - Node 24 y npm ci. Versiones y lockfile sincronizados. TypeScript estricto y alias @/. Next App Router con componentes de servidor por defecto. Aislar estado y APIs del navegador en cliente.
-- Tailwind y tokens semánticos, DM Sans variable local, Motion con movimiento reducido. Mantener solo Horizonte y acento azul pervinca. Verificar contraste, teclado, foco, móvil y estados vacíos.
+- Tailwind y tokens semánticos, DM Sans variable local, Motion con movimiento reducido. Usar el radio compartido --radius-button en todos los botones propios, sin sobrescribirlo por componente. Mantener solo Horizonte y acento azul pervinca. Verificar contraste, teclado, foco, móvil y estados vacíos.
 - Los datos de muestra se adaptan en el servidor. Evitar URLs de audio en preferencias y dependencias externas obligatorias para tests. Mantener el mapa regional de carga diferida sin detalle urbano.
 - Tras npm ci, npm run skills:install restaura las cuatro revisiones de skills-lock.json. No versionar .agents/skills ni editar hashes manualmente. Revisar origen, commit y hash en cada actualización.
 - Usar frontend-design para diseño, modern-web-guidance para APIs del navegador, vercel-react-best-practices para React y Next y web-design-guidelines para revisar accesibilidad e interacción. Leer el SKILL.md pertinente antes de intervenir.
@@ -41,8 +41,8 @@ Las luces usan conteos geográficos generados con npm run map:refresh. Mantener 
 
 ## Convención permanente de entrega
 
-En cada mejora revisar y actualizar README.md, AGENTS.md y las capturas de escritorio y móvil de los flujos afectados antes de hacer commit y push. Verificar visualmente los archivos y sus enlaces en el PR. Si no hay cambios de interfaz, documentar la razón y adjuntar evidencia técnica equivalente. Alinear nombres y descripciones de las FM a la izquierda. No ocultar los nombres del mapa con controles de usuario.
-La ubicación se resuelve en el navegador con permiso, nunca registrar coordenadas personales. No publicar texto del espacio memorial reservado al pie hasta que se apruebe el contenido. Renovar sugerencias sin reiniciar la selección.
+Mantener README.md en español y README.en.md en inglés con enlaces recíprocos y las mismas capturas. En cada mejora revisar y actualizar README.md, AGENTS.md y las capturas de escritorio y móvil de los flujos afectados antes de hacer commit y push. Verificar visualmente los archivos y sus enlaces en el PR. Si no hay cambios de interfaz, documentar la razón y adjuntar evidencia técnica equivalente. Alinear nombres y descripciones de las FM a la izquierda. No ocultar los nombres del mapa con controles de usuario.
+La ubicación se resuelve en el navegador con permiso, nunca registrar coordenadas personales. No publicar texto del espacio memorial reservado al pie hasta que se apruebe el contenido. Renovar nueve sugerencias sin modificar la primera ciudad detectada ni la selección actual. El recorrido tiene diez lugares.
 
 ## Audio
 
@@ -51,6 +51,8 @@ No ofrecer audio de prueba en la aplicación. Reservar el WAV silencioso para E2
 Verificar extremos del volumen con puntero y teclado, foco y desplazamiento de Ver radios, estabilidad durante la geolocalización y transición de la portada en ambos modos de luz.
 
 Probar navegación circular del reproductor, favoritos compartidos y silencio sin perder volumen. No confundir el cambio de emisora con desplazamiento temporal.
-Mantener NOAA VHF separada de las FM. Verificar indicativo, permiso publicado, proveedor y vigencia antes de añadir señales. No guardar URL en preferencias. Usar medios locales en CI y comprobar que detener o cambiar de canal desconecta el anterior.
+Mantener el reproductor enfocado en FM. No guardar URL en preferencias. Usar medios locales en CI y comprobar que detener o cambiar de canal desconecta el anterior.
 Verificar la página oficial y el alcance del permiso de cada alta en lib/live.ts. Probar el inicio manual en Onda con un sustituto local antes de asignar src. Respetar movimiento reducido. Mantener el nombre y la ubicación completos en el contenido del pie, con elipsis visual cuando falte espacio. Ubicar el estado sobre el control, en una región de estado. Alinear el centro vertical de los controles con la ficha de emisora y el mezclador en escritorio.
 No abrir sitios externos para escuchar ni guardar direcciones en favoritos. Mostrar el selector interno de Onda cuando todavía no hay una emisora elegida. Ante una señal caída o incompatible, conservar la selección y ofrecer Reintentar. Verificar también al restaurar la selección en localhost:3218.
+
+El catálogo de fotos remotas utiliza el ID canónico de la localidad. Revisar ubicación, encuadre, créditos, licencia y la URL del proveedor antes de publicar metadatos. Mantener data/photos.json y los CSV de cada lote sincronizados. Probar el regreso a la ciudad y la estabilidad de la portada al renovar sugerencias.

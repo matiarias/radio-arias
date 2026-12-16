@@ -73,6 +73,7 @@ test("mobile, reduced motion, storage disabled and offline map fallback", async 
   await page.route("https://tiles.openfreemap.org/**", (route) => route.abort());
   await page.reload();
   await page.getByRole("button", { name: "Ver mapa" }).click();
+  await page.getByRole("searchbox", { name: "Filtrar luces" }).fill("Nueva York");
   await page
     .locator(".city-list")
     .getByRole("button", { name: /Nueva York/ })
@@ -206,7 +207,7 @@ test("dock cycles local choices and keeps mute separate from volume", async ({ p
   await expect(dock.getByRole("slider")).toHaveValue("67");
 });
 
-test("weather playback is manual, isolated and stops on switch", async ({ page, silentUrl }) => {
+test("a fixed FM releases audio when switching to a catalog FM", async ({ page, silentUrl }) => {
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await page.addInitScript((fixture: string) => {
     const Base = window.Audio;
@@ -226,8 +227,8 @@ test("weather playback is manual, isolated and stops on switch", async ({ page, 
     };
   }, silentUrl);
   await page.reload();
-  await btn("Buscar").click();
-  await btn("Seleccionar NOAA WXK67").click();
+  await btn("Elegir señal en vivo").click();
+  await btn("Seleccionar FM Activa 90.5").click();
   await btn("Favorita del reproductor").click();
   await btn("Silenciar").click();
   await expect(page.locator("body")).not.toHaveAttribute("data-audio-source", /.+/);
@@ -235,15 +236,16 @@ test("weather playback is manual, isolated and stops on switch", async ({ page, 
   await expect(page.locator("footer")).toContainText("En vivo");
   await expect(page.locator("body")).toHaveAttribute(
     "data-audio-source",
-    "https://wxr.gwes-cdn.net/WXK67",
+    "https://emisoras.fmbrother.com/8204/;/",
   );
-  await btn("Emisora siguiente").click();
+  await btn("Seleccionar Light FM").click();
   await expect(page.locator("body")).toHaveAttribute("data-disconnected", "true");
   await expect(btn("Silenciar")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("footer")).toContainText("NOAA KWO35");
+  await expect(page.locator("footer")).toContainText("Light FM");
   await page.reload();
   await expect(btn("Escuchar")).toBeVisible();
-  await btn("Emisora anterior").click();
+  await btn("Favoritas").click();
+  await btn("Seleccionar FM Activa 90.5").click();
   await expect(btn("Favorita del reproductor")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("body")).not.toHaveAttribute("data-audio-source", /.+/);
 });
@@ -268,7 +270,7 @@ test("Argentine FM uses the published signal only after pressing Onda play", asy
     };
   }, silentUrl);
   await page.goto("/");
-  await btn("Buscar").click();
+  await btn("Elegir señal en vivo").click();
   await btn("Seleccionar FM Activa 90.5").click();
   await expect(page.locator("footer .meter")).toBeVisible();
   await expect(page.locator("body")).not.toHaveAttribute("data-station-source", /.+/);

@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { closest, itinerary } from "@/lib/discovery";
+import { anchorItinerary, closest, itinerary } from "@/lib/discovery";
 import { sampleCatalog } from "@/lib/sample";
 it("chooses nearby localities and rejects out-of-area coordinates", () => {
   expect(
@@ -20,4 +20,9 @@ it("keeps routes stable per seed and rotates without duplicates", () => {
   expect(a).toEqual(itinerary(cities, [], 700));
   expect(a).not.toEqual(itinerary(cities, [], 900));
   expect(new Set(a.map((c) => c.id)).size).toBe(a.length);
+  const home = { ...cities[0], id: "other-city" };
+  const anchored = anchorItinerary(a, home);
+  expect(anchored[0]).toBe(home);
+  expect(anchored).toHaveLength(10);
+  expect(anchorItinerary(a, cities[2]).filter((c) => c.id === cities[2].id)).toHaveLength(1);
 });

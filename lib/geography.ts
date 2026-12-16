@@ -8,6 +8,9 @@ export type Place = {
   longitude: number;
   timeZone: string;
 };
+export type CoverageSpot = Place & { count: number };
+export type CoverageIndex = { points: CoverageSpot[]; date: string };
+
 export const featured: Record<string, string> = {
   vista: "g3837213",
   ny: "g5128581",

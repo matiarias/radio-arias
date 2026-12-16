@@ -1,4 +1,4 @@
-import { stations } from "./live";
+import { activa } from "./live";
 import type { City } from "./catalog";
 import { uuid, type Listing } from "./directory";
 export const storageKey = "radio-arias.horizonte.v1";
@@ -18,9 +18,7 @@ function valid(value: unknown): value is Choice {
   return (
     typeof v.id === "string" &&
     (uuid.test(v.id) ||
-      stations.some(
-        (item) => item.id === v.id && item.location === v.location && item.name === v.name,
-      )) &&
+      (activa.id === v.id && activa.location === v.location && activa.name === v.name)) &&
     typeof v.location === "string" &&
     typeof v.name === "string" &&
     (v.frequency === null || Number.isFinite(v.frequency))
