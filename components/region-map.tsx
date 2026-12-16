@@ -1,5 +1,7 @@
 import { describe, type CoverageIndex, type CoverageSpot, type Place } from "@/lib/geography";
 import { normalize } from "@/lib/catalog";
+import { useQueryClient } from "@tanstack/react-query";
+import { getJson } from "./queries";
 import { useEffect, useRef, useState } from "react";
 import type { City } from "@/lib/catalog";
 import type { Map as MapGL, StyleSpecification, ExpressionSpecification } from "maplibre-gl";
@@ -16,6 +18,7 @@ export default function RegionMap({
   highlights: CoverageSpot[];
   selectPlace: (p: Place) => void;
 }) {
+  const client = useQueryClient();
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapGL | null>(null);
   const [ready, setReady] = useState(false);
@@ -131,20 +134,24 @@ export default function RegionMap({
   }, [ready, coverage, city.name]);
   useEffect(() => {
     const node = container.current!;
-    const abort = new AbortController();
+
     let disposed = false;
     const failure = () => {
       if (!disposed) setStatus("Mapa sin conexión o incompleto. Elegí una ciudad en la lista.");
     };
     async function initialize() {
       if (!window.WebGL2RenderingContext) return failure();
-      const [lib, res] = await Promise.all([
+      const [lib, original] = await Promise.all([
         import("maplibre-gl"),
-        fetch("https://tiles.openfreemap.org/styles/dark", { signal: abort.signal }),
+        client.fetchQuery({
+          queryKey: ["map-style", "dark"],
+          queryFn: ({ signal }) =>
+            getJson<StyleSpecification>("https://tiles.openfreemap.org/styles/dark", signal),
+          staleTime: 3600000,
+        }),
       ]);
-      if (!res.ok) throw Error("Mapa no disponible");
-      const style: StyleSpecification = await res.json();
       if (disposed) return;
+      const style = structuredClone(original);
       style.layers = style.layers.filter(
         (l) =>
           l.type === "background" ||
@@ -223,11 +230,11 @@ export default function RegionMap({
     initialize().catch(failure);
     return () => {
       disposed = true;
-      abort.abort();
+
       map.current?.remove();
       map.current = null;
     };
-  }, [city]);
+  }, [city, client]);
   return (
     <>
       <div className="layers flex flex-wrap gap-2">

@@ -13,17 +13,24 @@
 - **Mi ubicación** permite elegir la primera ciudad del recorrido. **Renovar destinos** cambia las otras nueve sin alterar la ciudad en pantalla ni la FM elegida.
 - **Ver radios** enfoca el directorio. Si hay pocas opciones, ampliá a la región. El corazón guarda favoritas. Sin selección, Onda abre el selector interno. Play inicia la conexión, anterior y siguiente recorren la página visible y silenciar conserva el volumen. Si aparece **Sin señal**, reintentá o elegí otra FM.
 
+Si el navegador pausa o bloquea la reproducción, podés volver a iniciarla desde Onda. Al ampliar a la región se conservan las coincidencias locales. El directorio prioriza las fichas con un enlace HTTPS compatible y avisa cuando el catálogo no ofrece uno. La disponibilidad se comprueba al pulsar Play.
+
+Al abrir una ciudad, el directorio inicia la consulta de inmediato. Al escribir, espera 300 ms desde la última pulsación. El servidor comparte las consultas idénticas en curso dentro de cada instancia.
+
+Las fichas cercanas muestran la región y el país del catálogo. Cuando falta la región, «Zona de Brooklyn, Estados Unidos», por ejemplo, indica el área explorada. La ubicación exacta de la emisora puede variar.
+
 ## Capturas
 
-| Pantalla         | Escritorio                           | Móvil                                 |
-| ---------------- | ------------------------------------ | ------------------------------------- |
-| Inicio           | [Escritorio](docs/horizonte.png)     | [Móvil](docs/movil.png)               |
-| Buscar           | [Escritorio](docs/buscar.png)        | [Móvil](docs/buscar-movil.png)        |
-| Más resultados   | [Escritorio](docs/resultados.png)    | [Móvil](docs/resultados-movil.png)    |
-| Mi ubicación     | [Escritorio](docs/ubicacion.png)     | [Móvil](docs/ubicacion-movil.png)     |
-| Mapa regional    | [Escritorio](docs/region.png)        | [Móvil](docs/mapa-movil.png)          |
-| Selector de Onda | [Escritorio](docs/selector-onda.png) | [Móvil](docs/selector-onda-movil.png) |
-| FM seleccionada  | [Escritorio](docs/onda1150.png)      | [Móvil](docs/onda390.png)             |
+| Pantalla                      | Escritorio                             | Móvil                                 |
+| ----------------------------- | -------------------------------------- | ------------------------------------- |
+| Inicio                        | [Escritorio](docs/horizonte.png)       | [Móvil](docs/movil.png)               |
+| Buscar                        | [Escritorio](docs/buscar.png)          | [Móvil](docs/buscar-movil.png)        |
+| Más resultados                | [Escritorio](docs/resultados.png)      | [Móvil](docs/resultados-movil.png)    |
+| Mi ubicación                  | [Escritorio](docs/ubicacion.png)       | [Móvil](docs/ubicacion-movil.png)     |
+| Mapa regional                 | [Escritorio](docs/region.png)          | [Móvil](docs/mapa-movil.png)          |
+| Selector de Onda              | [Escritorio](docs/selector-onda.png)   | [Móvil](docs/selector-onda-movil.png) |
+| FM seleccionada               | [Escritorio](docs/onda1150.png)        | [Móvil](docs/onda390.png)             |
+| Directorio y aviso de bloqueo | [Escritorio](docs/directorio-1150.png) | [Móvil](docs/directorio-390.png)      |
 
 [Mapa continental](docs/america.png)
 
@@ -51,6 +58,8 @@ Next.js App Router, React, TypeScript estricto, Tailwind CSS, Motion y DM Sans l
 | `/api/stations/{uuid}/stream`            | Redirección temporal a la señal HTTPS al pulsar Play.                                             |
 | `/api/coordinates`                       | Centros de localidades para calcular cercanía en el navegador.                                    |
 | `/api/photos?id=g5368361`                | Metadatos de una portada remota o `null`.                                                         |
+
+TanStack Query gestiona las consultas JSON del navegador con fetch nativo. El directorio reutiliza durante un minuto cada combinación de ciudad, alcance y página o búsqueda. Las consultas inactivas se eliminan de la memoria a los cinco minutos. Onda resuelve el audio por separado al pulsar Play.
 
 ### Fotos
 

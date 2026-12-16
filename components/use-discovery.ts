@@ -1,3 +1,6 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getJson, placeQuery } from "./queries";
+import type { PositionRow } from "@/lib/discovery";
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { City } from "@/lib/catalog";
 import type { CoverageIndex } from "@/lib/geography";
@@ -13,33 +16,26 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
   const [auto, setAuto] = useState(true);
   const request = useRef(0);
   const callback = useRef(choose);
-  const [coverage, setCoverage] = useState<CoverageIndex | null>();
+  const client = useQueryClient();
+  const index = useQuery({
+    queryKey: ["coverage"],
+    queryFn: ({ signal }) => getJson<CoverageIndex>("/coverage.json", signal),
+    staleTime: Infinity,
+  });
+  const coverage = index.isPending
+    ? undefined
+    : Array.isArray(index.data?.points)
+      ? index.data
+      : null;
   const routeSeed = useRef(0);
   useEffect(() => {
     callback.current = choose;
   }, [choose]);
   useEffect(() => {
-    const ctrl = new AbortController();
+    if (coverage === undefined) return;
     routeSeed.current = discoverySeed();
-    fetch("/coverage.json", { signal: ctrl.signal })
-      .then((response) => {
-        if (!response.ok) throw Error("Coverage unavailable");
-        return response.json();
-      })
-      .then((data) => {
-        if (ctrl.signal.aborted) return;
-        const index = Array.isArray(data.points) ? (data as CoverageIndex) : null;
-        setCoverage(index);
-        setRoute(itinerary(cities, index?.points ?? [], routeSeed.current));
-      })
-      .catch(() => {
-        if (!ctrl.signal.aborted) {
-          setCoverage(null);
-          setRoute(itinerary(cities, [], routeSeed.current));
-        }
-      });
-    return () => ctrl.abort();
-  }, [cities]);
+    setRoute(itinerary(cities, coverage?.points ?? [], routeSeed.current));
+  }, [cities, coverage]);
   function shuffle() {
     routeSeed.current = discoverySeed();
     setRoute(itinerary(cities, coverage?.points ?? [], routeSeed.current));
@@ -63,14 +59,16 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
       async ({ coords }) => {
         if (token !== request.current) return;
         try {
-          const data = await fetch("/api/coordinates");
-          if (!data.ok) throw Error();
-          const id = closest(await data.json(), coords.latitude, coords.longitude);
+          const rows = await client.fetchQuery({
+            queryKey: ["coordinates"],
+            queryFn: ({ signal }) => getJson<PositionRow[]>("/api/coordinates", signal),
+            staleTime: 86400000,
+          });
+          if (token !== request.current) return;
+          const id = closest(rows, coords.latitude, coords.longitude);
           if (!id)
             return message("No encontramos una localidad cercana. Elegí una ciudad en Buscar.");
-          const result = await fetch("/api/locations?id=" + encodeURIComponent(id));
-          if (!result.ok) throw Error();
-          const place = await result.json();
+          const place = await client.fetchQuery(placeQuery(id));
           if (token === request.current) {
             const destination = asCity(place, cities);
             setHome(destination);
@@ -84,7 +82,7 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
       () => message("Ubicación no disponible. Podés elegir una ciudad en Buscar."),
       { timeout: 8000, maximumAge: 300000, enableHighAccuracy: false },
     );
-  }, [cities]);
+  }, [cities, client]);
   function configure(enabled: boolean) {
     setAuto(enabled);
     try {

@@ -92,3 +92,62 @@ it("redirects only a matching FM UUID to its public HTTPS media URL", async () =
   fetchDirectory.mockRejectedValue(new Error("offline"));
   expect((await resolve(row.stationuuid)).status).toBe(503);
 });
+
+it("keeps local, regional and incompatible listings when expanding", async () => {
+  const local = { ...row, state: "" };
+  const regional = {
+    ...row,
+    stationuuid: "f34ae431-42cd-4ef1-8a24-f4eca8a70cc1",
+    name: "FM Jáchal",
+  };
+  const incompatible = {
+    ...row,
+    stationuuid: "51c93b5d-e6ce-4180-b7be-960741698b13",
+    name: "Otra FM San Juan",
+    url_resolved: "https://127.1/live",
+  };
+  vi.stubGlobal("fetch", async (url: string) =>
+    Response.json(url.includes("stateExact") ? [regional, incompatible] : [local, incompatible]),
+  );
+  const first = await directory(sj, true, 0, 2);
+  expect(first.items.map((item) => item.id)).toEqual([local.stationuuid, regional.stationuuid]);
+  expect(first.items[1]?.match).toBe("region");
+  expect(first.next).toBe(2);
+  const next = await directory(sj, true, 2, 2);
+  expect(next.items).toMatchObject([{ id: incompatible.stationuuid, secure: false }]);
+  expect(next.next).toBeNull();
+});
+
+it("shares a simultaneous lookup and releases the pending entry after success or failure", async () => {
+  const fetchStations = vi.fn(async () => Response.json([row]));
+  vi.stubGlobal("fetch", fetchStations);
+  const lookup = () => findStations("San Juan", "AR", 0, 20);
+  const [first, second] = await Promise.all([lookup(), lookup()]);
+  expect(first).toEqual(second);
+  expect(fetchStations).toHaveBeenCalledTimes(1);
+  fetchStations.mockRejectedValueOnce(Error("offline")).mockRejectedValueOnce(Error("offline"));
+  await expect(Promise.all([lookup(), lookup()])).rejects.toThrow("Directory unavailable");
+  expect(fetchStations).toHaveBeenCalledTimes(3);
+  expect((await lookup()).items).toHaveLength(1);
+  expect(fetchStations).toHaveBeenCalledTimes(4);
+});
+
+it("keeps Brooklyn and San Juan separate even for stations with the same name", () => {
+  const brooklyn = placeById("g5110302")!;
+  const mega = {
+    ...row,
+    name: "La Mega 97.9",
+    state: "",
+    countrycode: "US",
+    geo_lat: 40.764655,
+    geo_long: -73.985968,
+  };
+  expect(classify(mega, brooklyn)).toMatchObject({
+    match: "nearby",
+    area: "Zona de Brooklyn, Estados Unidos",
+  });
+  expect(classify({ ...mega, state: "New York" }, brooklyn)?.area).toBe("New York, Estados Unidos");
+  expect(classify(mega, sj)).toBeNull();
+  expect(classify({ ...mega, countrycode: "AR" }, brooklyn)).toBeNull();
+  expect(classify({ ...mega, geo_lat: -31.54, geo_long: -68.52 }, brooklyn)).toBeNull();
+});

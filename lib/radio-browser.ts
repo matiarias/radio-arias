@@ -1,8 +1,18 @@
-import { isIP } from "node:net";
-import { classify, merge } from "./directory";
+import { classify, merge, streamAddress } from "./directory";
 import type { Place } from "./geography";
 const servers = ["de1.api.radio-browser.info", "all.api.radio-browser.info"];
-async function request(path: string) {
+// Only share concurrent lookups. Next.js controls freshness after completion.
+const pending = new Map<string, Promise<unknown[]>>();
+
+function request(path: string) {
+  const existing = pending.get(path);
+  if (existing) return existing;
+  const lookup = fetchStations(path).finally(() => pending.delete(path));
+  pending.set(path, lookup);
+  return lookup;
+}
+
+async function fetchStations(path: string) {
   for (const host of servers) {
     try {
       const response = await fetch("https://" + host + "/json/stations/" + path, {
@@ -28,15 +38,7 @@ export async function streamById(id: string) {
   const [row] = await request("byuuid/" + id);
   const item = classify(row);
   if (!item || item.id.toLowerCase() !== id.toLowerCase()) return null;
-  const { url_resolved: address } = row as { url_resolved?: unknown };
-  if (typeof address !== "string") return null;
-
-  const url = URL.parse(address);
-  if (!url || url.protocol !== "https:" || url.username || url.password) return null;
-  const host = url.hostname.replace(/\.$/, "");
-  if (!host.includes(".") || isIP(host) || /\.(?:localhost|local|internal)$/.test(host))
-    return null;
-  return url.href;
+  return streamAddress((row as { url_resolved?: unknown }).url_resolved);
 }
 
 export async function findStations(q: string, country: string, offset: number, limit: number) {
@@ -70,20 +72,22 @@ export async function directory(p: Place, regional: boolean, offset: number, lim
         g3703443: "Panamá",
       } as Record<string, string>
     )[p.id] ?? p.name;
-  const filters: Record<string, string>[] = regional
-    ? [{ state: p.region, stateExact: "true" }]
-    : [
-        { geo_lat: String(p.latitude), geo_long: String(p.longitude), geo_distance: "20000" },
-        { name: label },
-      ];
-  if (!regional && p.id === "g3837213") filters.push({ state: "San Juan", stateExact: "true" });
+  const filters: Record<string, string>[] = [
+    { geo_lat: String(p.latitude), geo_long: String(p.longitude), geo_distance: "20000" },
+    { name: label },
+  ];
+  if (regional || p.id === "g3837213") {
+    filters.push({ state: p.region, stateExact: "true" });
+  }
   const pages = await Promise.allSettled(
     filters.map((f) => request("search?" + new URLSearchParams({ ...base, ...f }))),
   );
   const rows = pages.flatMap((page) => (page.status === "fulfilled" ? page.value : []));
   const failed = pages.filter((page) => page.status === "rejected").length;
   if (failed === pages.length) throw Error("Directory unavailable");
-  const items = merge(rows.map((row) => classify(row, p, regional)));
+  const items = merge(
+    rows.map((row) => classify(row, p) ?? (regional ? classify(row, p, true) : null)),
+  );
   const start = offset % 300;
   const next =
     start + limit < items.length

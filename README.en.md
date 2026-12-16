@@ -13,17 +13,24 @@
 **Mi ubicación** lets you start the tour near your location. **Renovar destinos** refreshes the other nine stops while keeping the current city and station.
 **Ver radios** focuses the directory. Expand to the region for more stations. Use the heart to save favorites. With no selection, Onda opens the station picker. Play starts the connection, previous and next cycle through the visible page, and mute preserves volume. If **Sin señal** appears, retry or choose another station.
 
+If the browser pauses or blocks playback, you can restart it from Onda. Expanding to the region keeps local matches. The directory prioritizes listings with a compatible HTTPS link and indicates when the catalog has none. Playback availability is checked when you press Play.
+
+The directory requests stations immediately when you open a city and waits 300 ms after your last keystroke when searching. Each server instance shares identical requests while they are in progress.
+
+Nearby listings show the catalog region and country. When the region is missing, a label such as “Zona de Brooklyn, Estados Unidos” identifies the area you are exploring. The station’s actual location may differ.
+
 ## Screenshots
 
-| Screen           | Desktop                           | Mobile                                 |
-| ---------------- | --------------------------------- | -------------------------------------- |
-| Home             | [Desktop](docs/horizonte.png)     | [Mobile](docs/movil.png)               |
-| Search           | [Desktop](docs/buscar.png)        | [Mobile](docs/buscar-movil.png)        |
-| More results     | [Desktop](docs/resultados.png)    | [Mobile](docs/resultados-movil.png)    |
-| My location      | [Desktop](docs/ubicacion.png)     | [Mobile](docs/ubicacion-movil.png)     |
-| Regional map     | [Desktop](docs/region.png)        | [Mobile](docs/mapa-movil.png)          |
-| Station picker   | [Desktop](docs/selector-onda.png) | [Mobile](docs/selector-onda-movil.png) |
-| Selected station | [Desktop](docs/onda1150.png)      | [Mobile](docs/onda390.png)             |
+| Screen                         | Desktop                             | Mobile                                 |
+| ------------------------------ | ----------------------------------- | -------------------------------------- |
+| Home                           | [Desktop](docs/horizonte.png)       | [Mobile](docs/movil.png)               |
+| Search                         | [Desktop](docs/buscar.png)          | [Mobile](docs/buscar-movil.png)        |
+| More results                   | [Desktop](docs/resultados.png)      | [Mobile](docs/resultados-movil.png)    |
+| My location                    | [Desktop](docs/ubicacion.png)       | [Mobile](docs/ubicacion-movil.png)     |
+| Regional map                   | [Desktop](docs/region.png)          | [Mobile](docs/mapa-movil.png)          |
+| Station picker                 | [Desktop](docs/selector-onda.png)   | [Mobile](docs/selector-onda-movil.png) |
+| Selected station               | [Desktop](docs/onda1150.png)        | [Mobile](docs/onda390.png)             |
+| Directory and blocked playback | [Desktop](docs/directorio-1150.png) | [Mobile](docs/directorio-390.png)      |
 
 [Continental map](docs/america.png)
 
@@ -51,6 +58,8 @@ Next.js App Router, React, strict TypeScript, Tailwind CSS, Motion and locally h
 | `/api/stations/{uuid}/stream`            | Temporary redirect to the HTTPS stream on Play.                                                  |
 | `/api/coordinates`                       | Town centers for in-browser proximity matching.                                                  |
 | `/api/photos?id=g5368361`                | Remote cover metadata or `null`.                                                                 |
+
+TanStack Query manages browser JSON requests using native fetch. Directory results are fresh for one minute per city, scope and page or search. Inactive queries leave memory after five minutes. Onda resolves audio separately when you press Play.
 
 ### Photography
 

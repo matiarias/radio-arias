@@ -1,4 +1,6 @@
 "use client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getJson, placeQuery } from "./queries";
 import { activa, sourceFor } from "@/lib/live";
 import { OndaPlayer } from "./onda-player";
 import { discoverySeed, useDiscovery } from "./use-discovery";
@@ -71,23 +73,18 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const [positions, setPositions] = useState<Record<string, number>>({});
   const editorial = cover(city, positions);
   const photoCityId = photoKey(city);
-  const [remotePhotos, setRemotePhotos] = useState<Record<string, Photograph | null>>({});
-  const remotePhoto = remotePhotos[photoCityId];
-  const photo = editorial ?? remotePhoto ?? undefined;
-  useEffect(() => {
-    if (editorial || remotePhoto !== undefined) return;
-    const controller = new AbortController();
-    fetch("/api/photos?" + new URLSearchParams({ id: photoCityId }), { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return;
-        const { photo }: { photo: Photograph | null } = await response.json();
-        if (!controller.signal.aborted) {
-          setRemotePhotos((previous) => ({ ...previous, [photoCityId]: photo }));
-        }
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [editorial, photoCityId, remotePhoto]);
+  const client = useQueryClient();
+  const { data: remote } = useQuery({
+    queryKey: ["photo", photoCityId],
+    enabled: !editorial,
+    queryFn: ({ signal }) =>
+      getJson<{ photo: Photograph | null }>(
+        "/api/photos?" + new URLSearchParams({ id: photoCityId }),
+        signal,
+      ),
+    staleTime: 900000,
+  });
+  const photo = editorial ?? remote?.photo ?? undefined;
   const discovery = useDiscovery(cities, (next) => {
     visit(next, false);
   });
@@ -158,8 +155,8 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
       const id = localStorage.getItem("arias.location");
       if (id) {
         restoringRef.current = true;
-        fetch("/api/locations?id=" + encodeURIComponent(id), { signal: controller.signal })
-          .then((r) => (r.ok ? r.json() : null))
+        client
+          .fetchQuery(placeQuery(id))
           .then((p) => {
             if (p && restoringRef.current && !controller.signal.aborted)
               setExtra({
@@ -176,7 +173,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     } catch {}
     dispatch({ type: "restore", value: restore(cities, raw) });
     return () => controller.abort();
-  }, [cities]);
+  }, [cities, client]);
   useEffect(() => {
     if (!state.ready) return;
     try {

@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getJson, useSearchReady } from "./queries";
 import type { Listing } from "@/lib/directory";
 import { FiHeart, FiCheck, FiRadio } from "react-icons/fi";
 import { choice, type Choice } from "@/lib/preferences";
@@ -49,10 +51,15 @@ export function StationRow({
 }
 const labels = {
   name: "Menciona la ciudad",
-  nearby: "En un radio de 20 km",
+  nearby: "Zona cercana",
   region: "Región",
   search: "Coincidencia por nombre",
 };
+function stationChoice(row: Listing, city?: string) {
+  const region = [row.region, row.country].filter(Boolean).join(", ");
+  return choice(row, row.area ?? (row.match === "region" || !city ? region : city));
+}
+
 type Page = { items: Listing[]; next: number | null; partial?: boolean };
 export function Directory({
   city,
@@ -69,8 +76,7 @@ export function Directory({
 }) {
   const [regional, setRegional] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [retry, setRetry] = useState(0);
-  const [response, setResponse] = useState<{ url: string; page?: Page }>();
+  const ready = useSearchReady();
   const url =
     query !== undefined
       ? "/api/search?q=" + encodeURIComponent(query) + "&offset=" + offset
@@ -80,33 +86,26 @@ export function Directory({
         (regional ? "region" : "local") +
         "&offset=" +
         offset;
+  const {
+    data: page,
+    isPending,
+    refetch,
+  } = useQuery({
+    queryKey: ["directory", url],
+    enabled: query === undefined || ready,
+    queryFn: async ({ signal }): Promise<Page> => {
+      if (query === undefined) return getJson<Page>(url, signal);
+      const { stations } = await getJson<{ stations: { items: Listing[]; more: boolean } | null }>(
+        url,
+        signal,
+      );
+      if (!stations) throw Error("Directorio no disponible");
+      return { items: stations.items, next: stations.more ? offset + 20 : null };
+    },
+    staleTime: (entry) => (entry.state.data?.partial ? 0 : 60000),
+  });
   useEffect(() => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(url, { signal: ctrl.signal });
-        if (!res.ok) throw Error();
-        const body = await res.json();
-        const page = query === undefined ? body : body.stations;
-        if (!page) throw Error();
-        if (!ctrl.signal.aborted)
-          setResponse({
-            url,
-            page: query === undefined ? page : { ...page, next: page.more ? offset + 20 : null },
-          });
-      } catch {
-        if (!ctrl.signal.aborted) setResponse({ url });
-      }
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      ctrl.abort();
-    };
-  }, [url, query, offset, retry]);
-  const current = response?.url === url ? response : null;
-  const page = current?.page;
-  useEffect(() => {
-    onQueue?.(page?.items.map((r) => choice(r, location ?? "")) ?? []);
+    onQueue?.(page?.items.map((r) => stationChoice(r, location)) ?? []);
   }, [onQueue, page, location]);
   return (
     <section className="directory" aria-label="Directorio Radio Browser">
@@ -131,7 +130,7 @@ export function Directory({
         )}
       </div>
       <small>Radio Browser · Seleccioná una emisora y pulsá Play en Onda</small>
-      {!current ? (
+      {isPending ? (
         <p role="status">Consultando emisoras…</p>
       ) : !page ? (
         <div role="status">
@@ -139,8 +138,7 @@ export function Directory({
           <button
             className="link"
             onClick={() => {
-              setResponse(undefined);
-              setRetry(retry + 1);
+              void refetch();
             }}
           >
             Reintentar
@@ -155,13 +153,16 @@ export function Directory({
               <StationRow
                 key={r.id}
 
-                item={choice(r, location || [r.region, r.country].filter(Boolean).join(", "))}
+                item={stationChoice(r, location)}
                 controls={controls}
                 detail={[
-                  query ? r.region || r.country : labels[r.match],
+                  query || r.match === "region"
+                    ? r.region || r.country
+                    : (r.area ?? labels[r.match]),
                   r.explicit ? "FM" : "Posible FM",
                   r.frequency ? r.frequency.toFixed(1) + " MHz" : "",
                   r.checked ? "" : "Sin verificar",
+                  r.secure === false ? "Sin enlace HTTPS compatible" : "",
                 ]
                   .filter(Boolean)
                   .join(" · ")}

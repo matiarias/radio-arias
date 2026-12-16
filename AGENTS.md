@@ -56,3 +56,7 @@ Verificar la página oficial y el alcance del permiso de cada alta en lib/live.t
 No abrir sitios externos para escuchar ni guardar direcciones en favoritos. Mostrar el selector interno de Onda cuando todavía no hay una emisora elegida. Ante una señal caída o incompatible, conservar la selección y ofrecer Reintentar. Verificar también al restaurar la selección en localhost:3218.
 
 El catálogo de fotos remotas utiliza el ID canónico de la localidad. Revisar ubicación, encuadre, créditos, licencia y la URL del proveedor antes de publicar metadatos. Mantener data/photos.json y los CSV de cada lote sincronizados. Probar el regreso a la ciudad y la estabilidad de la portada al renovar sugerencias.
+
+Verificar pausas externas, bloqueo del navegador y cambios rápidos de emisora. Conservar las fichas locales al ampliar a la región y permitir reintentar aun cuando falte HTTPS en el catálogo.
+
+Usar TanStack Query y fetch nativo para datos JSON del cliente. Incluir todos los filtros en las claves, mantener las coordenadas personales fuera de la caché y separar la reproducción. Probar el cambio de ciudad con respuestas demoradas. Distinguir la zona explorada de una ubicación confirmada.
