@@ -17,6 +17,8 @@ If the browser pauses or blocks playback, you can restart it from Onda. Expandin
 
 The directory requests stations immediately when you open a city and waits 300 ms after your last keystroke when searching. Each server instance shares identical requests while they are in progress.
 
+Nearby listings show the catalog region and country. When the region is missing, a label such as “Zona de Brooklyn, Estados Unidos” identifies the area you are exploring. The station’s actual location may differ.
+
 ## Screenshots
 
 | Screen                         | Desktop                             | Mobile                                 |
@@ -56,6 +58,8 @@ Next.js App Router, React, strict TypeScript, Tailwind CSS, Motion and locally h
 | `/api/stations/{uuid}/stream`            | Temporary redirect to the HTTPS stream on Play.                                                  |
 | `/api/coordinates`                       | Town centers for in-browser proximity matching.                                                  |
 | `/api/photos?id=g5368361`                | Remote cover metadata or `null`.                                                                 |
+
+TanStack Query manages browser JSON requests using native fetch. Directory results are fresh for one minute per city, scope and page or search. Inactive queries leave memory after five minutes. Onda resolves audio separately when you press Play.
 
 ### Photography
 

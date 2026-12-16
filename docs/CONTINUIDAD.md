@@ -6,7 +6,7 @@ Revisión del 16 de diciembre de 2026. Este documento está pensado para comenza
 
 La fase de fotografía se cierra con 120 galerías, 83 con varias portadas, búsqueda bajo demanda y fondo gráfico. [Buscar](buscar.png) renueva diez sugerencias y [Más resultados](resultados.png) conserva la posición. [Mapa](region.png) rota ocho destacados entre 24 líderes por fichas FM. [Mi ubicación](ubicacion.png) comparte alineación y radio de botón con el resto de Horizonte. Consultar [README](../README.md) o su [versión inglesa](../README.en.md) para uso, pruebas y capturas móviles.
 
-1. Fase 1 validada localmente con 23 pruebas unitarias y 63 E2E. Ver el [directorio en escritorio](directorio-1150.png) y [en móvil](directorio-390.png). La fase 2 comienza con español e inglés y la evaluación de rutas por idioma.
+1. Fase 1 validada localmente con 24 pruebas unitarias y 66 E2E. Ver el [directorio en escritorio](directorio-1150.png) y [en móvil](directorio-390.png). La fase 2 comienza con español e inglés y la evaluación de rutas por idioma.
 2. Preparar privacidad, términos, contacto y un canal de corrección o retiro antes de difundir el proyecto.
 3. Evaluar la interfaz en inglés y portugués y las mejoras de cobertura según uso. La documentación bilingüe ya está disponible.
 4. Reservar la memoria familiar para una etapa con autorización expresa. Biblioteca propia, altas voluntarias y aplicaciones móviles quedan como opciones futuras.
@@ -16,6 +16,12 @@ La fase de fotografía se cierra con 120 galerías, 83 con varias portadas, bús
 Onda espera hasta 28 segundos por intento inicial para dar margen a ambas réplicas del catálogo y al arranque del audio. Una espera durante la escucha tiene un límite de 12 segundos. El reintento automático sigue limitado a uno. Si el navegador pausa o bloquea el audio, Onda libera la fuente y ofrece reintentar manualmente.
 
 El catálogo aplica el mismo criterio HTTPS que el resolver para ordenar y etiquetar fichas. Conserva las fichas, la selección y el intento manual aunque falte un enlace compatible en los metadatos del catálogo. Ampliar a la región agrega coincidencias provinciales y conserva las locales, con deduplicación por UUID.
+
+### Consultas y ubicación de las fichas
+
+TanStack Query mantiene en memoria las respuestas JSON del cliente con fetch nativo. El directorio separa ciudad, alcance, página y texto. Las respuestas parciales quedan vencidas inmediatamente. El índice de localidades usa paginación acumulativa. Las coordenadas personales se comparan en el navegador y quedan fuera de las claves.
+
+La Mega 97.9 de Brooklyn corresponde a [WSKQ de Nueva York](https://lamega.lamusica.com/sbs-public-notice) según el enlace de la ficha estadounidense. Las coincidencias por cercanía indican región y país cuando están disponibles o la zona consultada cuando falta la región. Se probó el cambio de ciudad con una respuesta regional demorada.
 
 ### Rendimiento y validación local
 

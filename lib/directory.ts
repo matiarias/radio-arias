@@ -27,6 +27,7 @@ export type Listing = {
   secure: boolean;
   checked: boolean;
   distance?: number;
+  area?: string;
   match: "name" | "nearby" | "region" | "search";
 };
 export function classify(value: unknown, place?: Place, regional = false): Listing | null {
@@ -99,7 +100,15 @@ export function classify(value: unknown, place?: Place, regional = false): Listi
   if (distance !== null && distance > 21) return null;
   if (named && (!state || same || distance !== null))
     return { ...result, match: "name", ...(distance === null ? {} : { distance }) };
-  if (distance !== null && distance <= 20) return { ...result, match: "nearby", distance };
+  if (distance !== null && distance <= 20)
+    return {
+      ...result,
+      match: "nearby",
+      distance,
+      area: region
+        ? [region, place.country].join(", ")
+        : "Zona de " + [place.name, place.country].join(", "),
+    };
   return null;
 }
 const relevance = { name: 2, nearby: 1, region: 0, search: 0 };

@@ -131,3 +131,23 @@ it("shares a simultaneous lookup and releases the pending entry after success or
   expect((await lookup()).items).toHaveLength(1);
   expect(fetchStations).toHaveBeenCalledTimes(4);
 });
+
+it("keeps Brooklyn and San Juan separate even for stations with the same name", () => {
+  const brooklyn = placeById("g5110302")!;
+  const mega = {
+    ...row,
+    name: "La Mega 97.9",
+    state: "",
+    countrycode: "US",
+    geo_lat: 40.764655,
+    geo_long: -73.985968,
+  };
+  expect(classify(mega, brooklyn)).toMatchObject({
+    match: "nearby",
+    area: "Zona de Brooklyn, Estados Unidos",
+  });
+  expect(classify({ ...mega, state: "New York" }, brooklyn)?.area).toBe("New York, Estados Unidos");
+  expect(classify(mega, sj)).toBeNull();
+  expect(classify({ ...mega, countrycode: "AR" }, brooklyn)).toBeNull();
+  expect(classify({ ...mega, geo_lat: -31.54, geo_long: -68.52 }, brooklyn)).toBeNull();
+});

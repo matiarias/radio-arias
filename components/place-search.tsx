@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { getJson, useSearchReady } from "./queries";
 import { FiMapPin } from "react-icons/fi";
 import { describe, type Place } from "@/lib/geography";
 
@@ -14,57 +15,44 @@ export function PlaceSearch({
   query: string;
   select: (p: Place) => void;
 }) {
-  const [offset, setOffset] = useState(0);
-  const [page, setPage] = useState<PlacePage>();
-  const [error, setError] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const loading = !error && page?.offset !== offset;
-  const hasMore = Boolean(page && page.offset + pageSize < page.total);
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(
-      async () => {
-        try {
-          const params = new URLSearchParams({
-            q: query,
-            offset: String(offset),
-            limit: String(pageSize),
-          });
-          const response = await fetch("/api/locations?" + params, { signal: ctrl.signal });
-          if (!response.ok) throw Error();
-          const data: Omit<PlacePage, "offset"> = await response.json();
-          if (ctrl.signal.aborted) return;
-
-          setPage((previous) => {
-            const items = new Map(previous?.items.map((place) => [place.id, place]));
-            for (const place of data.items) items.set(place.id, place);
-            return { items: [...items.values()], total: data.total, offset };
-          });
-        } catch {
-          if (!ctrl.signal.aborted) setError(true);
-        }
-      },
-      offset === 0 ? 300 : 0,
-    );
-    return () => {
-      clearTimeout(timer);
-      ctrl.abort();
-    };
-  }, [query, offset, retry]);
-
+  const ready = useSearchReady();
+  const {
+    data,
+    isError: error,
+    isFetching: loading,
+    hasNextPage: hasMore,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({
+    queryKey: ["places", query],
+    enabled: ready,
+    initialPageParam: 0,
+    queryFn: async ({ signal, pageParam: offset }) => {
+      const params = new URLSearchParams({
+        q: query,
+        offset: String(offset),
+        limit: String(pageSize),
+      });
+      const result = await getJson<Omit<PlacePage, "offset">>("/api/locations?" + params, signal);
+      return { ...result, offset };
+    },
+    getNextPageParam: ({ offset, total }) =>
+      offset + pageSize < total ? offset + pageSize : undefined,
+    staleTime: 86400000,
+  });
+  const page = data?.pages.at(-1);
+  const offset = page?.offset ?? 0;
   function loadMore() {
     if (loading) return;
-    if (error) {
-      setError(false);
-      setRetry((attempt) => attempt + 1);
-    } else if (hasMore) {
-      setOffset((current) => current + pageSize);
-    }
+    if (!page) void refetch();
+    else if (hasMore) void fetchNextPage({ cancelRefetch: false });
   }
-
   if (!page && !error) return <p role="status">Buscando en América…</p>;
-  const items = page?.items.filter((place) => !exclude.includes(place.id)) ?? [];
+  const unique = new Map<string, Place>();
+  for (const result of data?.pages ?? []) {
+    for (const place of result.items) if (!exclude.includes(place.id)) unique.set(place.id, place);
+  }
+  const items = [...unique.values()];
   return (
     <section aria-labelledby="place-search-title">
       <h3 id="place-search-title" className="mt-4 text-accent">

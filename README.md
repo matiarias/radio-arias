@@ -17,6 +17,8 @@ Si el navegador pausa o bloquea la reproducción, podés volver a iniciarla desd
 
 Al abrir una ciudad, el directorio inicia la consulta de inmediato. Al escribir, espera 300 ms desde la última pulsación. El servidor comparte las consultas idénticas en curso dentro de cada instancia.
 
+Las fichas cercanas muestran la región y el país del catálogo. Cuando falta la región, «Zona de Brooklyn, Estados Unidos», por ejemplo, indica el área explorada. La ubicación exacta de la emisora puede variar.
+
 ## Capturas
 
 | Pantalla                      | Escritorio                             | Móvil                                 |
@@ -56,6 +58,8 @@ Next.js App Router, React, TypeScript estricto, Tailwind CSS, Motion y DM Sans l
 | `/api/stations/{uuid}/stream`            | Redirección temporal a la señal HTTPS al pulsar Play.                                             |
 | `/api/coordinates`                       | Centros de localidades para calcular cercanía en el navegador.                                    |
 | `/api/photos?id=g5368361`                | Metadatos de una portada remota o `null`.                                                         |
+
+TanStack Query gestiona las consultas JSON del navegador con fetch nativo. El directorio reutiliza durante un minuto cada combinación de ciudad, alcance y página o búsqueda. Las consultas inactivas se eliminan de la memoria a los cinco minutos. Onda resuelve el audio por separado al pulsar Play.
 
 ### Fotos
 
