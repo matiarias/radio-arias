@@ -7,7 +7,6 @@ export type Preferences = {
   city: string;
   station: Choice | null;
   favorites: Choice[];
-  light: boolean;
 };
 export function choice(r: Listing, location: string): Choice {
   return { id: r.id, name: r.name, frequency: r.frequency, location };
@@ -25,7 +24,7 @@ function valid(value: unknown): value is Choice {
   );
 }
 export function restore(cities: City[], raw?: string | null): Preferences {
-  const fallback = { city: cities[0].id, station: null, favorites: [], light: false };
+  const fallback = { city: cities[0].id, station: null, favorites: [] };
   if (!raw) return fallback;
   try {
     const p = JSON.parse(raw);
@@ -33,7 +32,6 @@ export function restore(cities: City[], raw?: string | null): Preferences {
       city: cities.find((c) => c.id === p.city)?.id ?? fallback.city,
       station: valid(p.station) ? p.station : null,
       favorites: Array.isArray(p.favorites) ? p.favorites.filter(valid) : [],
-      light: p.light === true,
     };
   } catch {
     return fallback;
@@ -43,8 +41,7 @@ type State = Preferences & { ready: boolean };
 type Action =
   | { type: "restore"; value: Preferences }
   | { type: "visit"; id: string }
-  | { type: "tune" | "favorite"; item: Choice }
-  | { type: "light" };
+  | { type: "tune" | "favorite"; item: Choice };
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "restore":
@@ -60,10 +57,8 @@ export function reducer(state: State, action: Action): State {
           ? state.favorites.filter((s) => s.id !== action.item.id)
           : [...state.favorites, action.item],
       };
-    case "light":
-      return { ...state, light: !state.light };
   }
 }
-export function serialize({ city, station, favorites, light }: Preferences) {
-  return JSON.stringify({ city, station, favorites, light });
+export function serialize({ city, station, favorites }: Preferences) {
+  return JSON.stringify({ city, station, favorites });
 }

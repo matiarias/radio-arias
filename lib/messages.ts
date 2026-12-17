@@ -20,7 +20,34 @@ export const english = {
   "Renovar destinos": "Refresh destinations",
   "Ver todas": "View all",
   "Créditos y fuentes": "Credits and sources",
-  "Luz ambiente": "Ambient light",
+  "Términos de uso": "Terms of use",
+  Contacto: "Contact",
+  "El directorio": "The directory",
+  "Podés explorar ciudades y escuchar señales públicas. La información de las fichas puede cambiar. La cercanía de una emisora es una estimación y su disponibilidad depende de la fuente.":
+    "You can explore cities and listen to public streams. Listings may change. Station proximity is an estimate and availability depends on the source.",
+  "Emisiones y materiales": "Broadcasts and materials",
+  "Cada emisora decide su programación. El reproductor conecta con la fuente de audio sin grabar ni retransmitir la señal. Escucharla acá no otorga permiso para redistribuirla. Las fotos y los mapas conservan sus licencias. Consultá Créditos y fuentes.":
+    "Each broadcaster controls its programming. The player connects to the audio source without recording or rebroadcasting it. Listening here does not grant permission to redistribute it. Photos and maps retain their licenses. See Credits and sources.",
+  "Correcciones y retiros": "Corrections and removals",
+  "Para pedir una corrección o el retiro de una ficha, abrí Contacto. Incluí la emisora, la localidad, el motivo y una fuente pública si la tenés. La revisión se limita a este directorio.":
+    "To request a correction or removal, open Contact. Include the station, city, reason and a public source if available. The review covers this directory only.",
+  "Mensajes de contacto": "Contact messages",
+  "Si me escribís, uso tu dirección y tu mensaje para responderte. Evitá enviar datos sensibles.":
+    "If you email me, I use your address and message to reply. Please leave out sensitive information.",
+  "Soy Matías Arias": "I’m Matías Arias",
+  "Software engineer de San Juan, Argentina.": "Software engineer from San Juan, Argentina.",
+  "Creé este proyecto con mucho amor en memoria de mi papá. Ojalá que, al sintonizar una radio local, puedas viajar por un ratito y sentirte en otra ciudad.":
+    "I built this project with love in memory of my dad. I hope tuning in to a local station takes you to another city, even if only for a moment.",
+  Privacidad: "Privacy",
+  "En este dispositivo": "On this device",
+  "El navegador guarda la ciudad, la emisora, tus favoritas, el volumen y la preferencia de ubicación. Una cookie recuerda el idioma durante un año. Podés borrar estos datos desde la configuración del navegador.":
+    "Your browser saves the city, station, favorites, volume and location preference. A cookie remembers your language for one year. You can clear this site’s data in your browser settings.",
+  Ubicación: "Location",
+  "Con tu permiso, el navegador busca una ciudad cercana usando tus coordenadas. Radio Arias recibe el identificador de la ciudad. Podés desactivar la búsqueda automática en Mi ubicación.":
+    "With your permission, your browser uses your coordinates to find a nearby city. Radio Arias receives the city ID. You can turn off automatic detection in My location.",
+  "Búsquedas y servicios externos": "Searches and external services",
+  "El servidor recibe tus búsquedas y consulta Radio Browser para encontrar emisoras. Al cargar fotos, abrir el mapa o escuchar una radio, tu navegador se conecta a los proveedores correspondientes, que reciben tu dirección IP. Consultá Créditos y fuentes para conocerlos.":
+    "The server receives your searches and queries Radio Browser to find stations. When you load photos, open the map or listen to a station, your browser connects to the relevant providers, who receive your IP address. See Credits and sources for details.",
   Cerrar: "Close",
   "Señales en vivo": "Live stations",
   Créditos: "Credits",

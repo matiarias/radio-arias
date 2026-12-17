@@ -30,11 +30,26 @@ test("keeps the active radio mounted across language changes and remembers Engli
     "aria-pressed",
     "true",
   );
-  await expect(page.locator(".end button")).toHaveCount(1);
+  await expect(page.locator(".end button")).toHaveText([
+    "Privacidad",
+    "Términos de uso",
+    "Contacto",
+    "Créditos y fuentes",
+  ]);
+  await page.getByRole("button", { name: "Contacto", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("en memoria de mi papá");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".live-label")).toHaveText("En vivo");
   const english = selector.getByRole("button", { name: "English" });
   await english.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en$/);
+  await expect(page.locator(".end button")).toHaveText([
+    "Privacy",
+    "Terms of use",
+    "Contact",
+    "Credits and sources",
+  ]);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator(".live-label")).toHaveText("Live");
   await expect(page.locator("body")).toHaveAttribute("data-players", "1");
@@ -140,6 +155,12 @@ test("English dialogs, map filtering, directory details and saved stations", asy
   await open("View all", "Cities");
   await expect(dialog).toContainText("California, United States");
   await close();
+  await open("Terms of use", "Terms of use");
+  await expect(dialog).toContainText("Corrections and removals");
+  await close();
+  await open("Privacy", "Privacy");
+  await expect(dialog).toContainText("On this device");
+  await close();
   await open("Credits and sources", "Credits");
   await expect(dialog).toContainText("Cover photo credits");
   await close();
@@ -203,3 +224,40 @@ test("aligns local and regional directory text in both languages on narrow scree
     }
   }
 });
+
+for (const lang of ["es", "en"]) {
+  test("Personal contact links and keyboard return in " + lang, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("arias.auto", "false"));
+    await page.route("**/api/stations?*", (route) =>
+      route.fulfill({ json: { items: [], next: null } }),
+    );
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto("/" + lang);
+    const trigger = page.getByRole("button", {
+      name: lang === "es" ? "Contacto" : "Contact",
+      exact: true,
+    });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText(
+      lang === "es" ? "en memoria de mi papá" : "in memory of my dad",
+    );
+    await expect(dialog.getByRole("link")).toHaveCount(3);
+    await expect(dialog.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/matiasarias27/",
+    );
+    await expect(dialog.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/matiarias",
+    );
+    await expect(dialog.getByRole("link", { name: "maticarlosarias@gmail.com" })).toHaveAttribute(
+      "href",
+      "mailto:maticarlosarias@gmail.com",
+    );
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+}

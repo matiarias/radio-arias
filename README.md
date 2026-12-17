@@ -10,6 +10,8 @@ Elegí **ES** o **EN** junto a Mi ubicación en la barra superior. La primera vi
 
 La marca de verificación identifica la FM elegida. Al pasar el puntero o enfocar otra emisora con el teclado, la antena cambia a Play.
 
+En **Privacidad**, al pie de la página, podés consultar qué guarda el navegador, cómo se usa tu ubicación y qué servicios reciben datos.
+
 ## Cómo explorar
 
 - **Buscar** propone diez ciudades de distintos países y territorios con fichas FM. Al reabrir evita las diez anteriores si hay suficientes destinos. Escribí para buscar localidades y radios. **Más resultados** agrega hasta 20 localidades sin mover la vista. Si falla, podés reintentar esa página.
@@ -23,10 +25,14 @@ Al abrir una ciudad, el directorio inicia la consulta de inmediato. Al escribir,
 
 Las fichas cercanas muestran la región y el país del catálogo. Cuando falta la región, «Zona de Brooklyn, Estados Unidos», por ejemplo, indica el área explorada. La ubicación exacta de la emisora puede variar.
 
+**Contacto** reúne LinkedIn, GitHub y correo. Para corregir o retirar una ficha, enviá la emisora, localidad y motivo por correo. **Términos de uso** explica el alcance del directorio.
+
 ## Capturas
 
 | Pantalla                      | Escritorio                               | Móvil                                 |
 | ----------------------------- | ---------------------------------------- | ------------------------------------- |
+| Contacto                      | [Escritorio](docs/contact-es-1150.png)   | [Móvil](docs/contact-es-390.png)      |
+| Contacto en inglés            | [Escritorio](docs/contact-en-1150.png)   | [Móvil](docs/contact-en-390.png)      |
 | Inicio                        | [Escritorio](docs/horizonte.png)         | [Móvil](docs/movil.png)               |
 | Inicio en inglés              | [Escritorio](docs/home-en-1150.png)      | [Móvil](docs/home-en-390.png)         |
 | Directorio en inglés          | [Escritorio](docs/directory-en-1150.png) | [Móvil](docs/directory-en-390.png)    |
@@ -82,6 +88,10 @@ MapLibre se carga al abrir el mapa y consulta OpenFreeMap y Mapzen. Las fotos y 
 ### Actualizar índices
 
 Ejecutá `npm run geo:refresh` con red y tar compatible con ZIP para importar GeoNames cities500, Georef y Census 2025. Después ejecutá `npm run map:refresh`. El mapa deduplica UUID, descarta coordenadas repetidas 20 veces o más y asigna el centro más cercano del mismo país a menos de 19,9 km. El directorio en vivo también busca por nombre y puede mostrar otras cantidades.
+
+## Ramas
+
+Usá `feat/`, `fix/`, `refactor/`, `chore/`, `docs/`, `test/` o `ci/` según el cambio. Ejemplo: `git switch -c feat/privacy-and-station-requests`. Después de `npm ci`, Husky valida la creación de ramas locales, el commit y el destino del push. CI comprueba la misma regla. Para renombrar una rama, usá `git branch -m tipo/nombre`.
 
 ## Verificación
 

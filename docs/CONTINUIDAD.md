@@ -1,13 +1,23 @@
 # Radio Arias · Continuidad del proyecto
 
-Revisión del 16 de diciembre de 2026. Este documento está pensado para comenzar otro chat sin perder las decisiones de producto ni el estado de la implementación.
+Revisión del 17 de diciembre de 2026. Este documento está pensado para comenzar otro chat sin perder las decisiones de producto ni el estado de la implementación.
 
-## Estado actual y próximos pasos
+## Fase 3 · Preparación para producción
+
+El PR #7 se integró en main con 815f186. La rama local de fase 3 retira Luz ambiente, conserva las preferencias anteriores compatibles y reserva el extremo derecho de Onda para la futura entrada al homenaje. El espacio permanece oculto. El pie incluye Privacidad, Términos de uso, Contacto y Créditos y fuentes.
+
+- **3A · Privacidad.** Información sobre almacenamiento, ubicación y proveedores en ES y EN. Los [datos de contacto](contact-es-390.png) incluyen LinkedIn, GitHub y correo. Las solicitudes se atienden por correo sin formulario. Verificar nombre, localidad, fuente y motivo antes de decidir sobre la ficha local. Si el error proviene de Radio Browser, distinguir la corrección en origen del cambio local y comunicar el resultado. El portfolio queda pendiente. La documentación es informativa y no constituye una evaluación jurídica.
+- **3B · Calidad.** Revisar accesibilidad, rendimiento, seguridad, metadatos y descubrimiento en buscadores.
+- **3C · Despliegue.** Evaluar infraestructura, costos, dominio y monitoreo. Publicar solo con autorización.
+- **4 · Identidad y homenaje.** Preparar el acceso desde Onda y trabajar únicamente con materiales aprobados. La escucha debe continuar al abrir y cerrar el homenaje.
+- **5 · Opcional.** Evaluar directorio propio, nuevas galerías, idiomas y aplicaciones según uso.
+
+## Estado de las fases anteriores
 
 La fase de fotografía se cierra con 120 galerías, 83 con varias portadas, búsqueda bajo demanda y fondo gráfico. [Buscar](buscar.png) renueva diez sugerencias y [Más resultados](resultados.png) conserva la posición. [Mapa](region.png) rota ocho destacados entre 24 líderes por fichas FM. [Mi ubicación](ubicacion.png) comparte alineación y radio de botón con el resto de Horizonte. Consultar [README](../README.md) o su [versión inglesa](../README.en.md) para uso, pruebas y capturas móviles.
 
 1. Fase 1 validada localmente con 24 pruebas unitarias y 66 E2E. Ver el [directorio en escritorio](directorio-1150.png) y [en móvil](directorio-390.png). Fase 2 validada con 25 pruebas unitarias y 75 E2E en Chromium, Firefox y WebKit.
-2. Preparar privacidad, términos, contacto y un canal de corrección o retiro antes de difundir el proyecto.
+2. El canal de contacto y el proceso de corrección se detallan en 3A.
 3. Evaluar la interfaz en portugués y las mejoras de cobertura según uso. La documentación bilingüe ya está disponible.
 4. Reservar la memoria familiar para una etapa con autorización expresa. Biblioteca propia, altas voluntarias y aplicaciones móviles quedan como opciones futuras.
 

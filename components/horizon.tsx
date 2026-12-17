@@ -27,6 +27,7 @@ import {
 import dynamic from "next/dynamic";
 import { neighbors, search, type Catalog, type City } from "@/lib/catalog";
 import { type Choice, reducer, restore, serialize, storageKey } from "@/lib/preferences";
+import { Contact } from "./contact";
 import { PlaceSearch } from "./place-search";
 import { Directory, StationRow } from "./directory";
 import { cover, photographs, photoKey, type Photograph } from "@/lib/photos";
@@ -40,7 +41,16 @@ function MapLoading() {
   return <p>{t("Preparando el mapa…")}</p>;
 }
 type Panel =
-  "Señales en vivo" | "Buscar" | "Favoritas" | "Mapa" | "Créditos" | "Ciudades" | "Mi ubicación";
+  | "Señales en vivo"
+  | "Buscar"
+  | "Favoritas"
+  | "Mapa"
+  | "Contacto"
+  | "Términos de uso"
+  | "Privacidad"
+  | "Créditos"
+  | "Ciudades"
+  | "Mi ubicación";
 
 function LocalTime({ zone }: { zone: string }) {
   const { locale } = useLanguage();
@@ -240,7 +250,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   );
   return (
     <MotionConfig reducedMotion="user">
-      <div className={state.light ? "app lit" : "app"}>
+      <div className="app">
         <a href="#stations" className="skip">
           {t("Ir a las emisoras")}
         </a>
@@ -453,7 +463,9 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             </section>
           </div>
           <div className="wrap end flex items-center justify-between">
-            <span aria-hidden="true" data-slot="memorial" />
+            <button onClick={() => open("Privacidad")}>{t("Privacidad")}</button>
+            <button onClick={() => open("Términos de uso")}>{t("Términos de uso")}</button>
+            <button onClick={() => open("Contacto")}>{t("Contacto")}</button>
             <button onClick={() => open("Créditos")}>{t("Créditos y fuentes")}</button>
           </div>
         </main>
@@ -484,15 +496,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               favorite={state.favorites.some((item) => item.id === current?.id)}
               save={current ? () => controls.save(current) : undefined}
             />
-            <button
-              className="light"
-              aria-label={t("Luz ambiente")}
-              aria-pressed={state.light}
-              onClick={() => dispatch({ type: "light" })}
-            >
-              <span>{t("Luz ambiente")}</span>
-              <i />
-            </button>
+            <span hidden data-slot="memorial" />
           </div>
         </footer>
         <div className="sr-only" role="status">
@@ -503,7 +507,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           ref={dialog}
           aria-labelledby="heading"
           onClose={() => setPanel(undefined)}
-          className={panel === "Mapa" ? "atlas" : ""}
+          className={panel === "Mapa" ? "atlas" : panel === "Contacto" ? "contact-dialog" : ""}
         >
           <div className="flex items-center justify-between">
             <h2 id="heading">{panel && t(panel)}</h2>
@@ -541,6 +545,56 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 {t("Buscar mi ciudad ahora")}
               </button>
               <p role="status">{discovery.notice && t(discovery.notice)}</p>
+            </div>
+          ) : panel === "Privacidad" ? (
+            <div className="privacy">
+              <h3>{t("En este dispositivo")}</h3>
+              <p>
+                {t(
+                  "El navegador guarda la ciudad, la emisora, tus favoritas, el volumen y la preferencia de ubicación. Una cookie recuerda el idioma durante un año. Podés borrar estos datos desde la configuración del navegador.",
+                )}
+              </p>
+              <h3>{t("Ubicación")}</h3>
+              <p>
+                {t(
+                  "Con tu permiso, el navegador busca una ciudad cercana usando tus coordenadas. Radio Arias recibe el identificador de la ciudad. Podés desactivar la búsqueda automática en Mi ubicación.",
+                )}
+              </p>
+              <h3>{t("Búsquedas y servicios externos")}</h3>
+              <p>
+                {t(
+                  "El servidor recibe tus búsquedas y consulta Radio Browser para encontrar emisoras. Al cargar fotos, abrir el mapa o escuchar una radio, tu navegador se conecta a los proveedores correspondientes, que reciben tu dirección IP. Consultá Créditos y fuentes para conocerlos.",
+                )}
+              </p>
+              <h3>{t("Mensajes de contacto")}</h3>
+              <p>
+                {t(
+                  "Si me escribís, uso tu dirección y tu mensaje para responderte. Evitá enviar datos sensibles.",
+                )}
+              </p>
+            </div>
+          ) : panel === "Contacto" ? (
+            <Contact />
+          ) : panel === "Términos de uso" ? (
+            <div className="privacy">
+              <h3>{t("El directorio")}</h3>
+              <p>
+                {t(
+                  "Podés explorar ciudades y escuchar señales públicas. La información de las fichas puede cambiar. La cercanía de una emisora es una estimación y su disponibilidad depende de la fuente.",
+                )}
+              </p>
+              <h3>{t("Emisiones y materiales")}</h3>
+              <p>
+                {t(
+                  "Cada emisora decide su programación. El reproductor conecta con la fuente de audio sin grabar ni retransmitir la señal. Escucharla acá no otorga permiso para redistribuirla. Las fotos y los mapas conservan sus licencias. Consultá Créditos y fuentes.",
+                )}
+              </p>
+              <h3>{t("Correcciones y retiros")}</h3>
+              <p>
+                {t(
+                  "Para pedir una corrección o el retiro de una ficha, abrí Contacto. Incluí la emisora, la localidad, el motivo y una fuente pública si la tenés. La revisión se limita a este directorio.",
+                )}
+              </p>
             </div>
           ) : panel === "Créditos" ? (
             <Credits active={city} photo={photo} />

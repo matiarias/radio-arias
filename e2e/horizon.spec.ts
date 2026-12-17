@@ -34,7 +34,11 @@ test("explore independently, restore selection and return to station", async ({
   await expect(page.locator("h1")).toHaveText("Gran San Juan");
   await button("Escuchar emisora Light FM").click();
   await button("Favorita Light FM").click();
-  await button("Luz ambiente").click();
+  await button("Privacidad").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("En este dispositivo");
+  await page.keyboard.press("Escape");
+  await expect(button("Privacidad")).toBeFocused();
   const expected = await page.locator(".tile strong").first().innerText();
   await button("Ciudad siguiente").click();
   await expect(page.locator("h1")).toHaveText(expected);
@@ -43,7 +47,8 @@ test("explore independently, restore selection and return to station", async ({
   await expect(page.locator("h1")).toHaveText(expected);
   await expect(page.locator("footer")).toContainText("Light FM");
   await expect(page.getByText("Radios de muestra")).toHaveCount(0);
-  await expect(button("Luz ambiente")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Luz ambiente")).toHaveCount(0);
+  await expect(page.locator("footer [data-slot=memorial]")).toBeHidden();
   await button("Favoritas").click();
   await expect(page.getByRole("dialog")).toContainText("Light FM");
   await page.keyboard.press("Escape");
@@ -140,7 +145,7 @@ test("Onda retries once", async ({ page }) => {
   const [statusBox, retryBox] = await Promise.all([status.boundingBox(), retry.boundingBox()]);
   expect(statusBox!.y + statusBox!.height).toBeLessThan(retryBox!.y);
   const centers = await page
-    .locator("footer :is(.origin, .transport > button, .mixer, .light)")
+    .locator("footer :is(.origin, .transport > button, .mixer)")
     .evaluateAll((elements) =>
       elements.map((element) => {
         const { top, height } = element.getBoundingClientRect();
