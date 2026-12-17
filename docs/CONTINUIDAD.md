@@ -6,10 +6,16 @@ Revisión del 16 de diciembre de 2026. Este documento está pensado para comenza
 
 La fase de fotografía se cierra con 120 galerías, 83 con varias portadas, búsqueda bajo demanda y fondo gráfico. [Buscar](buscar.png) renueva diez sugerencias y [Más resultados](resultados.png) conserva la posición. [Mapa](region.png) rota ocho destacados entre 24 líderes por fichas FM. [Mi ubicación](ubicacion.png) comparte alineación y radio de botón con el resto de Horizonte. Consultar [README](../README.md) o su [versión inglesa](../README.en.md) para uso, pruebas y capturas móviles.
 
-1. Fase 1 validada localmente con 24 pruebas unitarias y 66 E2E. Ver el [directorio en escritorio](directorio-1150.png) y [en móvil](directorio-390.png). La fase 2 comienza con español e inglés y la evaluación de rutas por idioma.
+1. Fase 1 validada localmente con 24 pruebas unitarias y 66 E2E. Ver el [directorio en escritorio](directorio-1150.png) y [en móvil](directorio-390.png). Fase 2 validada con 25 pruebas unitarias y 75 E2E en Chromium, Firefox y WebKit.
 2. Preparar privacidad, términos, contacto y un canal de corrección o retiro antes de difundir el proyecto.
-3. Evaluar la interfaz en inglés y portugués y las mejoras de cobertura según uso. La documentación bilingüe ya está disponible.
+3. Evaluar la interfaz en portugués y las mejoras de cobertura según uso. La documentación bilingüe ya está disponible.
 4. Reservar la memoria familiar para una etapa con autorización expresa. Biblioteca propia, altas voluntarias y aplicaciones móviles quedan como opciones futuras.
+
+## Fase 2 · Español e inglés
+
+La fase 1 se integró en main con 77b3b3e. La rama feat/internationalization usa rutas estáticas /es y /en con español por defecto. El selector ES / EN está junto a Mi ubicación en la barra superior. En móvil la ubicación conserva su icono y nombre accesible. Cambiar de idioma mantiene Onda montado.
+
+En inglés, las fichas, las favoritas y el mapa traducen el país y conservan los nombres propios de emisoras y localidades. El filtro del mapa acepta países en español e inglés. La fecha de cobertura se presenta en UTC para mantener el día del índice. Ver [inicio](home-en-1150.png) y [directorio móvil](directory-en-390.png).
 
 ## Estabilidad de Onda y directorio
 

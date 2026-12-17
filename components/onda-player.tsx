@@ -1,3 +1,5 @@
+import { useLanguage } from "./language";
+import type { Message } from "@/lib/messages";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   FiPlay,
@@ -44,13 +46,14 @@ export function OndaPlayer({
   save?: () => void;
   favorite: boolean;
 }) {
+  const { t } = useLanguage();
   const [volume, setVolume] = useState(30);
   const timerRef = useRef<number | undefined>(undefined);
 
   const active = useRef<HTMLAudioElement | null>(null);
   const level = useRef<HTMLInputElement>(null);
   const idle = source ? "Escuchar" : "Elegir señal en vivo";
-  const [status, setStatus] = useState(idle);
+  const [status, setStatus] = useState<Message>(idle);
   const [previousSource, setPreviousSource] = useState(source);
   if (previousSource !== source) {
     setPreviousSource(source);
@@ -154,15 +157,15 @@ export function OndaPlayer({
   return (
     <div className="onda-player">
       <div className="transport" data-mode={source ? "stream" : "picker"} data-playing={playing}>
-        <button disabled={disabled} aria-label="Emisora anterior" onClick={() => step(-1)}>
+        <button disabled={disabled} aria-label={t("Emisora anterior")} onClick={() => step(-1)}>
           <FiSkipBack />
         </button>
         <motion.button
           className="onda-play"
           whileTap={{ scale: 0.95 }}
           onClick={toggle}
-          aria-label={busy ? "Detener radio" : canRetry ? "Reintentar" : status}
-          title={source ? "Radio en vivo · Señal con posible demora" : "Elegir señal en vivo"}
+          aria-label={t(busy ? "Detener radio" : canRetry ? "Reintentar" : status)}
+          title={t(source ? "Radio en vivo · Señal con posible demora" : "Elegir señal en vivo")}
         >
           <span aria-hidden className="meter">
             {Array.from({ length: 17 }, (_, i) => (
@@ -178,15 +181,15 @@ export function OndaPlayer({
           <span className="play-symbol">{busy ? <FiSquare /> : <FiPlay />}</span>
         </motion.button>
         <span className="live-label" role="status">
-          {status === idle ? "" : status}
+          {status === idle ? "" : t(status)}
         </span>
-        <button disabled={disabled} aria-label="Emisora siguiente" onClick={() => step(1)}>
+        <button disabled={disabled} aria-label={t("Emisora siguiente")} onClick={() => step(1)}>
           <FiSkipForward />
         </button>
       </div>
       <div className="mixer">
         <motion.button
-          aria-label="Favorita del reproductor"
+          aria-label={t("Favorita del reproductor")}
           disabled={!save}
           aria-pressed={favorite}
           onClick={save}
@@ -195,7 +198,7 @@ export function OndaPlayer({
           <FiHeart fill={favorite ? "currentColor" : "none"} />
         </motion.button>
         <button
-          aria-label="Silenciar"
+          aria-label={t("Silenciar")}
           aria-pressed={muted}
           onClick={() => {
             if (active.current) active.current.muted = !muted;
@@ -205,7 +208,7 @@ export function OndaPlayer({
           {muted || !volume ? <FiVolumeX /> : <FiVolume2 />}
         </button>
         <input
-          aria-label="Volumen de radio"
+          aria-label={t("Volumen de radio")}
           ref={restore}
           type="range"
           defaultValue="30"

@@ -1,3 +1,4 @@
+import type { Message } from "@/lib/messages";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getJson, placeQuery } from "./queries";
 import type { PositionRow } from "@/lib/discovery";
@@ -12,7 +13,7 @@ export function discoverySeed() {
 export function useDiscovery(cities: City[], choose: (city: City) => void) {
   const [route, setRoute] = useState(cities);
   const [home, setHome] = useState(cities[0]);
-  const [notice, notify] = useState("");
+  const [notice, notify] = useState<Message | "">("");
   const [auto, setAuto] = useState(true);
   const request = useRef(0);
   const callback = useRef(choose);
@@ -49,7 +50,7 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
   }
   const locate = useCallback(() => {
     const token = ++request.current;
-    const message = (s: string) => {
+    const message = (s: Message) => {
       if (token === request.current) notify(s);
     };
     if (!navigator.geolocation)

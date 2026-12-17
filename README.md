@@ -6,6 +6,8 @@
 
 ![Horizonte · Gran San Juan](docs/horizonte.png)
 
+Elegí **ES** o **EN** junto a Mi ubicación en la barra superior. La primera visita abre español. El selector conserva la reproducción y guarda la preferencia en la cookie `arias.lang` durante un año si el navegador lo permite. También podés abrir directamente `/es` o `/en`.
+
 ## Cómo explorar
 
 - **Buscar** propone diez ciudades de distintos países y territorios con fichas FM. Al reabrir evita las diez anteriores si hay suficientes destinos. Escribí para buscar localidades y radios. **Más resultados** agrega hasta 20 localidades sin mover la vista. Si falla, podés reintentar esa página.
@@ -21,16 +23,18 @@ Las fichas cercanas muestran la región y el país del catálogo. Cuando falta l
 
 ## Capturas
 
-| Pantalla                      | Escritorio                             | Móvil                                 |
-| ----------------------------- | -------------------------------------- | ------------------------------------- |
-| Inicio                        | [Escritorio](docs/horizonte.png)       | [Móvil](docs/movil.png)               |
-| Buscar                        | [Escritorio](docs/buscar.png)          | [Móvil](docs/buscar-movil.png)        |
-| Más resultados                | [Escritorio](docs/resultados.png)      | [Móvil](docs/resultados-movil.png)    |
-| Mi ubicación                  | [Escritorio](docs/ubicacion.png)       | [Móvil](docs/ubicacion-movil.png)     |
-| Mapa regional                 | [Escritorio](docs/region.png)          | [Móvil](docs/mapa-movil.png)          |
-| Selector de Onda              | [Escritorio](docs/selector-onda.png)   | [Móvil](docs/selector-onda-movil.png) |
-| FM seleccionada               | [Escritorio](docs/onda1150.png)        | [Móvil](docs/onda390.png)             |
-| Directorio y aviso de bloqueo | [Escritorio](docs/directorio-1150.png) | [Móvil](docs/directorio-390.png)      |
+| Pantalla                      | Escritorio                               | Móvil                                 |
+| ----------------------------- | ---------------------------------------- | ------------------------------------- |
+| Inicio                        | [Escritorio](docs/horizonte.png)         | [Móvil](docs/movil.png)               |
+| Inicio en inglés              | [Escritorio](docs/home-en-1150.png)      | [Móvil](docs/home-en-390.png)         |
+| Directorio en inglés          | [Escritorio](docs/directory-en-1150.png) | [Móvil](docs/directory-en-390.png)    |
+| Buscar                        | [Escritorio](docs/buscar.png)            | [Móvil](docs/buscar-movil.png)        |
+| Más resultados                | [Escritorio](docs/resultados.png)        | [Móvil](docs/resultados-movil.png)    |
+| Mi ubicación                  | [Escritorio](docs/ubicacion.png)         | [Móvil](docs/ubicacion-movil.png)     |
+| Mapa regional                 | [Escritorio](docs/region.png)            | [Móvil](docs/mapa-movil.png)          |
+| Selector de Onda              | [Escritorio](docs/selector-onda.png)     | [Móvil](docs/selector-onda-movil.png) |
+| FM seleccionada               | [Escritorio](docs/onda1150.png)          | [Móvil](docs/onda390.png)             |
+| Directorio y aviso de bloqueo | [Escritorio](docs/directorio-1150.png)   | [Móvil](docs/directorio-390.png)      |
 
 [Mapa continental](docs/america.png)
 

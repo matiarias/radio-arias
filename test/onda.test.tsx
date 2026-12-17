@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { LanguageProvider } from "@/components/language";
 import { OndaPlayer } from "@/components/onda-player";
 
 afterEach(() => {
@@ -8,22 +9,24 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function setup() {
+function setup(language: "es" | "en" = "es") {
   vi.useFakeTimers();
   const media = HTMLMediaElement.prototype;
   vi.spyOn(media, "pause").mockImplementation(() => {});
   vi.spyOn(media, "load").mockImplementation(() => {});
   const play = vi.spyOn(media, "play").mockResolvedValue();
   const player = (source: string) => (
-    <OndaPlayer
-      source={source}
-      choose={() => {}}
-      muted={false}
-      setMuted={() => {}}
-      step={() => {}}
-      disabled
-      favorite={false}
-    />
+    <LanguageProvider initial={language}>
+      <OndaPlayer
+        source={source}
+        choose={() => {}}
+        muted={false}
+        setMuted={() => {}}
+        step={() => {}}
+        disabled
+        favorite={false}
+      />
+    </LanguageProvider>
   );
   const view = render(player("/first"));
   return { play, changeSource: (source = "/second") => view.rerender(player(source)) };
@@ -133,4 +136,30 @@ it("releases each previous source during 100 rapid station changes", () => {
   act(() => vi.advanceTimersByTime(60000));
   expect(play).toHaveBeenCalledTimes(100);
   expect(screen.getByRole("status")).toBeEmptyDOMElement();
+});
+
+it("announces every playback state and recovery action in English", async () => {
+  const { play } = setup("en");
+  const status = screen.getByRole("status");
+  click("Play");
+  expect(status).toHaveTextContent("Connecting");
+  const audio = play.mock.contexts[0] as HTMLAudioElement;
+  const paused = vi.spyOn(audio, "paused", "get").mockReturnValue(false);
+  fireEvent(audio, new Event("playing"));
+  expect(status).toHaveTextContent("Live");
+  fireEvent(audio, new Event("waiting"));
+  expect(status).toHaveTextContent("Reconnecting");
+  paused.mockReturnValue(true);
+  fireEvent(audio, new Event("pause"));
+  expect(status).toHaveTextContent("Paused");
+  play.mockRejectedValueOnce(new DOMException("Blocked", "NotAllowedError"));
+  await act(async () => click("Retry"));
+  expect(status).toHaveTextContent("Playback blocked");
+  click("Retry");
+  fireEvent(play.mock.contexts[2] as HTMLAudioElement, new Event("error"));
+  fireEvent(play.mock.contexts[3] as HTMLAudioElement, new Event("error"));
+  expect(status).toHaveTextContent("No signal");
+  click("Retry");
+  click("Stop radio");
+  expect(status).toBeEmptyDOMElement();
 });

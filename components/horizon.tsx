@@ -1,4 +1,6 @@
 "use client";
+import { localizedPlace } from "@/lib/localized-geography";
+import { useLanguage } from "./language";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getJson, placeQuery } from "./queries";
 import { activa, sourceFor } from "@/lib/live";
@@ -31,12 +33,17 @@ import { cover, photographs, photoKey, type Photograph } from "@/lib/photos";
 import { featured, describe, type Place } from "@/lib/geography";
 const RegionMap = dynamic(() => import("./region-map"), {
   ssr: false,
-  loading: () => <p>Preparando el mapa…</p>,
+  loading: MapLoading,
 });
+function MapLoading() {
+  const { t } = useLanguage();
+  return <p>{t("Preparando el mapa…")}</p>;
+}
 type Panel =
   "Señales en vivo" | "Buscar" | "Favoritas" | "Mapa" | "Créditos" | "Ciudades" | "Mi ubicación";
 
 function LocalTime({ zone }: { zone: string }) {
+  const { locale } = useLanguage();
   const [date, setDate] = useState<Date>();
   useEffect(() => {
     const tick = () => setDate(new Date());
@@ -47,17 +54,18 @@ function LocalTime({ zone }: { zone: string }) {
   return (
     <time>
       {date
-        ? new Intl.DateTimeFormat("es-AR", {
+        ? new Intl.DateTimeFormat(locale, {
             timeZone: zone,
             hour: "2-digit",
             minute: "2-digit",
-            hourCycle: "h23",
+            hourCycle: locale === "es-AR" ? "h23" : "h12",
           }).format(date)
         : "--:--"}
     </time>
   );
 }
 export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
+  const { lang, change, t, area } = useLanguage();
   const [state, dispatch] = useReducer(reducer, {
     ...restore(cities),
     ready: false,
@@ -99,7 +107,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     visit(asCity(p, cities));
   }
   const blankSearch = panel === "Buscar" && !query.trim();
-  const results = panel === "Favoritas" || blankSearch ? [] : search(cities, query);
+  const results = panel === "Favoritas" || blankSearch ? [] : search(cities, query, area);
   const [searchRound, setSearchRound] = useState({ seed: 0, previous: [] as string[] });
   const [mapRound, setMapRound] = useState({ seed: 0, previous: [] as string[] });
   const suggestions = useMemo(
@@ -113,7 +121,8 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   );
   const current = state.station;
   const originDetail =
-    current?.location || (current ? "Radio Browser" : city.name + " · Ver señales");
+    (current?.location && area(current.location)) ||
+    (current ? "Radio Browser" : city.name + " · " + t("Ver señales"));
   const [localQueue, setQueue] = useState<Choice[]>([]);
   const [muted, setMuted] = useState(false);
   const source = sourceFor(current?.id);
@@ -137,7 +146,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   };
   const fmRow = (
     <section className="live-list">
-      <h3>FM en vivo · Argentina</h3>
+      <h3>{t("FM en vivo · Argentina")}</h3>
       <ul>
         <StationRow item={activa} detail={activa.location} controls={controls} />
       </ul>
@@ -228,14 +237,14 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     <MotionConfig reducedMotion="user">
       <div className={state.light ? "app lit" : "app"}>
         <a href="#stations" className="skip">
-          Ir a las emisoras
+          {t("Ir a las emisoras")}
         </a>
         <header>
           <div className="wrap flex items-center justify-between">
             <button
               className="brand"
               onClick={() => visit(discovery.home)}
-              aria-label="Radio Arias, volver al inicio"
+              aria-label={t("Radio Arias, volver al inicio")}
             >
               <svg
                 viewBox="0 0 42 40"
@@ -248,30 +257,59 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               </svg>
               Radio Arias
             </button>
-            <nav aria-label="Explorar" className="flex items-center">
+            <nav aria-label={t("Explorar")} className="flex items-center">
               <button onClick={() => open("Buscar")}>
                 <FiSearch />
-                Buscar
+                {t("Buscar")}
               </button>
               <button onClick={() => open("Mapa")}>
                 <FiMap />
-                Mapa
+                {t("Mapa")}
               </button>
               <button onClick={() => open("Favoritas")}>
                 <FiHeart />
-                Favoritas
+                {t("Favoritas")}
               </button>
             </nav>
-            <button className="locate" onClick={() => open("Mi ubicación")}>
-              <FiCrosshair />
-              Mi ubicación
-            </button>
+            <div className="header-actions">
+              <button
+                className="locate"
+                aria-label={t("Mi ubicación")}
+                onClick={() => open("Mi ubicación")}
+              >
+                <FiCrosshair />
+                <span>{t("Mi ubicación")}</span>
+              </button>
+              <div
+                className="language-switch"
+                role="group"
+                aria-label={t("Idioma")}
+                data-language={lang}
+              >
+                <button
+                  lang="es"
+                  aria-label="Español"
+                  aria-pressed={lang === "es"}
+                  onClick={() => change("es")}
+                >
+                  ES
+                </button>
+                <button
+                  lang="en"
+                  aria-label="English"
+                  aria-pressed={lang === "en"}
+                  onClick={() => change("en")}
+                >
+                  EN
+                </button>
+              </div>
+            </div>
           </div>
         </header>
         <main>
           <section
             className="hero"
-            aria-label="Destino"
+            aria-label={t("Destino")}
             onTouchStart={(e) => {
               const t = e.touches[0];
               touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
@@ -305,10 +343,10 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             <div className="wrap front">
               <div className="flex items-center gap-2 meta">
                 <FiMapPin />
-                {city.country}
+                {area(city.country)}
                 <span className="divider" />
                 <FiClock />
-                <LocalTime zone={city.timeZone} /> local
+                <LocalTime zone={city.timeZone} /> {t("local")}
               </div>
               <h1 tabIndex={-1} ref={title} className={city.name.length > 14 ? "long" : ""}>
                 {city.name}
@@ -329,11 +367,11 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   }}
                 >
                   <FiRadio />
-                  Ver radios
+                  {t("Ver radios")}
                 </motion.button>
                 <button onClick={() => open("Mapa")}>
                   <FiMap />
-                  Ver mapa
+                  {t("Ver mapa")}
                 </button>
               </div>
               {photo?.provider === "unsplash" && (
@@ -343,17 +381,17 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               )}
               {discovery.notice && !panel && (
                 <p role="status" className="notice">
-                  {discovery.notice}
+                  {discovery.notice && t(discovery.notice)}
                 </p>
               )}
               <div className="paging flex items-center gap-2">
                 <span>
                   {index < 0 ? "—" : String(index + 1).padStart(2, "0")} / {destinations.length}
                 </span>
-                <button aria-label="Ciudad anterior" onClick={() => visit(destinationAt(-1))}>
+                <button aria-label={t("Ciudad anterior")} onClick={() => visit(destinationAt(-1))}>
                   <FiArrowLeft />
                 </button>
-                <button aria-label="Ciudad siguiente" onClick={() => visit(destinationAt(1))}>
+                <button aria-label={t("Ciudad siguiente")} onClick={() => visit(destinationAt(1))}>
                   <FiArrowRight />
                 </button>
               </div>
@@ -362,7 +400,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           <div className="wrap columns">
             <section>
               <h2 id="stations" tabIndex={-1}>
-                Radios locales
+                {t("Radios locales")}
               </h2>
               {localFM && fmRow}
               <Directory
@@ -375,18 +413,18 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             </section>
             <section>
               <div className="flex justify-between items-center">
-                <h2>A esta hora, en otra ciudad</h2>
+                <h2>{t("A esta hora, en otra ciudad")}</h2>
                 <div className="tools">
                   <button
                     className="link"
-                    aria-label="Renovar destinos"
-                    title="Renovar destinos"
+                    aria-label={t("Renovar destinos")}
+                    title={t("Renovar destinos")}
                     onClick={discovery.shuffle}
                   >
                     <FiShuffle />
                   </button>
                   <button className="link" onClick={() => open("Ciudades")}>
-                    Ver todas
+                    {t("Ver todas")}
                   </button>
                 </div>
               </div>
@@ -402,7 +440,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                       <LocalTime zone={c.timeZone} />
                       <FiArrowUpRight />
                       <strong>{c.name}</strong>
-                      <small>{c.country}</small>
+                      <small>{area(c.country)}</small>
                     </button>
                   );
                 })}
@@ -411,7 +449,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           </div>
           <div className="wrap end flex items-center justify-between">
             <span aria-hidden="true" data-slot="memorial" />
-            <button onClick={() => open("Créditos")}>Créditos y fuentes</button>
+            <button onClick={() => open("Créditos")}>{t("Créditos y fuentes")}</button>
           </div>
         </main>
         <footer>
@@ -423,7 +461,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             >
               <FiActivity aria-hidden="true" />
               <span>
-                <b>{current?.name ?? "Elegí una FM"}</b>
+                <b>{current?.name ?? t("Elegí una FM")}</b>
                 <small>{originDetail}</small>
               </span>
             </button>
@@ -439,17 +477,18 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
             />
             <button
               className="light"
-              aria-label="Luz ambiente"
+              aria-label={t("Luz ambiente")}
               aria-pressed={state.light}
               onClick={() => dispatch({ type: "light" })}
             >
-              <span>Luz ambiente</span>
+              <span>{t("Luz ambiente")}</span>
               <i />
             </button>
           </div>
         </footer>
         <div className="sr-only" role="status">
-          {current?.name} · Explorando {city.name}. {current ? "Emisora FM seleccionada." : ""}
+          {current?.name} · {t("Explorando")} {city.name}.{" "}
+          {current ? t("Emisora FM seleccionada.") : ""}
         </div>
         <dialog
           ref={dialog}
@@ -458,24 +497,25 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           className={panel === "Mapa" ? "atlas" : ""}
         >
           <div className="flex items-center justify-between">
-            <h2 id="heading">{panel}</h2>
-            <button aria-label="Cerrar" onClick={() => dialog.current?.close()}>
+            <h2 id="heading">{panel && t(panel)}</h2>
+            <button aria-label={t("Cerrar")} onClick={() => dialog.current?.close()}>
               <FiX />
             </button>
           </div>
           {panel === "Señales en vivo" ? (
             <>
-              <p className="live-info">Elegí una señal y pulsá Play en Onda.</p>
+              <p className="live-info">{t("Elegí una señal y pulsá Play en Onda.")}</p>
               {fmRow}
             </>
           ) : panel === "Mi ubicación" ? (
             <div className="location-panel">
               <p>
-                Usamos tu ubicación una vez para encontrar la localidad más cercana. Las coordenadas
-                se comparan en este dispositivo. Solo se consulta y recuerda la ciudad.
+                {t(
+                  "Usamos tu ubicación una vez para encontrar la localidad más cercana. Las coordenadas se comparan en este dispositivo. Solo se consulta y recuerda la ciudad.",
+                )}
               </p>
               <label className="location-option">
-                <span>Usar mi ubicación al entrar</span>
+                <span>{t("Usar mi ubicación al entrar")}</span>
                 <input
                   type="checkbox"
                   checked={discovery.auto}
@@ -489,9 +529,9 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   discovery.locate();
                 }}
               >
-                Buscar mi ciudad ahora
+                {t("Buscar mi ciudad ahora")}
               </button>
-              <p role="status">{discovery.notice}</p>
+              <p role="status">{discovery.notice && t(discovery.notice)}</p>
             </div>
           ) : panel === "Créditos" ? (
             <Credits active={city} photo={photo} />
@@ -508,9 +548,9 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                 <input
                   type="search"
                   autoComplete="off"
-                  aria-label="Ciudad, país o emisora"
+                  aria-label={t("Ciudad, país o emisora")}
                   maxLength={80}
-                  placeholder="Ciudad, país o emisora…"
+                  placeholder={t("Ciudad, país o emisora…")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -518,7 +558,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               {blankSearch && (
                 <section aria-labelledby="search-destinations">
                   <h3 id="search-destinations" className="text-accent">
-                    Ciudades para explorar
+                    {t("Ciudades para explorar")}
                   </h3>
                   {suggestions.length ? (
                     suggestions.map((place) => (
@@ -526,22 +566,22 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                         <FiMapPin aria-hidden="true" />
                         <span>
                           {place.name}
-                          <small>{describe(place)}</small>
+                          <small>{localizedPlace(place, lang)}</small>
                         </span>
                       </button>
                     ))
                   ) : (
                     <p role="status">
                       {discovery.coverage === undefined
-                        ? "Cargando ciudades…"
-                        : "Escribí el nombre de una ciudad para buscarla."}
+                        ? t("Cargando ciudades…")
+                        : t("Escribí el nombre de una ciudad para buscarla.")}
                     </p>
                   )}
                 </section>
               )}
               {panel === "Favoritas" &&
                 (!state.favorites.length ? (
-                  <p role="status">Tocá el corazón de una radio para guardarla.</p>
+                  <p role="status">{t("Tocá el corazón de una radio para guardarla.")}</p>
                 ) : (
                   <ul>
                     {state.favorites.map((item) => (
@@ -549,7 +589,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                         key={item.id}
                         item={item}
                         controls={controls}
-                        detail={item.location}
+                        detail={area(item.location)}
                       />
                     ))}
                   </ul>
@@ -559,7 +599,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
                   <FiMapPin aria-hidden="true" />
                   <span>
                     {c.name}
-                    <small>{c.country}</small>
+                    <small>{area(c.country)}</small>
                   </span>
                 </button>
               ))}
@@ -610,10 +650,12 @@ function PhotoImage({
 }
 
 function PhotoCredit({ photo }: { photo: Photograph }) {
+  const { t } = useLanguage();
   if (photo.provider === "unsplash" && photo.authorUrl) {
     return (
       <span>
-        Foto de <a href={photo.authorUrl}>{photo.author}</a> en <a href={photo.link}>Unsplash</a>
+        {t("Foto de")} <a href={photo.authorUrl}>{photo.author}</a> {t("en")}{" "}
+        <a href={photo.link}>Unsplash</a>
       </span>
     );
   }
@@ -627,26 +669,29 @@ function PhotoCredit({ photo }: { photo: Photograph }) {
 }
 
 function Credits({ active, photo }: { active: City; photo?: Photograph }) {
+  const { t } = useLanguage();
   return (
     <div className="credits">
       <p>
-        Señal de <a href="https://fmactivachivil.com.ar/">FM Activa 90.5</a>. Al escuchar, el
-        servidor de audio recibe tu IP. Metadatos de{" "}
-        <a href="https://www.radio-browser.info/">Radio Browser</a>. Los horarios corresponden a la
-        hora local. Las fotografías son ilustrativas.
+        {t("Señal de")} <a href="https://fmactivachivil.com.ar/">FM Activa 90.5</a>
+        {t(". Al escuchar, el servidor de audio recibe tu IP. Metadatos de")}{" "}
+        <a href="https://www.radio-browser.info/">Radio Browser</a>
+        {t(". Los horarios corresponden a la hora local. Las fotografías son ilustrativas.")}
       </p>
-      <p>Portadas de Wikimedia Commons y Unsplash, encuadradas para Radio Arias.</p>
+      <p>{t("Portadas de Wikimedia Commons y Unsplash, encuadradas para Radio Arias.")}</p>
       {photo && (
         <p>
-          Portada de {active.name} · <PhotoCredit photo={photo} />
+          {t("Portada de")} {active.name} · <PhotoCredit photo={photo} />
         </p>
       )}
       <p>
-        <a href="/api/photos/credits">Créditos del catálogo de portadas</a>
+        <a href="/api/photos/credits" target="_blank" rel="noopener noreferrer">
+          {t("Créditos del catálogo de portadas")}
+        </a>
       </p>
       <p>
-        DM Sans · <a href="/fonts/DM-OFL.txt">SIL OFL</a>. Mapa con OpenFreeMap, OpenStreetMap y
-        Mapzen.
+        DM Sans · <a href="/fonts/DM-OFL.txt">SIL OFL</a>
+        {t(". Mapa con OpenFreeMap, OpenStreetMap y Mapzen.")}
       </p>
     </div>
   );

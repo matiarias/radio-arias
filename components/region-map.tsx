@@ -1,3 +1,6 @@
+import { coverageDate, localizedPlace } from "@/lib/localized-geography";
+import { useLanguage } from "./language";
+import type { Message } from "@/lib/messages";
 import { describe, type CoverageIndex, type CoverageSpot, type Place } from "@/lib/geography";
 import { normalize } from "@/lib/catalog";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,11 +21,12 @@ export default function RegionMap({
   highlights: CoverageSpot[];
   selectPlace: (p: Place) => void;
 }) {
+  const { t, lang, locale } = useLanguage();
   const client = useQueryClient();
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapGL | null>(null);
   const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState("Cargando mapa regional…");
+  const [status, setStatus] = useState<Message | "">("Cargando mapa regional…");
   const [terrain, setTerrain] = useState(true);
 
   const select = useRef(selectPlace);
@@ -34,7 +38,9 @@ export default function RegionMap({
   }, [selectPlace]);
   const options = filter
     ? (coverage?.points.filter((p) =>
-        normalize(p.name + " " + describe(p)).includes(normalize(filter)),
+        normalize([p.name, describe(p), localizedPlace(p, lang)].join(" ")).includes(
+          normalize(filter),
+        ),
       ) ?? [])
     : visible;
   useEffect(() => {
@@ -175,6 +181,18 @@ export default function RegionMap({
       lib.setWorkerUrl("/map-worker.mjs");
       const m = new lib.Map({
         container: node,
+        locale:
+          lang === "es"
+            ? {
+                "Map.Title": "Mapa",
+                "Marker.Title": "Marcador del mapa",
+                "NavigationControl.ZoomIn": "Acercar",
+                "NavigationControl.ZoomOut": "Alejar",
+                "NavigationControl.ResetBearing":
+                  "Arrastrá para girar el mapa o pulsá para orientar al norte",
+                "AttributionControl.ToggleAttribution": "Mostrar u ocultar atribuciones",
+              }
+            : undefined,
         style,
         center: [city.longitude, city.latitude],
         zoom: 8,
@@ -234,7 +252,7 @@ export default function RegionMap({
       map.current?.remove();
       map.current = null;
     };
-  }, [city, client]);
+  }, [city, client, lang]);
   return (
     <>
       <div className="layers flex flex-wrap gap-2">
@@ -250,7 +268,7 @@ export default function RegionMap({
             )
           }
         >
-          América
+          {t("América")}
         </button>
         <button
           disabled={!ready}
@@ -261,26 +279,29 @@ export default function RegionMap({
             setTerrain(!terrain);
           }}
         >
-          Relieve
+          {t("Relieve")}
         </button>
       </div>
-      <p role="status">{status}</p>
+      <p role="status">{status && t(status)}</p>
       <p className="legend">
         {coverage === null
-          ? "Sin datos de cobertura."
+          ? t("Sin datos de cobertura.")
           : coverage
-            ? "Cada luz agrupa posibles FM cerca de una localidad. Los números cuentan fichas, no señales en vivo. Datos del " +
-              coverage.date +
+            ? t(
+                "Cada luz agrupa posibles FM cerca de una localidad. Los números cuentan fichas, no señales en vivo. Datos del",
+              ) +
+              " " +
+              coverageDate(coverage.date, locale) +
               "."
-            : "Buscando FM…"}
+            : t("Buscando FM…")}
       </p>
       <div className="map-grid">
         <div ref={container} className="geography" />
         <div className="city-list">
           <input
             type="search"
-            aria-label="Filtrar luces"
-            placeholder="Buscar entre las luces…"
+            aria-label={t("Filtrar luces")}
+            placeholder={t("Buscar entre las luces…")}
             value={filter}
             onChange={(e) => {
               setFilter(e.target.value);
@@ -289,28 +310,30 @@ export default function RegionMap({
           />
           {!filter && highlights.length > 0 && (
             <section aria-labelledby="map-highlights">
-              <h3 id="map-highlights">Destinos destacados</h3>
+              <h3 id="map-highlights">{t("Destinos destacados")}</h3>
               {highlights.map((place) => (
                 <button className="result" key={place.id} onClick={() => selectPlace(place)}>
                   <span>
-                    {place.name} · {place.count} FM<small>{describe(place)}</small>
+                    {place.name} · {place.count} FM<small>{localizedPlace(place, lang)}</small>
                   </span>
                 </button>
               ))}
             </section>
           )}
-          {!filter && options.length > 0 && <h3>En esta vista</h3>}
+          {!filter && options.length > 0 && <h3>{t("En esta vista")}</h3>}
           {options.slice(0, limit).map((p) => (
             <button key={p.id} className="result" onClick={() => selectPlace(p)}>
               <span>
-                {p.name} · {p.count} FM<small>{describe(p)}</small>
+                {p.name} · {p.count} FM<small>{localizedPlace(p, lang)}</small>
               </span>
             </button>
           ))}
           {options.length > limit && (
-            <button onClick={() => setLimit((n) => n + 30)}>Ver más</button>
+            <button onClick={() => setLimit((n) => n + 30)}>{t("Ver más")}</button>
           )}
-          {!options.length && <p>{filter ? "Sin coincidencias" : "Sin luces en esta vista"}</p>}
+          {!options.length && (
+            <p>{filter ? t("Sin coincidencias") : t("Sin luces en esta vista")}</p>
+          )}
         </div>
       </div>
     </>
