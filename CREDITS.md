@@ -23,8 +23,10 @@ Metadatos ilustrativos inspirados en [Radio Browser](https://www.radio-browser.i
 
 Geografía · [GeoNames cities500 y divisiones administrativas](https://download.geonames.org/export/dump/) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Georef Argentina](https://www.argentina.gob.ar/georef) y [US Census Bureau Gazetteer 2025](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html). Datos filtrados, combinados y normalizados. Los husos de los registros suplementarios de Census se estiman por proximidad.
 La cobertura agregada del mapa se deriva de los metadatos públicos de Radio Browser y del índice geográfico atribuido arriba.
-DM Sans variable · [Google Fonts](https://github.com/google/fonts/tree/main/ofl/dmsans) · [licencia SIL OFL](public/fonts/DM-OFL.txt).
+DM Sans variable (TTF y WOFF2 comprimido localmente con wawoff2) · [Google Fonts](https://github.com/google/fonts/tree/main/ofl/dmsans) · [licencia SIL OFL](public/fonts/DM-OFL.txt).
 
 ## Piloto de fotografía urbana
 
 [Catálogo de créditos por archivo](data/photos.json). Cada ficha identifica el título, autor, página de origen y licencia. El catálogo apunta a las imágenes de sus proveedores. El sitio aplica encuadre con CSS.
+
+Imágenes para compartir en /share/es y /share/en · Radio Arias · Diseño local generado desde el código de app/share, licencia MIT del proyecto.

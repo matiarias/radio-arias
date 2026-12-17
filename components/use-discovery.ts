@@ -10,11 +10,12 @@ import { asCity, closest, itinerary } from "@/lib/discovery";
 export function discoverySeed() {
   return crypto.getRandomValues(new Uint32Array(1))[0];
 }
-export function useDiscovery(cities: City[], choose: (city: City) => void) {
+export function useDiscovery(cities: City[], choose: (city: City) => void, direct = false) {
   const [route, setRoute] = useState(cities);
   const [home, setHome] = useState(cities[0]);
   const [notice, notify] = useState<Message | "">("");
-  const [auto, setAuto] = useState(true);
+  const [auto, setAuto] = useState(false);
+  const [tilesReady, setTilesReady] = useState(false);
   const request = useRef(0);
   const callback = useRef(choose);
   const client = useQueryClient();
@@ -36,6 +37,7 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
     if (coverage === undefined) return;
     routeSeed.current = discoverySeed();
     setRoute(itinerary(cities, coverage?.points ?? [], routeSeed.current));
+    setTilesReady(true);
   }, [cities, coverage]);
   function shuffle() {
     routeSeed.current = discoverySeed();
@@ -96,18 +98,24 @@ export function useDiscovery(cities: City[], choose: (city: City) => void) {
     }
   }
   useEffect(() => {
-    let enabled = true;
+    // Never trigger a permission prompt on arrival. A direct city URL wins over location.
+    let preference: string | null = null;
     try {
-      enabled = localStorage.getItem("arias.auto") !== "false";
+      preference = localStorage.getItem("arias.auto");
     } catch {}
-    const timer = setTimeout(() => {
+    const token = ++request.current;
+    async function initialize() {
+      const permission = await navigator.permissions
+        ?.query({ name: "geolocation" })
+        .catch(() => null);
+      if (token !== request.current) return;
+      const enabled =
+        preference === "true" || (preference === null && permission?.state === "granted");
       setAuto(enabled);
-      if (enabled) locate();
-    }, 0);
-    return () => {
-      clearTimeout(timer);
-      invalidate();
-    };
-  }, [locate]);
-  return { notice, auto, configure, locate, cancel, route, home, shuffle, coverage };
+      if (!direct && enabled && permission?.state === "granted") locate();
+    }
+    void initialize();
+    return invalidate;
+  }, [locate, direct]);
+  return { notice, auto, configure, locate, cancel, route, home, shuffle, coverage, tilesReady };
 }

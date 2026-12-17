@@ -26,7 +26,7 @@ test("keeps the active radio mounted across language changes and remembers Engli
 
   await expect(page.locator(".live-label")).toHaveText("En vivo");
   const selector = page.locator("header").getByRole("group", { name: "Idioma" });
-  await expect(selector.getByRole("button", { name: "Español" })).toHaveAttribute(
+  await expect(selector.getByRole("button", { name: "ES · Español" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -40,7 +40,13 @@ test("keeps the active radio mounted across language changes and remembers Engli
   await expect(page.getByRole("dialog")).toContainText("en memoria de mi papá");
   await page.keyboard.press("Escape");
   await expect(page.locator(".live-label")).toHaveText("En vivo");
-  const english = selector.getByRole("button", { name: "English" });
+  await page.locator(".destinations summary").click();
+  await page.locator('.destinations a[href$="/new-york"]').click();
+  await expect(page).toHaveURL(/radio\/new-york$/);
+  await expect(page.locator(".live-label")).toHaveText("En vivo");
+  await page.getByRole("button", { name: "Radio Arias, volver al inicio" }).click();
+  await expect(page).toHaveURL(/\/es$/);
+  const english = selector.getByRole("button", { name: "EN · English" });
   await english.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en$/);
@@ -65,14 +71,14 @@ test("keeps the active radio mounted across language changes and remembers Engli
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const group = page.locator("header").getByRole("group", { name: "Language" });
-  await expect(group.getByRole("button", { name: "English" })).toHaveAttribute(
+  await expect(group.getByRole("button", { name: "EN · English" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await expect(page.getByRole("button", { name: "My location" })).toBeVisible();
-  await group.getByRole("button", { name: "Español" }).click();
+  await group.getByRole("button", { name: "ES · Español" }).click();
   await expect(page).toHaveURL(/\/es$/);
-  await expect(selector.getByRole("button", { name: "Español" })).toHaveAttribute(
+  await expect(selector.getByRole("button", { name: "ES · Español" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -176,7 +182,7 @@ test("English dialogs, map filtering, directory details and saved stations", asy
   await close();
   await button("Play station Radio del Sur").click();
   await expect(page.locator("footer")).toContainText("Area around Brooklyn, United States");
-  await button("Español").click();
+  await button("ES · Español").click();
   await expect(page.locator("footer")).toContainText("Zona de Brooklyn, Estados Unidos");
 });
 

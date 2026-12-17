@@ -96,6 +96,10 @@ export function params(url: string) {
     limit = Number(p.get("limit") ?? 20);
   if (
     q.length > 80 ||
+    ["q", "country", "offset", "limit", "city", "scope", "id"].some(
+      (key) => p.getAll(key).length > 1,
+    ) ||
+    ["offset", "limit"].some((key) => p.has(key) && !/^\d{1,6}$/.test(p.get(key)!)) ||
     (country && !/^[A-Z]{2}$/.test(country)) ||
     !Number.isInteger(offset) ||
     offset < 0 ||

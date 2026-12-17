@@ -507,7 +507,7 @@ ul,
 }
 footer {
   background: linear-gradient(110deg, #191e3bf2, #141931f2 60%, #211d40f2);
-  backdrop-filter: blur(25px);
+  backdrop-filter: blur(12px);
   border-top: 1px solid #c2c1ff38;
   position: fixed;
   inset: auto 0 0;
@@ -977,4 +977,72 @@ dialog p {
   border: 0;
   background: transparent;
   touch-action: pan-y;
+}
+
+.guide-intro {
+  color: var(--color-muted);
+  max-width: 58ch;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.destinations {
+  margin-top: 24px;
+  border-top: 1px solid #b1bcff26;
+  padding-top: 12px;
+}
+.destinations summary,
+.destinations a {
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 650;
+}
+.destinations ul {
+  display: flex;
+  gap: 0 24px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.destinations a {
+  display: inline-block;
+}
+.destinations a:hover,
+.destinations a[aria-current],
+.destinations summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front .primary:active,
+  .transport .onda-play:active {
+    scale: 0.96;
+  }
+  .mixer .heart:active {
+    scale: 0.88;
+  }
+}
+@media (forced-colors: active) {
+  .station[aria-pressed="true"],
+  .language-switch [aria-pressed="true"] {
+    outline: 1px solid SelectedItem;
+    outline-offset: -3px;
+  }
+}
+
+@media (max-width: 740px) {
+  footer {
+    backdrop-filter: none;
+    background: linear-gradient(110deg, #191e3b, #141931 60%, #211d40);
+  }
+  .hero img {
+    filter: none;
+  }
+}
+
+.tile picture,
+.hero picture {
+  position: absolute;
+  inset: 0;
+  display: block;
 }

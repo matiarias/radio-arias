@@ -7,6 +7,9 @@ const pending = new Map<string, Promise<unknown[]>>();
 function request(path: string) {
   const existing = pending.get(path);
   if (existing) return existing;
+  // Bound simultaneous unique lookups per instance, reserving capacity for tuning.
+  if (pending.size >= (path.startsWith("byuuid/") ? 96 : 80))
+    return Promise.reject(Error("Directory busy"));
   const lookup = fetchStations(path).finally(() => pending.delete(path));
   pending.set(path, lookup);
   return lookup;
