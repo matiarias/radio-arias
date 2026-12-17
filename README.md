@@ -2,20 +2,22 @@
 
 **Español** · [English](README.en.md)
 
-**A esta hora, en otra ciudad.** Explorá más de 71.000 localidades de América desde Gran San Juan, Argentina. Elegí una FM y pulsá Play en Onda. Podés recorrer otras ciudades sin interrumpir la escucha.
+**A esta hora, en otra ciudad.** Explorá más de 71.000 localidades de América desde Gran San Juan, Argentina. Tocá una FM para escucharla en Onda. Podés recorrer otras ciudades sin interrumpir la escucha.
 
 ![Horizonte · Gran San Juan](docs/horizonte.png)
 
 Elegí **ES** o **EN** junto a Mi ubicación en la barra superior. La primera visita abre español. El selector conserva la reproducción y guarda la preferencia en la cookie `arias.lang` durante un año si el navegador lo permite. También podés abrir directamente `/es` o `/en`.
+
+La marca de verificación identifica la FM elegida. Al pasar el puntero o enfocar otra emisora con el teclado, la antena cambia a Play.
 
 ## Cómo explorar
 
 - **Buscar** propone diez ciudades de distintos países y territorios con fichas FM. Al reabrir evita las diez anteriores si hay suficientes destinos. Escribí para buscar localidades y radios. **Más resultados** agrega hasta 20 localidades sin mover la vista. Si falla, podés reintentar esa página.
 - **Mapa** destaca ocho destinos que rotan entre los 24 mejor clasificados por cantidad de fichas FM, con un candidato por país o territorio. Acercate con las luces agrupadas o usá **Filtrar luces** incluso sin WebGL. Las luces estiman cobertura del catálogo. La disponibilidad real depende de la emisora.
 - **Mi ubicación** permite elegir la primera ciudad del recorrido. **Renovar destinos** cambia las otras nueve sin alterar la ciudad en pantalla ni la FM elegida.
-- **Ver radios** enfoca el directorio. Si hay pocas opciones, ampliá a la región. El corazón guarda favoritas. Sin selección, Onda abre el selector interno. Play inicia la conexión, anterior y siguiente recorren la página visible y silenciar conserva el volumen. Si aparece **Sin señal**, reintentá o elegí otra FM.
+- **Ver radios** enfoca el directorio. Si hay pocas opciones, ampliá a la región. El corazón guarda favoritas. Sin selección, Onda abre el selector interno. Al escuchar, anterior y siguiente mantienen la FM actual mientras se conecta la nueva. Si falla, Onda conserva la anterior cuando sigue disponible. Con la radio detenida, las flechas recorren la lista en silencio. Al recargar, pulsá Play para retomar. Si aparece **Sin señal**, reintentá o elegí otra FM.
 
-Si el navegador pausa o bloquea la reproducción, podés volver a iniciarla desde Onda. Al ampliar a la región se conservan las coincidencias locales. El directorio prioriza las fichas con un enlace HTTPS compatible y avisa cuando el catálogo no ofrece uno. La disponibilidad se comprueba al pulsar Play.
+Si el navegador pausa o bloquea la reproducción, podés volver a iniciarla desde Onda. Al ampliar a la región se conservan las coincidencias locales. El directorio prioriza las fichas con un enlace HTTPS compatible y avisa cuando el catálogo no ofrece uno. La disponibilidad se comprueba al iniciar la escucha.
 
 Al abrir una ciudad, el directorio inicia la consulta de inmediato. Al escribir, espera 300 ms desde la última pulsación. El servidor comparte las consultas idénticas en curso dentro de cada instancia.
 
@@ -47,7 +49,7 @@ npm ci
 npm run dev
 ```
 
-Abrí [localhost:3000](http://localhost:3000). Para usar [localhost:3218](http://localhost:3218), ejecutá `npm run dev -- --port 3218`. No necesitás claves ni base de datos. Las fotos, la cartografía y las FM requieren conexión externa. Para trabajar con agentes, `npm run skills:install` restaura las cuatro guías fijadas en el lockfile.
+Abrí [localhost:3000](http://localhost:3000). Para usar [localhost:3218](http://localhost:3218), ejecutá `npm run dev -- --port 3218`. No necesitás claves ni base de datos. Las fotos, la cartografía y las FM requieren conexión externa. Para trabajar con agentes, `npm run skills:install` restaura las cinco guías fijadas en el lockfile.
 
 ## Arquitectura y datos
 
@@ -59,11 +61,11 @@ Next.js App Router, React, TypeScript estricto, Tailwind CSS, Motion y DM Sans l
 | `/api/search?q=WNYC`                     | Lugares y emisoras por texto.                                                                     |
 | `/api/stations?city=g3837213`            | Fichas de Radio Browser por UUID. Usá `scope=region` para ampliar y `next` como próximo `offset`. |
 | `/api/stations/{uuid}`                   | Metadatos de la FM.                                                                               |
-| `/api/stations/{uuid}/stream`            | Redirección temporal a la señal HTTPS al pulsar Play.                                             |
+| `/api/stations/{uuid}/stream`            | Redirección temporal a la señal HTTPS al iniciar la escucha.                                      |
 | `/api/coordinates`                       | Centros de localidades para calcular cercanía en el navegador.                                    |
 | `/api/photos?id=g5368361`                | Metadatos de una portada remota o `null`.                                                         |
 
-TanStack Query gestiona las consultas JSON del navegador con fetch nativo. El directorio reutiliza durante un minuto cada combinación de ciudad, alcance y página o búsqueda. Las consultas inactivas se eliminan de la memoria a los cinco minutos. Onda resuelve el audio por separado al pulsar Play.
+TanStack Query gestiona las consultas JSON del navegador con fetch nativo. El directorio reutiliza durante un minuto cada combinación de ciudad, alcance y página o búsqueda. Las consultas inactivas se eliminan de la memoria a los cinco minutos. Onda resuelve el audio por separado al iniciar la escucha.
 
 ### Fotos
 

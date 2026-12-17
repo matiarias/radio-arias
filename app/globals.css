@@ -8,6 +8,7 @@
   --color-muted: #b9bed9;
 }
 :root {
+  --feedback: 140ms;
   --radius-button: 26px;
   color-scheme: dark;
   scroll-padding-bottom: 115px;
@@ -44,14 +45,45 @@ body {
   padding: 0 12px;
   cursor: pointer;
   transition:
-    color 0.18s,
-    background-color 0.18s,
-    box-shadow 0.18s;
+    color var(--feedback),
+    background-color var(--feedback),
+    box-shadow var(--feedback);
 }
-:where(.app) button:where(:not(.geography *)):hover {
-  color: var(--color-accent);
-  background-color: #c7b9ff18;
+
+@media (hover: hover) {
+  :where(.app)
+    button:where(
+      :not(.geography *, .tile, .primary, .onda-play, .language-switch *, .location-action)
+    ):where(:enabled):hover {
+    color: var(--color-accent);
+  }
+  .app .link:enabled:hover,
+  .app .end button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .app .link:enabled:hover {
+    color: var(--color-paper);
+  }
+  .app .station:hover .antenna {
+    opacity: 0;
+  }
+  .app .station:hover .tune {
+    opacity: 1;
+  }
+  .app .station:hover strong,
+  .app .origin:hover b {
+    color: var(--color-accent);
+  }
 }
+.heart svg {
+  fill: transparent;
+  transition: fill var(--feedback);
+}
+.heart[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
 button:disabled {
   opacity: 0.45;
   cursor: default;
@@ -149,7 +181,7 @@ nav {
 }
 @media (prefers-reduced-motion: no-preference) {
   .language-switch::after {
-    transition: transform 0.24s cubic-bezier(0.2, 0.75, 0.3, 1);
+    transition: transform var(--feedback) cubic-bezier(0.2, 0.75, 0.3, 1);
   }
 }
 .language-switch button {
@@ -352,7 +384,6 @@ ul,
 .row .station {
   text-align: left;
   flex: 1;
-  padding: 0;
   justify-content: start;
   gap: 16px;
 }
@@ -376,11 +407,26 @@ ul,
 .row:nth-child(4) .round {
   background: linear-gradient(145deg, #297285, #23365a);
 }
-.row[data-selected="true"] .round,
-.station:hover .round {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 22px var(--glow);
+
+.round svg {
+  grid-area: 1/1;
+  transition: opacity var(--feedback);
 }
+.round .tune,
+.station:focus-visible .antenna {
+  opacity: 0;
+}
+.station:focus-visible .tune {
+  opacity: 1;
+}
+.station:focus-visible strong,
+.origin:focus-visible b {
+  color: var(--color-accent);
+}
+.row[data-selected="true"] .round {
+  border-color: var(--color-accent);
+}
+
 .row[data-selected="true"] strong {
   color: var(--color-accent);
 }
@@ -451,12 +497,19 @@ ul,
   width: 29px;
   height: 29px;
 }
+
 .tile img {
-  transition: transform 0.4s;
+  transition:
+    transform var(--feedback),
+    filter var(--feedback);
 }
-.tile:hover img {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .tile:hover img {
+    transform: scale(1.025);
+    filter: contrast(1.06);
+  }
 }
+
 .end {
   margin-top: 28px;
   font-size: 13px;
@@ -480,7 +533,6 @@ footer {
 .dock .origin {
   justify-self: start;
   text-align: left;
-  padding: 0;
   gap: 14px;
 }
 .origin svg {
@@ -557,6 +609,24 @@ input:not([type="range"]) {
   border-radius: 12px;
   margin: 12px 0;
 }
+
+dialog input[type="search"] {
+  transition: border-color var(--feedback);
+}
+dialog input[type="search"]:focus {
+  border-color: var(--color-air);
+  outline-offset: -2px;
+  outline-width: 2px;
+}
+dialog h3 {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+}
+dialog .result small {
+  margin-top: 2px;
+  line-height: 1.45;
+}
 dialog .result {
   width: 100%;
   justify-content: start;
@@ -593,10 +663,11 @@ dialog p {
   background: var(--color-night);
 }
 .layers button {
-  background: #ffffff10;
+  color: var(--color-muted);
 }
 .layers [aria-pressed="true"] {
   background: #424982;
+  color: var(--color-paper);
 }
 .marker {
   border-radius: 18px;
@@ -800,9 +871,7 @@ dialog p {
 .station strong {
   line-height: 1.3;
 }
-header .brand:hover {
-  background: #a4bcff1a;
-}
+
 .end {
   flex-wrap: wrap;
   gap: 6px;

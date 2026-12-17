@@ -1,4 +1,4 @@
-import { test } from "./fixture-audio";
+import { test, useSilentRadio } from "./fixture-audio";
 import { expect } from "@playwright/test";
 
 test("keeps the active radio mounted across language changes and remembers English", async ({
@@ -22,8 +22,8 @@ test("keeps the active radio mounted across language changes and remembers Engli
   await page.goto("/");
   await expect(page).toHaveURL(/\/es$/);
   await page.getByLabel("Elegir señal en vivo").click();
-  await page.getByLabel("Seleccionar FM Activa 90.5").click();
-  await page.getByRole("button", { name: "Escuchar", exact: true }).click();
+  await page.getByLabel("Escuchar emisora FM Activa 90.5").click();
+
   await expect(page.locator(".live-label")).toHaveText("En vivo");
   const selector = page.locator("header").getByRole("group", { name: "Idioma" });
   await expect(selector.getByRole("button", { name: "Español" })).toHaveAttribute(
@@ -64,7 +64,11 @@ test("keeps the active radio mounted across language changes and remembers Engli
   await expect(page.getByRole("button", { name: "Escuchar", exact: true })).toBeVisible();
 });
 
-test("English dialogs, map filtering, directory details and saved stations", async ({ page }) => {
+test("English dialogs, map filtering, directory details and saved stations", async ({
+  page,
+  silentUrl,
+}) => {
+  await useSilentRadio(page, silentUrl);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => localStorage.setItem("arias.auto", "false"));
   await page.route("**/api/stations?*", (r) =>
@@ -120,12 +124,12 @@ test("English dialogs, map filtering, directory details and saved stations", asy
     await dialog.getByRole("button", { name: "Close", exact: true }).click();
     await expect(dialog).toBeHidden();
   }
-  await expect(button("Select Radio del Sur")).toHaveAccessibleDescription(
+  await expect(button("Play station Radio del Sur")).toHaveAccessibleDescription(
     "Area around Brooklyn, United States · Possible FM · 97.9 MHz · Unverified · No compatible HTTPS link",
   );
   await expect(page.locator("main .directory")).toContainText("Some results are missing");
   await open("Choose a live station", "Live stations");
-  await expect(dialog).toContainText("Choose a station and press Play in Onda.");
+  await expect(dialog).toContainText("Tap a station to listen.");
   await close();
   await open("Search", "Search");
   await expect(dialog).toContainText("New York, United States");
@@ -149,7 +153,7 @@ test("English dialogs, map filtering, directory details and saved stations", asy
   await open("Favorites", "Favorites");
   await expect(dialog).toContainText("Area around Brooklyn, United States");
   await close();
-  await button("Select Radio del Sur").click();
+  await button("Play station Radio del Sur").click();
   await expect(page.locator("footer")).toContainText("Area around Brooklyn, United States");
   await button("Español").click();
   await expect(page.locator("footer")).toContainText("Zona de Brooklyn, Estados Unidos");

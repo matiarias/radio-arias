@@ -4,7 +4,7 @@ import { useId, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getJson, useSearchReady } from "./queries";
 import type { Listing } from "@/lib/directory";
-import { FiHeart, FiCheck, FiRadio } from "react-icons/fi";
+import { FiHeart, FiCheck, FiRadio, FiPlay } from "react-icons/fi";
 import { choice, type Choice } from "@/lib/preferences";
 type Controls = {
   selected?: string;
@@ -33,10 +33,19 @@ export function StationRow({
         className="station"
         aria-pressed={active}
         aria-describedby={detailId}
-        aria-label={t("Seleccionar") + " " + item.name}
+        aria-label={t("Escuchar emisora") + " " + item.name}
         onClick={() => controls.pick(item)}
       >
-        <span className="round">{active ? <FiCheck /> : <FiRadio />}</span>
+        <span className="round" aria-hidden="true">
+          {active ? (
+            <FiCheck />
+          ) : (
+            <>
+              <FiRadio className="antenna" />
+              <FiPlay className="tune" fill="currentColor" />
+            </>
+          )}
+        </span>
         <span>
           <strong>{item.name}</strong>
           <small id={detailId}>{detail}</small>
@@ -48,7 +57,7 @@ export function StationRow({
         aria-pressed={saved}
         onClick={() => controls.save(item)}
       >
-        <FiHeart fill={saved ? "currentColor" : "none"} />
+        <FiHeart />
       </button>
     </li>
   );
@@ -134,7 +143,7 @@ export function Directory({
           </button>
         )}
       </div>
-      <small>{t("Radio Browser · Seleccioná una emisora y pulsá Play en Onda")}</small>
+      <small>{t("Radio Browser · Tocá una emisora para escucharla")}</small>
       {isPending ? (
         <p role="status">{t("Consultando emisoras…")}</p>
       ) : !page ? (

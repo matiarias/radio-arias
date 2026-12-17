@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test, useSilentRadio } from "./fixture-audio";
 test("search the continental index and open a destination outside the sample", async ({ page }) => {
   await page.route("**/api/stations?*", (route) =>
     route.fulfill({
@@ -63,7 +64,9 @@ test("light list opens the destination without WebGL", async ({ page }) => {
 
 test("isolates city and region results, cancels late pages and reuses fresh listings", async ({
   page,
+  silentUrl,
 }) => {
+  await useSilentRadio(page, silentUrl);
   await page.addInitScript(() => localStorage.setItem("arias.auto", "false"));
   await page.route("**/api/search?*", (r) =>
     r.fulfill({ json: { stations: { items: [], more: false } } }),
@@ -113,7 +116,7 @@ test("isolates city and region results, cancels late pages and reuses fresh list
     .click();
   await expect(list).toContainText("Zona de Brooklyn, Estados Unidos");
   resolveRegion();
-  await list.getByRole("button", { name: "Seleccionar La Mega 97.9" }).click();
+  await list.getByRole("button", { name: "Escuchar emisora La Mega 97.9" }).click();
   await expect(page.locator("footer")).toContainText("Zona de Brooklyn, Estados Unidos");
   await expect(list).not.toContainText("FM Jáchal");
   await page.getByRole("button", { name: "Radio Arias, volver al inicio" }).click();
