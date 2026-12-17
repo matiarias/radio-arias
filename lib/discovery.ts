@@ -70,10 +70,14 @@ export function mapHighlights(points: CoverageSpot[], previous: string[], seed: 
 export function itinerary(cities: City[], points: Place[], seed: number) {
   const photos = shuffle(cities.slice(1), seed);
   const used = new Set<string>();
-  const fresh = shuffle(points, seed)
-    .sort((a, b) => Number(hasGallery(b.id)) - Number(hasGallery(a.id)))
+  const editorial = new Set(Object.values(featured));
+  const shuffled = shuffle(points, seed);
+  const fresh = [
+    ...shuffled.filter((p) => hasGallery(p.id)),
+    ...shuffled.filter((p) => !hasGallery(p.id)),
+  ]
     .filter((p) => {
-      if (used.has(p.code) || Object.values(featured).includes(p.id)) return false;
+      if (used.has(p.code) || editorial.has(p.id)) return false;
       used.add(p.code);
       return true;
     })

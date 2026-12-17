@@ -4,10 +4,10 @@ export function isLocale(value: unknown): value is Locale {
   return locales.some((lang) => lang === value);
 }
 export const titles = {
-  es: "Radio Arias · A esta hora, en otra ciudad",
-  en: "Radio Arias · At this hour, in another city",
+  es: "Radio Arias · Escuchá radios FM en vivo por ciudad",
+  en: "Radio Arias · Listen to live FM radio by city",
 };
 export const descriptions = {
-  es: "Explorá ciudades y escuchá radios FM de América desde Gran San Juan, Argentina.",
-  en: "Explore cities and listen to FM stations across the Americas, starting in Gran San Juan, Argentina.",
+  es: "Buscá emisoras FM en el mapa de América, escuchá radios locales en vivo y guardá tus favoritas. Explorá desde San Juan, Argentina, hasta Nueva York.",
+  en: "Explore FM stations across the Americas by city or on the map. Listen live, save favorites and discover local radio from San Juan, Argentina, to New York.",
 };

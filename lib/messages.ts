@@ -1,4 +1,5 @@
 export const english = {
+  "Radios FM en vivo por ciudad": "Live FM radio by city",
   "Ir a las emisoras": "Skip to stations",
   "Radio Arias, volver al inicio": "Radio Arias, return home",
   local: "local time",

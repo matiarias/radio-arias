@@ -3,7 +3,10 @@ import { directory } from "@/lib/radio-browser";
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
   const args = params(req.url);
-  const place = placeById(p.get("city") ?? "");
+  if (p.has("scope") && !["local", "region"].includes(p.get("scope")!))
+    return Response.json({ error: "Alcance inválido" }, { status: 400 });
+  const city = p.get("city");
+  const place = args && city && /^[a-z]\d{1,14}$/.test(city) ? placeById(city) : undefined;
   if (!args || !place)
     return Response.json({ error: "Destino o paginación inválidos" }, { status: 400 });
   const regional = p.get("scope") === "region";

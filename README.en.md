@@ -29,6 +29,8 @@ Nearby listings show the catalog region and country. When the region is missing,
 
 | Screen                         | Desktop                               | Mobile                                 |
 | ------------------------------ | ------------------------------------- | -------------------------------------- |
+| FM by city                     | [Desktop](docs/cities-en-1150.png)    | [Mobile](docs/cities-en-390.png)       |
+| FM by city in Spanish          | [Desktop](docs/cities-es-1150.png)    | [Mobile](docs/cities-es-390.png)       |
 | Contact                        | [Desktop](docs/contact-en-1150.png)   | [Mobile](docs/contact-en-390.png)      |
 | Contact in Spanish             | [Desktop](docs/contact-es-1150.png)   | [Mobile](docs/contact-es-390.png)      |
 | Home                           | [Desktop](docs/horizonte.png)         | [Mobile](docs/movil.png)               |
@@ -57,7 +59,7 @@ Open [localhost:3000](http://localhost:3000). For [localhost:3218](http://localh
 
 ## Architecture and data
 
-Next.js App Router, React, strict TypeScript, Tailwind CSS, Motion and locally hosted DM Sans. Horizonte tracks the explored city separately from the selected station. Preferences and favorites live in localStorage. Clear site data to reset them.
+Next.js App Router, React, strict TypeScript, Tailwind CSS and locally hosted DM Sans. Horizonte tracks the explored city separately from the selected station. Preferences and favorites live in localStorage. Clear site data to reset them.
 
 | GET request                              | Result                                                                                           |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -86,6 +88,14 @@ MapLibre loads when you open the map and requests data from OpenFreeMap and Mapz
 ### Refresh indexes
 
 Run `npm run geo:refresh` with network access and ZIP-capable tar to import GeoNames cities500, Georef and Census 2025. Then run `npm run map:refresh`. The map deduplicates UUIDs, excludes coordinates shared by 20 or more records and uses the nearest center in the same country within 19.9 km. The live directory also matches names, so counts may differ.
+
+## Indexing and web quality
+
+Set **SITE_URL** to the final HTTPS origin without a path before building for production. Leave it unset for development, CI and previews. Without it pages use noindex, the sitemap stays empty and no placeholder domain is published. Rebuild after a domain change. Automatic location on the homepage requires prior permission. Use My location to enable it.
+
+Both homepages and the guides in lib/guides.ts have ES and EN versions. /en/radio/new-york and /es/radio/new-york open the requested destination even with a saved city. Navigation preserves Onda. The live directory is fetched separately. Check /robots.txt, /sitemap.xml, canonical URLs, language links and /share/en before requesting indexing in Search Console. Social images are local Radio Arias designs based on the project icon.
+
+The CSP permits inline Next bootstrap scripts and HTTPS radio redirects. Directory concurrency limits apply per instance. Configure global limits and HSTS with the hosting provider. Measure LCP, INP and CLS with field data. Axe tests complement manual screen reader checks.
 
 ## Branches
 

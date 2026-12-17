@@ -31,6 +31,8 @@ Las fichas cercanas muestran la región y el país del catálogo. Cuando falta l
 
 | Pantalla                      | Escritorio                               | Móvil                                 |
 | ----------------------------- | ---------------------------------------- | ------------------------------------- |
+| FM por ciudad                 | [Escritorio](docs/cities-es-1150.png)    | [Móvil](docs/cities-es-390.png)       |
+| FM por ciudad en inglés       | [Escritorio](docs/cities-en-1150.png)    | [Móvil](docs/cities-en-390.png)       |
 | Contacto                      | [Escritorio](docs/contact-es-1150.png)   | [Móvil](docs/contact-es-390.png)      |
 | Contacto en inglés            | [Escritorio](docs/contact-en-1150.png)   | [Móvil](docs/contact-en-390.png)      |
 | Inicio                        | [Escritorio](docs/horizonte.png)         | [Móvil](docs/movil.png)               |
@@ -59,7 +61,7 @@ Abrí [localhost:3000](http://localhost:3000). Para usar [localhost:3218](http:/
 
 ## Arquitectura y datos
 
-Next.js App Router, React, TypeScript estricto, Tailwind CSS, Motion y DM Sans local. Horizonte separa el destino explorado de la emisora elegida. El navegador guarda preferencias y favoritas en localStorage. Borrá los datos del sitio para restablecerlas.
+Next.js App Router, React, TypeScript estricto, Tailwind CSS y DM Sans local. Horizonte separa el destino explorado de la emisora elegida. El navegador guarda preferencias y favoritas en localStorage. Borrá los datos del sitio para restablecerlas.
 
 | Consulta GET                             | Resultado                                                                                         |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -88,6 +90,14 @@ MapLibre se carga al abrir el mapa y consulta OpenFreeMap y Mapzen. Las fotos y 
 ### Actualizar índices
 
 Ejecutá `npm run geo:refresh` con red y tar compatible con ZIP para importar GeoNames cities500, Georef y Census 2025. Después ejecutá `npm run map:refresh`. El mapa deduplica UUID, descarta coordenadas repetidas 20 veces o más y asigna el centro más cercano del mismo país a menos de 19,9 km. El directorio en vivo también busca por nombre y puede mostrar otras cantidades.
+
+## Indexación y calidad web
+
+Antes de compilar para producción, configurá **SITE_URL** con el origen HTTPS definitivo, sin ruta. Dejala sin definir en desarrollo, CI y previews. Así las páginas llevan noindex, el sitemap queda vacío y no se publica un dominio ficticio. Recompilá al cambiar el dominio. Las solicitudes de ubicación al abrir la portada requieren permiso previo. Para habilitarlo usá Mi ubicación.
+
+Las dos portadas y las guías de lib/guides.ts tienen versiones ES y EN. Los enlaces /es/radio/new-york y /en/radio/new-york abren el destino aunque haya otra ciudad guardada. Al navegar, Onda mantiene su estado. El directorio en vivo se consulta por separado. Verificá /robots.txt, /sitemap.xml, las URLs canónicas, los enlaces entre idiomas y /share/es antes de solicitar indexación en Search Console. Las imágenes sociales son composiciones locales de Radio Arias basadas en el icono del proyecto.
+
+La CSP conserva los scripts de inicio en línea de Next y las radios HTTPS con redirecciones. El límite concurrente del directorio es por instancia. Configurar límites globales y HSTS al elegir el proveedor. Medir LCP, INP y CLS con tráfico real. Las pruebas de axe no reemplazan una revisión con lector de pantalla.
 
 ## Ramas
 

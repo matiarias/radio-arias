@@ -5,7 +5,7 @@ Leer README.md y estas reglas antes de modificar el proyecto y antes de cada com
 ## Convenciones
 
 - Node 24 y npm ci. Versiones y lockfile sincronizados. TypeScript estricto y alias @/. Next App Router con componentes de servidor por defecto. Aislar estado y APIs del navegador en cliente.
-- Tailwind y tokens semánticos, DM Sans variable local, Motion con movimiento reducido. Usar el radio compartido --radius-button en todos los botones propios, sin sobrescribirlo por componente. Mantener solo Horizonte y acento azul pervinca. Verificar contraste, teclado, foco, móvil y estados vacíos.
+- Tailwind y tokens semánticos, DM Sans variable local, animaciones CSS con movimiento reducido. Usar el radio compartido --radius-button en todos los botones propios, sin sobrescribirlo por componente. Mantener solo Horizonte y acento azul pervinca. Verificar contraste, teclado, foco, móvil y estados vacíos.
 - Los datos de muestra se adaptan en el servidor. Evitar URLs de audio en preferencias y dependencias externas obligatorias para tests. Mantener el mapa regional de carga diferida sin detalle urbano.
 - Tras npm ci, npm run skills:install restaura las cinco revisiones de skills-lock.json. No versionar .agents/skills ni editar hashes manualmente. Revisar origen, commit o digest y hash en cada actualización.
 - Usar frontend-design para diseño, ui-taste para refinar y verificar la interfaz respetando Horizonte, modern-web-guidance para APIs del navegador, vercel-react-best-practices para React y Next y web-design-guidelines para revisar accesibilidad e interacción. Leer el SKILL.md pertinente antes de intervenir.

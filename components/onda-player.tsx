@@ -19,7 +19,6 @@ import {
   FiVolumeX,
 } from "react-icons/fi";
 
-import { motion } from "motion/react";
 const key = "arias.volume";
 export type TuningControls = {
   tune: (address: string, select: () => void, play: boolean) => void;
@@ -104,9 +103,9 @@ export function OndaPlayer({
         <button disabled={disabled} aria-label={t("Emisora anterior")} onClick={() => step(-1)}>
           <FiSkipBack />
         </button>
-        <motion.button
+        <button
           className="onda-play"
-          whileTap={{ scale: 0.95 }}
+
           onClick={toggle}
           aria-label={t(busy ? "Detener radio" : status ? "Reintentar" : idle)}
           title={t(source ? "Radio en vivo · Señal con posible demora" : "Elegir señal en vivo")}
@@ -123,7 +122,7 @@ export function OndaPlayer({
             ))}
           </span>
           <span className="play-symbol">{busy ? <FiSquare /> : <FiPlay />}</span>
-        </motion.button>
+        </button>
         <span className="live-label" role="status">
           {status ? t(status) : ""}
         </span>
@@ -132,16 +131,15 @@ export function OndaPlayer({
         </button>
       </div>
       <div className="mixer">
-        <motion.button
+        <button
           className="heart"
           aria-label={t("Favorita del reproductor")}
           disabled={!save}
           aria-pressed={favorite}
           onClick={save}
-          whileTap={{ scale: 0.88 }}
         >
           <FiHeart />
-        </motion.button>
+        </button>
         <button
           aria-label={t("Silenciar")}
           aria-pressed={muted}
