@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useLanguage } from "./language";
+import { useId, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getJson, useSearchReady } from "./queries";
 import type { Listing } from "@/lib/directory";
@@ -22,6 +23,8 @@ export function StationRow({
 
   controls: Controls;
 }) {
+  const { t } = useLanguage();
+  const detailId = useId();
   const active = item.id === controls.selected;
   const saved = controls.favorites.some((s) => s.id === item.id);
   return (
@@ -29,18 +32,19 @@ export function StationRow({
       <button
         className="station"
         aria-pressed={active}
-        aria-label={"Seleccionar " + item.name}
+        aria-describedby={detailId}
+        aria-label={t("Seleccionar") + " " + item.name}
         onClick={() => controls.pick(item)}
       >
         <span className="round">{active ? <FiCheck /> : <FiRadio />}</span>
         <span>
           <strong>{item.name}</strong>
-          <small>{detail}</small>
+          <small id={detailId}>{detail}</small>
         </span>
       </button>
       <button
         className="heart"
-        aria-label={"Favorita " + item.name}
+        aria-label={t("Favorita") + " " + item.name}
         aria-pressed={saved}
         onClick={() => controls.save(item)}
       >
@@ -54,7 +58,7 @@ const labels = {
   nearby: "Zona cercana",
   region: "Región",
   search: "Coincidencia por nombre",
-};
+} as const;
 function stationChoice(row: Listing, city?: string) {
   const region = [row.region, row.country].filter(Boolean).join(", ");
   return choice(row, row.area ?? (row.match === "region" || !city ? region : city));
@@ -74,6 +78,7 @@ export function Directory({
   onQueue?: (items: Choice[]) => void;
   controls: Controls;
 }) {
+  const { t, area } = useLanguage();
   const [regional, setRegional] = useState(false);
   const [offset, setOffset] = useState(0);
   const ready = useSearchReady();
@@ -108,14 +113,14 @@ export function Directory({
     onQueue?.(page?.items.map((r) => stationChoice(r, location)) ?? []);
   }, [onQueue, page, location]);
   return (
-    <section className="directory" aria-label="Directorio Radio Browser">
-      <div className="flex flex-wrap justify-between items-center gap-1">
+    <section className="directory" aria-label={t("Directorio Radio Browser")}>
+      <div className="directory-heading">
         <h3>
           {query !== undefined
-            ? "Radios por nombre"
+            ? t("Radios por nombre")
             : regional
-              ? "FM de la región"
-              : "FM de la zona"}
+              ? t("FM de la región")
+              : t("FM de la zona")}
         </h3>
         {city && (
           <button
@@ -125,29 +130,31 @@ export function Directory({
               setOffset(0);
             }}
           >
-            {regional ? "Volver a la zona" : "Ampliar a la región"}
+            {regional ? t("Volver a la zona") : t("Ampliar a la región")}
           </button>
         )}
       </div>
-      <small>Radio Browser · Seleccioná una emisora y pulsá Play en Onda</small>
+      <small>{t("Radio Browser · Seleccioná una emisora y pulsá Play en Onda")}</small>
       {isPending ? (
-        <p role="status">Consultando emisoras…</p>
+        <p role="status">{t("Consultando emisoras…")}</p>
       ) : !page ? (
         <div role="status">
-          Directorio no disponible.
+          {t("Directorio no disponible.")}{" "}
           <button
             className="link"
             onClick={() => {
               void refetch();
             }}
           >
-            Reintentar
+            {t("Reintentar")}
           </button>
         </div>
       ) : (
         <>
-          {page.partial && <p role="status">Resultados parciales. Una consulta no respondió.</p>}
-          {!page.items.length && <p role="status">Sin candidatas FM en estos resultados.</p>}
+          {page.partial && (
+            <p role="status">{t("Resultados parciales. Una consulta no respondió.")}</p>
+          )}
+          {!page.items.length && <p role="status">{t("Sin candidatas FM en estos resultados.")}</p>}
           <ul>
             {page.items.map((r) => (
               <StationRow
@@ -157,12 +164,14 @@ export function Directory({
                 controls={controls}
                 detail={[
                   query || r.match === "region"
-                    ? r.region || r.country
-                    : (r.area ?? labels[r.match]),
-                  r.explicit ? "FM" : "Posible FM",
+                    ? area(r.region || r.country || "")
+                    : r.area
+                      ? area(r.area)
+                      : t(labels[r.match]),
+                  r.explicit ? "FM" : t("Posible FM"),
                   r.frequency ? r.frequency.toFixed(1) + " MHz" : "",
-                  r.checked ? "" : "Sin verificar",
-                  r.secure === false ? "Sin enlace HTTPS compatible" : "",
+                  r.checked ? "" : t("Sin verificar"),
+                  r.secure === false ? t("Sin enlace HTTPS compatible") : "",
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -170,9 +179,9 @@ export function Directory({
             ))}
           </ul>
           <div className="flex justify-between">
-            {offset > 0 && <button onClick={() => setOffset(0)}>Inicio</button>}
+            {offset > 0 && <button onClick={() => setOffset(0)}>{t("Inicio")}</button>}
             {page.next !== null && (
-              <button onClick={() => setOffset(page.next!)}>Más emisoras</button>
+              <button onClick={() => setOffset(page.next!)}>{t("Más emisoras")}</button>
             )}
           </div>
         </>

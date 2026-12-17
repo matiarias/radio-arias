@@ -1,7 +1,9 @@
+import { useLanguage } from "./language";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getJson, useSearchReady } from "./queries";
 import { FiMapPin } from "react-icons/fi";
-import { describe, type Place } from "@/lib/geography";
+import { localizedPlace } from "@/lib/localized-geography";
+import { type Place } from "@/lib/geography";
 
 const pageSize = 20;
 type PlacePage = { items: Place[]; total: number; offset: number };
@@ -15,6 +17,7 @@ export function PlaceSearch({
   query: string;
   select: (p: Place) => void;
 }) {
+  const { t, locale, lang } = useLanguage();
   const ready = useSearchReady();
   const {
     data,
@@ -47,7 +50,7 @@ export function PlaceSearch({
     if (!page) void refetch();
     else if (hasMore) void fetchNextPage({ cancelRefetch: false });
   }
-  if (!page && !error) return <p role="status">Buscando en América…</p>;
+  if (!page && !error) return <p role="status">{t("Buscando en América…")}</p>;
   const unique = new Map<string, Place>();
   for (const result of data?.pages ?? []) {
     for (const place of result.items) if (!exclude.includes(place.id)) unique.set(place.id, place);
@@ -56,13 +59,15 @@ export function PlaceSearch({
   return (
     <section aria-labelledby="place-search-title">
       <h3 id="place-search-title" className="mt-4 text-accent">
-        Más destinos de América
+        {t("Más destinos de América")}
       </h3>
       {page && (
         <p>
           {page.total
-            ? page.total.toLocaleString("es-AR") + " localidades en el índice"
-            : "Sin coincidencias geográficas para este texto."}
+            ? page.total.toLocaleString(locale) +
+              " " +
+              t(page.total === 1 ? "localidad en el índice" : "localidades en el índice")
+            : t("Sin coincidencias geográficas para este texto.")}
         </p>
       )}
       <div aria-busy={loading}>
@@ -71,19 +76,21 @@ export function PlaceSearch({
             <FiMapPin aria-hidden="true" />
             <span>
               {p.name}
-              <small>{describe(p)}</small>
+              <small>{localizedPlace(p, lang)}</small>
             </span>
           </button>
         ))}
       </div>
       <div className="sr-only" role="status">
         {loading
-          ? "Cargando más localidades…"
+          ? t("Cargando más localidades…")
           : page && offset > 0 && !error
-            ? items.length + " localidades en la lista."
+            ? items.length +
+              " " +
+              t(items.length === 1 ? "localidad en la lista." : "localidades en la lista.")
             : ""}
       </div>
-      {error && <p role="status">No se pudo consultar el índice.</p>}
+      {error && <p role="status">{t("No se pudo consultar el índice.")}</p>}
       {(hasMore || error || offset > 0) && (
         <button
           onClick={loadMore}
@@ -91,12 +98,12 @@ export function PlaceSearch({
           className="link aria-disabled:opacity-60"
         >
           {error
-            ? "Reintentar"
+            ? t("Reintentar")
             : loading
-              ? "Cargando resultados…"
+              ? t("Cargando resultados…")
               : hasMore
-                ? "Más resultados"
-                : "Todos los resultados cargados"}
+                ? t("Más resultados")
+                : t("Todos los resultados cargados")}
         </button>
       )}
     </section>

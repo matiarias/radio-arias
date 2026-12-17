@@ -2,35 +2,37 @@
 
 [Español](README.md) · **English**
 
-**At this hour, in another city.** Explore over 71,000 places across the Americas, starting in Gran San Juan, Argentina. Choose an FM station and press Play in Onda. You can explore other cities while listening. The interface and screenshots are in Spanish.
+**At this hour, in another city.** Explore over 71,000 places across the Americas, starting in Gran San Juan, Argentina. Choose an FM station and press Play in Onda. You can explore other cities while listening. Choose **ES** or **EN** next to My location in the header. Spanish is the default. Switching languages keeps the radio playing and stores your preference in the `arias.lang` cookie for one year when cookies are enabled. You can also open `/es` or `/en` directly.
 
-![Horizonte · Gran San Juan](docs/horizonte.png)
+![Horizonte · Gran San Juan](docs/home-en-1150.png)
 
 ## Explore Radio Arias
 
-**Buscar** suggests ten cities from different countries and territories with FM listings. Reopening the dialog avoids the previous ten when enough places are available. Type to find places and stations. **Más resultados** appends up to 20 places without moving the viewport. If a request fails, retry the same page.
-**Mapa** rotates eight highlights from the top 24 destinations by FM listing count, with one candidate per country or territory. Select a cluster to zoom in or use **Filtrar luces** even without WebGL. Lights estimate directory coverage. Live availability depends on each broadcaster.
-**Mi ubicación** lets you start the tour near your location. **Renovar destinos** refreshes the other nine stops while keeping the current city and station.
-**Ver radios** focuses the directory. Expand to the region for more stations. Use the heart to save favorites. With no selection, Onda opens the station picker. Play starts the connection, previous and next cycle through the visible page, and mute preserves volume. If **Sin señal** appears, retry or choose another station.
+**Search** suggests ten cities from different countries and territories with FM listings. Reopening the dialog avoids the previous ten when enough places are available. Type to find places and stations. **More results** appends up to 20 places without moving the viewport. If a request fails, retry the same page.
+**Map** rotates eight highlights from the top 24 destinations by FM listing count, with one candidate per country or territory. Select a cluster to zoom in or use **Filter lights** even without WebGL. Lights estimate directory coverage. Live availability depends on each broadcaster.
+**My location** lets you start the tour near your location. **Refresh destinations** refreshes the other nine stops while keeping the current city and station.
+**Find stations** focuses the directory. Expand to the region for more stations. Use the heart to save favorites. With no selection, Onda opens the station picker. Play starts the connection, previous and next cycle through the visible page, and mute preserves volume. If **No signal** appears, retry or choose another station.
 
 If the browser pauses or blocks playback, you can restart it from Onda. Expanding to the region keeps local matches. The directory prioritizes listings with a compatible HTTPS link and indicates when the catalog has none. Playback availability is checked when you press Play.
 
 The directory requests stations immediately when you open a city and waits 300 ms after your last keystroke when searching. Each server instance shares identical requests while they are in progress.
 
-Nearby listings show the catalog region and country. When the region is missing, a label such as “Zona de Brooklyn, Estados Unidos” identifies the area you are exploring. The station’s actual location may differ.
+Nearby listings show the catalog region and country. When the region is missing, a label such as “Area around Brooklyn, United States” identifies the area you are exploring. The station’s actual location may differ.
 
 ## Screenshots
 
-| Screen                         | Desktop                             | Mobile                                 |
-| ------------------------------ | ----------------------------------- | -------------------------------------- |
-| Home                           | [Desktop](docs/horizonte.png)       | [Mobile](docs/movil.png)               |
-| Search                         | [Desktop](docs/buscar.png)          | [Mobile](docs/buscar-movil.png)        |
-| More results                   | [Desktop](docs/resultados.png)      | [Mobile](docs/resultados-movil.png)    |
-| My location                    | [Desktop](docs/ubicacion.png)       | [Mobile](docs/ubicacion-movil.png)     |
-| Regional map                   | [Desktop](docs/region.png)          | [Mobile](docs/mapa-movil.png)          |
-| Station picker                 | [Desktop](docs/selector-onda.png)   | [Mobile](docs/selector-onda-movil.png) |
-| Selected station               | [Desktop](docs/onda1150.png)        | [Mobile](docs/onda390.png)             |
-| Directory and blocked playback | [Desktop](docs/directorio-1150.png) | [Mobile](docs/directorio-390.png)      |
+| Screen                         | Desktop                               | Mobile                                 |
+| ------------------------------ | ------------------------------------- | -------------------------------------- |
+| Home                           | [Desktop](docs/horizonte.png)         | [Mobile](docs/movil.png)               |
+| Home in English                | [Desktop](docs/home-en-1150.png)      | [Mobile](docs/home-en-390.png)         |
+| Directory in English           | [Desktop](docs/directory-en-1150.png) | [Mobile](docs/directory-en-390.png)    |
+| Search                         | [Desktop](docs/buscar.png)            | [Mobile](docs/buscar-movil.png)        |
+| More results                   | [Desktop](docs/resultados.png)        | [Mobile](docs/resultados-movil.png)    |
+| My location                    | [Desktop](docs/ubicacion.png)         | [Mobile](docs/ubicacion-movil.png)     |
+| Regional map                   | [Desktop](docs/region.png)            | [Mobile](docs/mapa-movil.png)          |
+| Station picker                 | [Desktop](docs/selector-onda.png)     | [Mobile](docs/selector-onda-movil.png) |
+| Selected station               | [Desktop](docs/onda1150.png)          | [Mobile](docs/onda390.png)             |
+| Directory and blocked playback | [Desktop](docs/directorio-1150.png)   | [Mobile](docs/directorio-390.png)      |
 
 [Continental map](docs/america.png)
 

@@ -60,3 +60,5 @@ El catálogo de fotos remotas utiliza el ID canónico de la localidad. Revisar u
 Verificar pausas externas, bloqueo del navegador y cambios rápidos de emisora. Conservar las fichas locales al ampliar a la región y permitir reintentar aun cuando falte HTTPS en el catálogo.
 
 Usar TanStack Query y fetch nativo para datos JSON del cliente. Incluir todos los filtros en las claves, mantener las coordenadas personales fuera de la caché y separar la reproducción. Probar el cambio de ciudad con respuestas demoradas. Distinguir la zona explorada de una ubicación confirmada.
+
+Probar /es y /en en escritorio y móvil. Mantener lib/messages.ts y las etiquetas accesibles sincronizadas. Al cambiar de idioma conservar Onda y la emisora elegida. Validar el filtro del mapa, la fecha de cobertura y las ubicaciones guardadas.
