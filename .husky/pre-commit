@@ -1,1 +1,3 @@
+branch=$(git branch --show-current)
+if [ -n "$branch" ]; then sh .husky/branch-name "$branch" || exit 1; fi
 npx --no-install lint-staged

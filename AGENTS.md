@@ -13,7 +13,7 @@ Leer README.md y estas reglas antes de modificar el proyecto y antes de cada com
 
 ## Cambios y CI
 
-Usar ramas feat/, fix/, refactor/, chore/, docs/, test/ o ci/ según el cambio y la plantilla de PR. No integrar en main sin autorización explícita. Explicar alcance, verificación, riesgos y reversión. Adjuntar evidencia visual para escritorio y móvil cuando corresponda y enlazar la CI del commit vigente. Nunca incluir secretos ni datos personales privados.
+Seguir la convención de ramas del README y la plantilla de PR. No integrar en main sin autorización explícita. Explicar alcance, verificación, riesgos y reversión. Adjuntar evidencia visual para escritorio y móvil cuando corresponda y enlazar la CI del commit vigente. Nunca incluir secretos ni datos personales privados.
 
 Ejecutar los controles del README. Mantener auditoría separada sin correcciones automáticas y el digest de la imagen Playwright alineado con la dependencia. Reproducir E2E sobre build de producción. No omitir hooks ni flexibilizar reglas para sortear fallos.
 
@@ -42,13 +42,13 @@ Las luces usan conteos geográficos generados con npm run map:refresh. Mantener 
 ## Convención permanente de entrega
 
 Mantener README.md en español y README.en.md en inglés con enlaces recíprocos y las mismas capturas. En cada mejora revisar y actualizar README.md, AGENTS.md y las capturas de escritorio y móvil de los flujos afectados antes de hacer commit y push. Verificar visualmente los archivos y sus enlaces en el PR. Si no hay cambios de interfaz, documentar la razón y adjuntar evidencia técnica equivalente. Alinear nombres y descripciones de las FM a la izquierda. No ocultar los nombres del mapa con controles de usuario.
-La ubicación se resuelve en el navegador con permiso, nunca registrar coordenadas personales. No publicar texto del espacio memorial reservado al pie hasta que se apruebe el contenido. Renovar nueve sugerencias sin modificar la primera ciudad detectada ni la selección actual. El recorrido tiene diez lugares.
+La ubicación se resuelve en el navegador con permiso, nunca registrar coordenadas personales. No publicar texto del espacio memorial reservado al final de Onda hasta que se apruebe el contenido. Renovar nueve sugerencias sin modificar la primera ciudad detectada ni la selección actual. El recorrido tiene diez lugares.
 
 ## Audio
 
 No ofrecer audio de prueba en la aplicación. Reservar el WAV silencioso para E2E. Iniciar la escucha solo al tocar una emisora o pulsar Play. Verificar que las flechas mantengan la señal anterior hasta playing, que Detener libere ambas conexiones y que recargar permanezca en silencio. Las FM del directorio se reproducen desde las señales públicas indicadas por Radio Browser. Conservar la autorización documentada para las altas manuales en el registro fijo. Probar detención, persistencia de volumen y errores sin conectar radios externas.
 
-Verificar extremos del volumen con puntero y teclado, foco y desplazamiento de Ver radios, estabilidad durante la geolocalización y transición de la portada en ambos modos de luz.
+Verificar extremos del volumen con puntero y teclado, foco y desplazamiento de Ver radios, estabilidad durante la geolocalización y transición de la portada sin el antiguo ajuste de luz.
 
 Probar navegación circular del reproductor, favoritos compartidos y silencio sin perder volumen. No confundir el cambio de emisora con desplazamiento temporal.
 Mantener el reproductor enfocado en FM. No guardar URL en preferencias. Usar medios locales en CI y comprobar que detener o cambiar de canal desconecta el anterior.

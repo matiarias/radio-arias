@@ -8,6 +8,8 @@
 
 A check mark identifies the selected station. Hover over another station or focus it with the keyboard to see the antenna change to Play.
 
+Open **Privacy** at the bottom of the page to see what your browser stores, how location is used and which services receive data.
+
 ## Explore Radio Arias
 
 **Search** suggests ten cities from different countries and territories with FM listings. Reopening the dialog avoids the previous ten when enough places are available. Type to find places and stations. **More results** appends up to 20 places without moving the viewport. If a request fails, retry the same page.
@@ -21,10 +23,14 @@ The directory requests stations immediately when you open a city and waits 300 m
 
 Nearby listings show the catalog region and country. When the region is missing, a label such as “Area around Brooklyn, United States” identifies the area you are exploring. The station’s actual location may differ.
 
+**Contact** links to LinkedIn, GitHub and email. To correct or remove a listing, email the station name, location and reason. **Terms of use** explains the scope of the directory.
+
 ## Screenshots
 
 | Screen                         | Desktop                               | Mobile                                 |
 | ------------------------------ | ------------------------------------- | -------------------------------------- |
+| Contact                        | [Desktop](docs/contact-en-1150.png)   | [Mobile](docs/contact-en-390.png)      |
+| Contact in Spanish             | [Desktop](docs/contact-es-1150.png)   | [Mobile](docs/contact-es-390.png)      |
 | Home                           | [Desktop](docs/horizonte.png)         | [Mobile](docs/movil.png)               |
 | Home in English                | [Desktop](docs/home-en-1150.png)      | [Mobile](docs/home-en-390.png)         |
 | Directory in English           | [Desktop](docs/directory-en-1150.png) | [Mobile](docs/directory-en-390.png)    |
@@ -80,6 +86,10 @@ MapLibre loads when you open the map and requests data from OpenFreeMap and Mapz
 ### Refresh indexes
 
 Run `npm run geo:refresh` with network access and ZIP-capable tar to import GeoNames cities500, Georef and Census 2025. Then run `npm run map:refresh`. The map deduplicates UUIDs, excludes coordinates shared by 20 or more records and uses the nearest center in the same country within 19.9 km. The live directory also matches names, so counts may differ.
+
+## Branches
+
+Use `feat/`, `fix/`, `refactor/`, `chore/`, `docs/`, `test/` or `ci/` according to the change. For example, `git switch -c feat/privacy-and-station-requests`. After `npm ci`, Husky checks local branch creation, commits and push destinations. CI checks the same rule. Rename with `git branch -m type/name`.
 
 ## Verification
 

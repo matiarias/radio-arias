@@ -142,7 +142,7 @@ dialog .directory {
 }
 .dock {
   height: 100px;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: clamp(8px, 2vw, 40px);
 }
 .onda-player {
@@ -181,6 +181,9 @@ dialog .directory {
   height: 32px;
   cursor: pointer;
 }
+.mixer {
+  justify-self: end;
+}
 .mixer span {
   font-size: 13px;
   color: var(--color-muted);
@@ -206,12 +209,8 @@ dialog .directory {
   }
 }
 @media (max-width: 1000px) {
-  .dock .light span,
   .dock .origin svg {
     display: none;
-  }
-  .dock .light {
-    padding: 0;
   }
 }
 @media (max-width: 840px) {
@@ -222,7 +221,7 @@ dialog .directory {
     scroll-padding-bottom: 161px;
   }
   .dock {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: 49px 72px;
     height: 126px;
     gap: 0;
@@ -233,10 +232,6 @@ dialog .directory {
     grid-column: 1;
     grid-row: 1;
     font-size: 13px;
-  }
-  .dock .light {
-    grid-column: 3;
-    grid-row: 1;
   }
   .mixer {
     grid-column: 2;

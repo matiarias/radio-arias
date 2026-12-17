@@ -35,6 +35,9 @@ it("persists real FM selection independently of destination", () => {
   const state = { ...restore(cities), ready: true };
   const saved = reducer(reducer(state, { type: "favorite", item }), { type: "tune", item });
   const away = reducer(saved, { type: "visit", id: "pa" });
+  const legacy = restore(cities, JSON.stringify({ ...away, light: true }));
+  expect(serialize(legacy)).toBe(serialize(away));
+  expect(legacy).not.toHaveProperty("light");
   expect(restore(cities, serialize(away))).toMatchObject({
     station: item,
     city: "pa",

@@ -37,6 +37,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Validate branch name
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        if: github.ref_type != 'tag'
+        run: sh .husky/branch-name "$BRANCH"
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint

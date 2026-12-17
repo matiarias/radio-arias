@@ -26,10 +26,6 @@ body {
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
   --glow: #779aff43;
 }
-.lit {
-  background: radial-gradient(ellipse at 80% 35%, #43388195, transparent 85%), #131635;
-  --glow: #899cff85;
-}
 .wrap {
   width: min(90%, 1440px);
   margin: auto;
@@ -273,11 +269,6 @@ nav {
     linear-gradient(0deg, var(--color-night), #13133426 43%, #18226026 75%, #090e24a3),
     linear-gradient(120deg, #4a66f533, #ce7dbc38);
 }
-.lit .hero:after {
-  background:
-    linear-gradient(90deg, #121533e8, transparent 88%),
-    linear-gradient(0deg, #181938, #715abb42 60%, #0b143ba6);
-}
 .front {
   position: relative;
   z-index: 1;
@@ -443,7 +434,6 @@ ul,
 .row small,
 .heart,
 .end,
-.light,
 .origin small,
 .result small {
   color: var(--color-muted);
@@ -557,32 +547,6 @@ footer {
 .dock .play[data-on="true"]:where(:not(.geography *)) {
   background: var(--color-air);
 }
-.light {
-  justify-self: end;
-  font-size: 14px;
-}
-.light i {
-  width: 42px;
-  height: 24px;
-  padding: 4px;
-  background: #080d22;
-  border-radius: 20px;
-  box-shadow: inset 0 0 0 1px #ffffff35;
-}
-.light i:after {
-  content: "";
-  display: block;
-  width: 16px;
-  height: 16px;
-  background: var(--color-muted);
-  border-radius: 50%;
-  transition: transform 0.25s;
-}
-.lit .light i:after {
-  transform: translateX(18px);
-  background: var(--color-accent);
-  box-shadow: 0 0 15px var(--color-accent);
-}
 dialog {
   margin: auto;
   max-height: 88dvh;
@@ -622,6 +586,67 @@ dialog h3 {
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: -0.015em;
+}
+
+.contact-dialog {
+  width: min(92vw, 540px);
+  padding: clamp(18px, 4vw, 30px);
+}
+.contact-dialog h2 {
+  font-size: 16px;
+  color: var(--color-accent);
+  letter-spacing: -0.01em;
+}
+.contact h3 {
+  margin-top: 14px;
+  font-size: clamp(24px, 5vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.contact .contact-role {
+  color: var(--color-muted);
+  margin: 4px 0 18px;
+  font-size: 14px;
+}
+.contact p {
+  line-height: 1.6;
+  font-size: 16px;
+  text-wrap: pretty;
+}
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 22px;
+  border-top: 1px solid #b1bcff30;
+  padding-top: 12px;
+}
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 650;
+}
+.contact-links svg {
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.contact-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.privacy h3 {
+  margin-top: 1rem;
+  color: var(--color-accent);
+}
+.privacy p {
+  line-height: 1.55;
+  margin-top: 0.35rem;
 }
 dialog .result small {
   margin-top: 2px;
@@ -797,7 +822,6 @@ dialog p {
   .end {
     font-size: 11px;
   }
-  .light span,
   .origin svg {
     display: none;
   }
@@ -818,9 +842,6 @@ dialog p {
   }
   .origin small {
     font-size: 11px;
-  }
-  .dock .light {
-    padding: 0;
   }
   dialog {
     padding: 14px;
@@ -905,9 +926,13 @@ dialog p {
   .tools button {
     padding: 0 6px;
   }
+  .end button {
+    justify-content: flex-start;
+    padding: 0 4px;
+  }
   .end {
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
