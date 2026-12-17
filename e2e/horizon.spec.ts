@@ -1,4 +1,4 @@
-import { test } from "./fixture-audio";
+import { test, useSilentRadio } from "./fixture-audio";
 import { expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/stations?*", (route) =>
@@ -24,16 +24,21 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("time").first()).toHaveText(/\d\d:\d\d/);
 });
-test("explore independently, restore selection and return to station", async ({ page }) => {
+test("explore independently, restore selection and return to station", async ({
+  page,
+  silentUrl,
+}) => {
+  await useSilentRadio(page, silentUrl);
+  await page.reload();
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await expect(page.locator("h1")).toHaveText("Gran San Juan");
-  await button("Seleccionar Light FM").click();
+  await button("Escuchar emisora Light FM").click();
   await button("Favorita Light FM").click();
   await button("Luz ambiente").click();
   const expected = await page.locator(".tile strong").first().innerText();
   await button("Ciudad siguiente").click();
   await expect(page.locator("h1")).toHaveText(expected);
-  await expect(button("Escuchar")).toBeVisible();
+  await expect(button("Detener radio")).toBeVisible();
   await page.reload();
   await expect(page.locator("h1")).toHaveText(expected);
   await expect(page.locator("footer")).toContainText("Light FM");
@@ -118,7 +123,7 @@ test("Onda persists volume without audio", async ({ page }) => {
 });
 test("Onda retries once", async ({ page }) => {
   await page.getByRole("button", { name: "Elegir señal en vivo" }).click();
-  await page.getByRole("button", { name: "Seleccionar FM Activa 90.5" }).click();
+
   await page.evaluate(() => {
     Object.defineProperty(HTMLMediaElement.prototype, "src", { set: () => {} });
     let calls = 0;
@@ -127,7 +132,7 @@ test("Onda retries once", async ({ page }) => {
       return Promise.reject(new Error("Playback unavailable"));
     };
   });
-  await page.getByRole("button", { name: "Escuchar" }).click();
+  await page.getByRole("button", { name: "Escuchar emisora FM Activa 90.5" }).click();
   const retry = page.getByRole("button", { name: "Reintentar" });
   const status = page.locator("footer").getByRole("status");
   await expect(retry).toBeVisible();
@@ -184,7 +189,7 @@ test("dock cycles local choices and keeps mute separate from volume", async ({ p
   );
   await page.reload();
   const dock = page.locator("footer");
-  await expect(page.getByRole("button", { name: "Seleccionar Norte" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Escuchar emisora Norte" })).toBeVisible();
   const next = dock.getByRole("button", { name: "Emisora siguiente" });
   await next.focus();
   await next.press("Enter");
@@ -228,32 +233,28 @@ test("a fixed FM releases audio when switching to a catalog FM", async ({ page, 
   }, silentUrl);
   await page.reload();
   await btn("Elegir señal en vivo").click();
-  await btn("Seleccionar FM Activa 90.5").click();
+  await btn("Escuchar emisora FM Activa 90.5").click();
   await btn("Favorita del reproductor").click();
   await btn("Silenciar").click();
-  await expect(page.locator("body")).not.toHaveAttribute("data-audio-source", /.+/);
-  await btn("Escuchar").click();
+  await expect(btn("Detener radio")).toBeVisible();
   await expect(page.locator("footer")).toContainText("En vivo");
   await expect(page.locator("body")).toHaveAttribute(
     "data-audio-source",
     "https://emisoras.fmbrother.com/8204/;/",
   );
-  await btn("Seleccionar Light FM").click();
+  await btn("Escuchar emisora Light FM").click();
   await expect(page.locator("body")).toHaveAttribute("data-disconnected", "true");
   await expect(btn("Silenciar")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("footer")).toContainText("Light FM");
   await page.reload();
   await expect(btn("Escuchar")).toBeVisible();
   await btn("Favoritas").click();
-  await btn("Seleccionar FM Activa 90.5").click();
+  await btn("Escuchar emisora FM Activa 90.5").click();
   await expect(btn("Favorita del reproductor")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("body")).not.toHaveAttribute("data-audio-source", /.+/);
+  await expect(page.locator("body")).toHaveAttribute("data-audio-source", /8204/);
 });
 
-test("Argentine FM uses the published signal only after pressing Onda play", async ({
-  page,
-  silentUrl,
-}) => {
+test("one click starts the fixed FM from the picker", async ({ page, silentUrl }) => {
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await page.addInitScript((fixture: string) => {
     const NativeAudio = window.Audio;
@@ -271,10 +272,9 @@ test("Argentine FM uses the published signal only after pressing Onda play", asy
   }, silentUrl);
   await page.goto("/");
   await btn("Elegir señal en vivo").click();
-  await btn("Seleccionar FM Activa 90.5").click();
+  await btn("Escuchar emisora FM Activa 90.5").click();
   await expect(page.locator("footer .meter")).toBeVisible();
-  await expect(page.locator("body")).not.toHaveAttribute("data-station-source", /.+/);
-  await btn("Escuchar").click();
+  await expect(btn("Detener radio")).toBeVisible();
   await expect(page.locator("footer")).toContainText("En vivo");
   await expect(page.locator("body")).toHaveAttribute(
     "data-station-source",
@@ -297,10 +297,10 @@ test("Onda keeps its signal picker when no FM is selected", async ({ page }) => 
   await expect(page.locator(".directory a")).toHaveCount(0);
   await expect(page.locator("footer .meter")).toBeVisible();
   await btn("Elegir señal en vivo").click();
-  await expect(page.getByRole("dialog")).toContainText("Elegí una señal y pulsá Play en Onda.");
-  await btn("Seleccionar FM Activa 90.5").click();
-  await expect(btn("Escuchar")).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("Tocá una emisora para escucharla.");
   await expect(page.locator("body")).not.toHaveAttribute("data-audio-created", "true");
+  await page.keyboard.press("Escape");
+  await expect(btn("Elegir señal en vivo")).toBeVisible();
   expect((await page.request.get("/sound-check")).status()).toBe(404);
 });
 
@@ -322,7 +322,9 @@ test("restored San Juan FM plays in Onda and disconnects on stop", async ({ page
       }
     };
   }, silentUrl);
-  await page.getByRole("button", { name: "Seleccionar Light FM" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Escuchar emisora Light FM" }).click();
+  await expect(page.locator(".live-label")).toHaveText("En vivo");
   await page.reload();
   const dock = page.locator("footer");
   await expect(dock).toContainText("Light FM");
@@ -337,4 +339,44 @@ test("restored San Juan FM plays in Onda and disconnects on stop", async ({ page
   await dock.getByRole("button", { name: "Detener radio" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-disconnected", "true");
   await expect(dock.getByRole("button", { name: "Escuchar" })).toBeVisible();
+});
+
+test("one tap starts Onda and both arrows keep playing until explicitly stopped", async ({
+  page,
+  silentUrl,
+}) => {
+  await useSilentRadio(page, silentUrl);
+  await page.route("**/api/stations?*", (route) =>
+    route.fulfill({
+      json: {
+        items: ["Norte", "Sur"].map((name, i) => ({
+          name,
+          id: "f34ae431-42cd-4ef1-8a24-f4eca8a70cc" + i,
+          frequency: 90 + i,
+          match: "name",
+          explicit: true,
+        })),
+        next: null,
+      },
+    }),
+  );
+  await page.reload();
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const status = page.locator(".live-label");
+  await btn("Escuchar emisora Norte").click();
+  await expect(status).toHaveText("En vivo");
+  for (const [action, name] of [
+    ["Emisora siguiente", "Sur"],
+    ["Emisora anterior", "Norte"],
+  ]) {
+    await btn(action).click();
+    await expect(page.locator("footer .origin b")).toHaveText(name);
+    await expect(status).toHaveText("En vivo");
+    await expect(btn("Detener radio")).toBeVisible();
+  }
+  await btn("Detener radio").click();
+  await btn("Emisora siguiente").click();
+  await expect(page.locator("footer .origin b")).toHaveText("Sur");
+  await expect(status).toBeEmpty();
+  await expect(btn("Escuchar")).toBeVisible();
 });

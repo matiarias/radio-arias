@@ -23,6 +23,11 @@ dialog .result {
   background: #171d36aa;
 }
 
+dialog .directory {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
 .directory-heading {
   display: flex;
   flex-wrap: wrap;
@@ -103,6 +108,8 @@ dialog .result {
   margin-top: 3px;
 }
 .row .station {
+  padding: 8px 12px;
+  margin: -8px 0 -8px -12px;
   min-width: 0;
 }
 .directory li {
@@ -112,7 +119,7 @@ dialog .result {
   min-inline-size: 0;
   max-inline-size: 100%;
   justify-content: flex-start;
-  padding-inline: 8px;
+  padding: 8px 14px;
 }
 .origin > span {
   min-inline-size: 0;
@@ -221,6 +228,8 @@ dialog .result {
     gap: 0;
   }
   .dock .origin {
+    padding: 6px 12px;
+    margin-inline-start: -4px;
     grid-column: 1;
     grid-row: 1;
     font-size: 13px;
@@ -289,7 +298,7 @@ dialog .result {
 }
 .transport .play-symbol {
   font-size: 23px;
-  transition: transform 0.22s;
+  transition: transform var(--feedback);
 }
 .transport .play-symbol svg {
   fill: currentColor;

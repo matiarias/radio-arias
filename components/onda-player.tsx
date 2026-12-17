@@ -1,6 +1,14 @@
 import { useLanguage } from "./language";
-import type { Message } from "@/lib/messages";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Tuner } from "@/lib/tuner";
+import {
+  type Ref,
+  useSyncExternalStore,
+  useImperativeHandle,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   FiPlay,
   FiSquare,
@@ -13,21 +21,12 @@ import {
 
 import { motion } from "motion/react";
 const key = "arias.volume";
-// Allow both directory mirrors (8 s each) and up to 12 s to start the medium.
-const startupTimeout = 28000;
-const recoveryTimeout = 12000;
-function release(audio: HTMLAudioElement) {
-  audio.onplaying = null;
-  audio.onended = null;
-  audio.onerror = null;
-  audio.onwaiting = null;
-  audio.onstalled = null;
-  audio.onpause = null;
-  audio.pause();
-  audio.removeAttribute("src");
-  audio.load();
-}
+export type TuningControls = {
+  tune: (address: string, select: () => void, play: boolean) => void;
+};
 export function OndaPlayer({
+  ref,
+  restoreSelection,
   choose,
   source,
   muted,
@@ -37,6 +36,8 @@ export function OndaPlayer({
   save,
   favorite,
 }: {
+  ref?: Ref<TuningControls>;
+  restoreSelection?: () => void;
   choose: () => void;
   source?: string;
   muted: boolean;
@@ -48,20 +49,13 @@ export function OndaPlayer({
 }) {
   const { t } = useLanguage();
   const [volume, setVolume] = useState(30);
-  const timerRef = useRef<number | undefined>(undefined);
-
-  const active = useRef<HTMLAudioElement | null>(null);
   const level = useRef<HTMLInputElement>(null);
   const idle = source ? "Escuchar" : "Elegir señal en vivo";
-  const [status, setStatus] = useState<Message>(idle);
-  const [previousSource, setPreviousSource] = useState(source);
-  if (previousSource !== source) {
-    setPreviousSource(source);
-    setStatus(idle);
-  }
-  const playing = status === "En vivo";
-  const canRetry = ["Sin señal", "Reproducción bloqueada", "En pausa"].includes(status);
-  const busy = playing || status === "Conectando" || status === "Reconectando";
+  const [tuner] = useState(() => new Tuner());
+  const status = useSyncExternalStore(tuner.subscribe, tuner.getStatus, tuner.getStatus);
+  const playing = status === "En vivo" || status === "Sigue la anterior";
+  const busy =
+    playing || status === "Conectando" || status === "Reconectando" || status === "Cambiando";
   const restore = useCallback((input: HTMLInputElement | null) => {
     level.current = input;
     if (!input) return;
@@ -75,84 +69,34 @@ export function OndaPlayer({
       /* Storage is optional. */
     }
   }, []);
+  useLayoutEffect(() => () => tuner.stop(), [tuner]);
   useLayoutEffect(() => {
-    return () => {
-      clearTimeout(timerRef.current);
-      timerRef.current = undefined;
-      const audio = active.current;
-      active.current = null;
-      if (audio) release(audio);
-    };
-  }, [source]);
+    // Restoring preferences or browsing while stopped must never start audio.
+    if (source !== tuner.address) {
+      tuner.stop();
+    }
+  }, [source, tuner]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      tune(address, select, play) {
+        if (!play && !tuner.running) return;
+        tuner.setLevel(muted, volume / 100);
+        tuner.tune({ address, select });
+      },
+    }),
+    [muted, tuner, volume],
+  );
+
   function toggle() {
-    if (!source) {
-      choose();
-      return;
+    if (!source) return choose();
+    if (tuner.running) {
+      tuner.stop();
+    } else {
+      tuner.setLevel(muted, volume / 100);
+      tuner.tune({ address: source, select: restoreSelection ?? (() => {}) });
     }
-    const address = source;
-    if (active.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = undefined;
-      const audio = active.current;
-      active.current = null;
-      release(audio);
-      setStatus(idle);
-      return;
-    }
-    function start(retry: boolean, initiallyMuted: boolean) {
-      const audio = new Audio();
-      audio.preload = "none";
-      active.current = audio;
-      audio.muted = initiallyMuted;
-      audio.volume = Number(level.current?.value ?? 30) / 100;
-      setStatus(retry ? "Conectando" : "Reconectando");
-      function clearDeadline() {
-        clearTimeout(timerRef.current);
-        timerRef.current = undefined;
-      }
-      function stopAttempt() {
-        if (active.current !== audio) return false;
-        active.current = null;
-        clearDeadline();
-        release(audio);
-        return true;
-      }
-      function fail() {
-        const isMuted = audio.muted;
-        if (!stopAttempt()) return;
-        if (retry) start(false, isMuted);
-        else setStatus("Sin señal");
-      }
-      function buffer() {
-        if (active.current !== audio || timerRef.current !== undefined) return;
-        setStatus("Reconectando");
-        timerRef.current = window.setTimeout(fail, recoveryTimeout);
-      }
-      timerRef.current = window.setTimeout(fail, startupTimeout);
-      audio.onerror = fail;
-      audio.onended = fail;
-      audio.onwaiting = buffer;
-      audio.onstalled = () => {
-        if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) buffer();
-      };
-      audio.onplaying = () => {
-        if (active.current !== audio || audio.paused) return;
-        clearDeadline();
-        setStatus("En vivo");
-      };
-      audio.onpause = () => {
-        if (audio.paused && !audio.ended && stopAttempt()) setStatus("En pausa");
-      };
-      audio.src = address;
-      void audio.play().catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "NotAllowedError") {
-          if (stopAttempt()) setStatus("Reproducción bloqueada");
-        } else {
-          fail();
-        }
-      });
-    }
-    start(true, muted);
   }
   return (
     <div className="onda-player">
@@ -164,7 +108,7 @@ export function OndaPlayer({
           className="onda-play"
           whileTap={{ scale: 0.95 }}
           onClick={toggle}
-          aria-label={t(busy ? "Detener radio" : canRetry ? "Reintentar" : status)}
+          aria-label={t(busy ? "Detener radio" : status ? "Reintentar" : idle)}
           title={t(source ? "Radio en vivo · Señal con posible demora" : "Elegir señal en vivo")}
         >
           <span aria-hidden className="meter">
@@ -181,7 +125,7 @@ export function OndaPlayer({
           <span className="play-symbol">{busy ? <FiSquare /> : <FiPlay />}</span>
         </motion.button>
         <span className="live-label" role="status">
-          {status === idle ? "" : t(status)}
+          {status ? t(status) : ""}
         </span>
         <button disabled={disabled} aria-label={t("Emisora siguiente")} onClick={() => step(1)}>
           <FiSkipForward />
@@ -189,19 +133,20 @@ export function OndaPlayer({
       </div>
       <div className="mixer">
         <motion.button
+          className="heart"
           aria-label={t("Favorita del reproductor")}
           disabled={!save}
           aria-pressed={favorite}
           onClick={save}
           whileTap={{ scale: 0.88 }}
         >
-          <FiHeart fill={favorite ? "currentColor" : "none"} />
+          <FiHeart />
         </motion.button>
         <button
           aria-label={t("Silenciar")}
           aria-pressed={muted}
           onClick={() => {
-            if (active.current) active.current.muted = !muted;
+            tuner.setLevel(!muted, volume / 100);
             setMuted(!muted);
           }}
         >
@@ -219,10 +164,7 @@ export function OndaPlayer({
             const value = event.target.value;
             setMuted(false);
             setVolume(Number(value));
-            if (active.current) {
-              active.current.muted = false;
-              active.current.volume = Number(value) / 100;
-            }
+            tuner.setLevel(false, Number(value) / 100);
             try {
               localStorage.setItem(key, value);
             } catch {

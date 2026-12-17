@@ -11,6 +11,12 @@ La fase de fotografía se cierra con 120 galerías, 83 con varias portadas, bús
 3. Evaluar la interfaz en portugués y las mejoras de cobertura según uso. La documentación bilingüe ya está disponible.
 4. Reservar la memoria familiar para una etapa con autorización expresa. Biblioteca propia, altas voluntarias y aplicaciones móviles quedan como opciones futuras.
 
+## Onda · Cambio de emisora
+
+El PR #6 se integró en main con 525e4ea. En feat/continuous-tuning, tocar una ficha del directorio, Buscar, Favoritas o el selector inicia la reproducción. El corazón solo guarda o quita la favorita. Con Onda detenido, las flechas cambian la selección en silencio.
+
+Durante un cambio, lib/tuner.ts conserva la emisora activa y prepara una sola candidata silenciada hasta playing. Una solicitud posterior sustituye la candidata. Si el cambio falla, se restaura la selección anterior cuando sigue disponible. Detener libera ambas fuentes. Al recargar se requiere Play. Los apartados siguientes describen etapas anteriores.
+
 ## Fase 2 · Español e inglés
 
 La fase 1 se integró en main con 77b3b3e. La rama feat/internationalization usa rutas estáticas /es y /en con español por defecto. El selector ES / EN está junto a Mi ubicación en la barra superior. En móvil la ubicación conserva su icono y nombre accesible. Cambiar de idioma mantiene Onda montado.

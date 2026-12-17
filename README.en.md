@@ -2,18 +2,20 @@
 
 [Español](README.md) · **English**
 
-**At this hour, in another city.** Explore over 71,000 places across the Americas, starting in Gran San Juan, Argentina. Choose an FM station and press Play in Onda. You can explore other cities while listening. Choose **ES** or **EN** next to My location in the header. Spanish is the default. Switching languages keeps the radio playing and stores your preference in the `arias.lang` cookie for one year when cookies are enabled. You can also open `/es` or `/en` directly.
+**At this hour, in another city.** Explore over 71,000 places across the Americas, starting in Gran San Juan, Argentina. Tap an FM station to listen in Onda. You can explore other cities while listening. Choose **ES** or **EN** next to My location in the header. Spanish is the default. Switching languages keeps the radio playing and stores your preference in the `arias.lang` cookie for one year when cookies are enabled. You can also open `/es` or `/en` directly.
 
 ![Horizonte · Gran San Juan](docs/home-en-1150.png)
+
+A check mark identifies the selected station. Hover over another station or focus it with the keyboard to see the antenna change to Play.
 
 ## Explore Radio Arias
 
 **Search** suggests ten cities from different countries and territories with FM listings. Reopening the dialog avoids the previous ten when enough places are available. Type to find places and stations. **More results** appends up to 20 places without moving the viewport. If a request fails, retry the same page.
 **Map** rotates eight highlights from the top 24 destinations by FM listing count, with one candidate per country or territory. Select a cluster to zoom in or use **Filter lights** even without WebGL. Lights estimate directory coverage. Live availability depends on each broadcaster.
 **My location** lets you start the tour near your location. **Refresh destinations** refreshes the other nine stops while keeping the current city and station.
-**Find stations** focuses the directory. Expand to the region for more stations. Use the heart to save favorites. With no selection, Onda opens the station picker. Play starts the connection, previous and next cycle through the visible page, and mute preserves volume. If **No signal** appears, retry or choose another station.
+**Find stations** focuses the directory. Expand to the region for more stations. Use the heart to save favorites. With no selection, Onda opens the station picker. While listening, Previous and Next keep the current station playing until the new one starts. If the switch fails, Onda keeps the previous station when available. When stopped, the arrows browse silently. After reloading, press Play to resume. If **No signal** appears, retry or choose another station.
 
-If the browser pauses or blocks playback, you can restart it from Onda. Expanding to the region keeps local matches. The directory prioritizes listings with a compatible HTTPS link and indicates when the catalog has none. Playback availability is checked when you press Play.
+If the browser pauses or blocks playback, you can restart it from Onda. Expanding to the region keeps local matches. The directory prioritizes listings with a compatible HTTPS link and indicates when the catalog has none. Playback availability is checked when you start listening.
 
 The directory requests stations immediately when you open a city and waits 300 ms after your last keystroke when searching. Each server instance shares identical requests while they are in progress.
 
@@ -45,7 +47,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). For [localhost:3218](http://localhost:3218), run `npm run dev -- --port 3218`. No keys or database are required. Photos, map tiles and radio rely on external services. For agent workflows, `npm run skills:install` restores the four guides pinned in the lockfile.
+Open [localhost:3000](http://localhost:3000). For [localhost:3218](http://localhost:3218), run `npm run dev -- --port 3218`. No keys or database are required. Photos, map tiles and radio rely on external services. For agent workflows, `npm run skills:install` restores the five guides pinned in the lockfile.
 
 ## Architecture and data
 
@@ -57,11 +59,11 @@ Next.js App Router, React, strict TypeScript, Tailwind CSS, Motion and locally h
 | `/api/search?q=WNYC`                     | Places and stations by text.                                                                     |
 | `/api/stations?city=g3837213`            | Radio Browser listings by UUID. Expand with `scope=region` and pass `next` as the next `offset`. |
 | `/api/stations/{uuid}`                   | Station metadata.                                                                                |
-| `/api/stations/{uuid}/stream`            | Temporary redirect to the HTTPS stream on Play.                                                  |
+| `/api/stations/{uuid}/stream`            | Temporary redirect to the HTTPS stream when listening starts.                                    |
 | `/api/coordinates`                       | Town centers for in-browser proximity matching.                                                  |
 | `/api/photos?id=g5368361`                | Remote cover metadata or `null`.                                                                 |
 
-TanStack Query manages browser JSON requests using native fetch. Directory results are fresh for one minute per city, scope and page or search. Inactive queries leave memory after five minutes. Onda resolves audio separately when you press Play.
+TanStack Query manages browser JSON requests using native fetch. Directory results are fresh for one minute per city, scope and page or search. Inactive queries leave memory after five minutes. Onda resolves audio separately when you start listening.
 
 ### Photography
 

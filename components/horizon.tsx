@@ -4,7 +4,7 @@ import { useLanguage } from "./language";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getJson, placeQuery } from "./queries";
 import { activa, sourceFor } from "@/lib/live";
-import { OndaPlayer } from "./onda-player";
+import { OndaPlayer, type TuningControls } from "./onda-player";
 import { discoverySeed, useDiscovery } from "./use-discovery";
 import { anchorItinerary, asCity, mapHighlights, searchSuggestions } from "@/lib/discovery";
 import { FiCrosshair, FiShuffle } from "react-icons/fi";
@@ -119,6 +119,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
     () => mapHighlights(discovery.coverage?.points ?? [], mapRound.previous, mapRound.seed),
     [discovery.coverage, mapRound],
   );
+  const tuner = useRef<TuningControls>(null);
   const current = state.station;
   const originDetail =
     (current?.location && area(current.location)) ||
@@ -126,22 +127,26 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
   const [localQueue, setQueue] = useState<Choice[]>([]);
   const [muted, setMuted] = useState(false);
   const source = sourceFor(current?.id);
-  const fm = current?.id === activa.id;
   const localFM = city.name === "Chivilcoy";
-  const queue = fm ? [activa] : localQueue;
+  const queue = localFM ? [activa, ...localQueue] : localQueue;
   const position = queue.findIndex((item) => item.id === current?.id);
   function step(direction: number) {
     const start = position < 0 && direction < 0 ? 0 : position;
     const next = queue[(start + direction + queue.length) % queue.length];
-    if (next) controls.pick(next);
+    if (next) tune(next, false);
+  }
+  function tune(item: Choice, play: boolean) {
+    const address = sourceFor(item.id);
+    if (!address) return;
+    const select = () => dispatch({ type: "tune", item });
+    select();
+    tuner.current?.tune(address, select, play);
+    dialog.current?.close();
   }
   const controls = {
     selected: current?.id,
     favorites: state.favorites,
-    pick: (item: Choice) => {
-      dispatch({ type: "tune", item });
-      dialog.current?.close();
-    },
+    pick: (item: Choice) => tune(item, true),
     save: (item: Choice) => dispatch({ type: "favorite", item }),
   };
   const fmRow = (
@@ -466,6 +471,10 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
               </span>
             </button>
             <OndaPlayer
+              ref={tuner}
+              restoreSelection={
+                current ? () => dispatch({ type: "tune", item: current }) : undefined
+              }
               choose={() => open("Señales en vivo")}
               source={source}
               muted={muted}
@@ -504,7 +513,7 @@ export function Horizon({ catalog: { cities } }: { catalog: Catalog }) {
           </div>
           {panel === "Señales en vivo" ? (
             <>
-              <p className="live-info">{t("Elegí una señal y pulsá Play en Onda.")}</p>
+              <p className="live-info">{t("Tocá una emisora para escucharla.")}</p>
               {fmRow}
             </>
           ) : panel === "Mi ubicación" ? (

@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { test as base } from "@playwright/test";
+import { type Page, test as base } from "@playwright/test";
 function silentWav() {
   const rate = 16000;
   const size = rate * 4 * 2;
@@ -56,3 +56,15 @@ export const test = base.extend<{ silentUrl: string }>({
     }
   },
 });
+
+export async function useSilentRadio(page: Page, fixture: string) {
+  await page.addInitScript((url) => {
+    window.Audio = class extends Audio {
+      constructor() {
+        super();
+        this.loop = true;
+        Object.defineProperty(this, "src", { set: () => this.setAttribute("src", url) });
+      }
+    };
+  }, fixture);
+}
