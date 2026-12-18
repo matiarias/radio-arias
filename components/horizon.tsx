@@ -93,6 +93,14 @@ export function Horizon({
     city: initialCity ?? cities[0].id,
     ready: false,
   });
+  useEffect(() => {
+    // Safari can also deliver a page pinch as a native gesture event.
+    function preventPagePinch(event: Event) {
+      if (window.matchMedia("(pointer: coarse)").matches) event.preventDefault();
+    }
+    document.addEventListener("gesturestart", preventPagePinch, { passive: false });
+    return () => document.removeEventListener("gesturestart", preventPagePinch);
+  }, []);
   const [panel, setPanel] = useState<Panel>();
   const [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);

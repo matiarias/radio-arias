@@ -1,4 +1,3 @@
-import type { Viewport } from "next";
 import { origin } from "@/lib/site";
 import localFont from "next/font/local";
 import "../globals.css";
@@ -17,12 +16,6 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 export const dynamicParams = false;
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-};
 type Props = LayoutProps<"/[lang]">;
 
 export default async function Layout({ children, params }: Props) {
