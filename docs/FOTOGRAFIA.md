@@ -65,13 +65,13 @@ La primera consulta sirve para descubrir candidatas. El número de fotos aptas p
 
 ## Solicitud de producción de Unsplash
 
-**Nombre de la aplicación** · Radio Arias
+**Nombre de la aplicación** · Radio Atlas
 
-> Radio Arias is an Americas-focused radio explorer. Listeners tune in to local FM stations and discover cities through a rotating set of geographically verified photos. Unsplash is an editorial fallback for selected city covers. Radio Arias loads each Unsplash photo directly from its returned URL and credits the photographer next to the cover.
+> Radio Atlas is an Americas-focused radio explorer. Listeners tune in to local FM stations and discover cities through a rotating set of geographically verified photos. Unsplash is an editorial fallback for selected city covers. Radio Atlas loads each Unsplash photo directly from its returned URL and credits the photographer next to the cover.
 
 - El límite observado de esta aplicación es de 50 consultas por hora. El plan de producción eleva el límite a 1.000 por hora previa aprobación. El navegador muestra fotos con las URL devueltas en photo.urls; el tráfico de imágenes se sirve desde images.unsplash.com y queda fuera de la cuota JSON. [Límites oficiales](https://unsplash.com/documentation#rate-limiting)
 - La selección editorial ejecuta una vez el GET autorizado a links.download_location, conservando sus parámetros. Buscar, ver o volver a una portada ya elegida cuenta como visualización y el navegador carga la URL de la foto. [Seguimiento de descargas](https://help.unsplash.com/en/articles/2511258-guideline-triggering-a-download)
-- La portada de Acapulco acredita a William Ken Ohara Stewart con enlace al perfil y un enlace a Unsplash. Ambos incluyen los parámetros UTM de Radio Arias. El sitio conserva su nombre, identidad de radio y controles propios. El acceso y la reproducción de Onda funcionan sin una cuenta de Unsplash. [Guía de la API](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines)
+- La portada de Acapulco acredita a William Ken Ohara Stewart con enlace al perfil y un enlace a Unsplash. Ambos incluyen los parámetros UTM de Radio Atlas. El sitio conserva su nombre, identidad de radio y controles propios. El acceso y la reproducción de Onda funcionan sin una cuenta de Unsplash. [Guía de la API](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines)
 - Adjuntar una captura de la portada visible con la línea de crédito. El video sirve para mostrar navegación y repetición si el formulario lo admite. En la vista local, abrir Buscar y elegir Acapulco de Juárez tres veces para llegar a la foto de Unsplash. La evidencia corresponde al campo de atribución; la aprobación depende de la revisión completa.
 
 [Captura de escritorio](unsplash-acapulco.png) · [Captura móvil](unsplash-acapulco-movil.png)

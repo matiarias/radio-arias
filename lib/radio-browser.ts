@@ -19,7 +19,7 @@ async function fetchStations(path: string) {
   for (const host of servers) {
     try {
       const response = await fetch("https://" + host + "/json/stations/" + path, {
-        headers: { "User-Agent": "RadioArias/0.2 (+https://github.com/matiarias/radio-arias)" },
+        headers: { "User-Agent": "RadioAtlas/0.2 (+https://github.com/matiarias/radio-arias)" },
         signal: AbortSignal.timeout(8000),
         next: { revalidate: 900 },
         redirect: "error",

@@ -10,7 +10,7 @@ const dmSans = localFont({
 import "../geography.css";
 import { notFound } from "next/navigation";
 import { LanguageProvider } from "@/components/language";
-import { locales, isLocale } from "@/lib/languages";
+import { locales, isLocale, descriptions } from "@/lib/languages";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -31,9 +31,10 @@ export default async function Layout({ children, params }: Props) {
               __html: JSON.stringify({
                 "@context": "https://schema.org",
                 "@type": "WebSite",
-                name: "Radio Arias",
+                name: "Radio Atlas",
                 url: origin + "/",
                 inLanguage: locales,
+                description: descriptions[lang],
               }).replace(/</g, "\\u003c"),
             }}
           />

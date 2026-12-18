@@ -2,7 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const [source, ...args] = process.argv.slice(2);
 const unsplashKey = process.env.UNSPLASH_ACCESS_KEY;
-const userAgent = "RadioArias/0.6 (https://github.com/matiarias/radio-arias; photo selection)";
+const userAgent = "RadioAtlas/0.6 (https://github.com/matiarias/radio-arias; photo selection)";
 
 async function json(url, headers = {}) {
   const response = await fetch(url, {

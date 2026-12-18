@@ -28,6 +28,9 @@ import {
 import dynamic from "next/dynamic";
 import { neighbors, search, type Catalog, type City } from "@/lib/catalog";
 import { type Choice, reducer, restore, serialize, storageKey } from "@/lib/preferences";
+import { AtlasMark } from "./atlas-mark";
+import { Memorial } from "./memorial";
+import { MemorialEntry } from "./memorial-entry";
 import { Contact } from "./contact";
 import { PlaceSearch } from "./place-search";
 import { Directory, StationRow } from "./directory";
@@ -46,6 +49,7 @@ type Panel =
   | "Buscar"
   | "Favoritas"
   | "Mapa"
+  | "Homenaje"
   | "Contacto"
   | "Términos de uso"
   | "Privacidad"
@@ -278,6 +282,12 @@ export function Horizon({
       window.scrollTo(0, 0);
     }
   }
+  function followGuide(event: React.MouseEvent<HTMLAnchorElement>, destination: City) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    visit(destination, true, true);
+  }
   const tiles = useRef<HTMLDivElement>(null);
   const [nearTiles, setNearTiles] = useState(false);
   useEffect(() => {
@@ -296,7 +306,7 @@ export function Horizon({
     return () => observer.disconnect();
   }, []);
   const nearby = Array.from({ length: Math.min(3, destinations.length - 1) }, (_, i) =>
-    destinationAt(i + 1),
+    guide && !discovery.tilesReady ? neighbors(cities, city, i + 1) : destinationAt(i + 1),
   );
   return (
     <div className="app">
@@ -308,18 +318,12 @@ export function Horizon({
           <button
             className="brand"
             onClick={() => visit(discovery.home)}
-            aria-label={t("Radio Arias, volver al inicio")}
+            aria-label={t("Radio Atlas, volver al inicio")}
           >
-            <svg
-              viewBox="0 0 42 40"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M3 18v4m6-10v16m6-21v26m6-30v20m6-16v26m6-21v16m6-10v4" />
-            </svg>
-            Radio Arias
+            <AtlasMark />
+            <span className="atlas-word">
+              <b>Radio</b> Atlas
+            </span>
           </button>
           <nav aria-label={t("Explorar")} className="flex items-center">
             <button onClick={() => open("Buscar")}>
@@ -490,8 +494,9 @@ export function Horizon({
             <div className="tiles" ref={tiles}>
               {nearby.map((c) => {
                 const preview = cover(c, positions);
-                return (
-                  <button key={c.id} className="tile" onClick={() => visit(c)}>
+                const destinationGuide = guides.find((g) => g.id === c.id);
+                const content = (
+                  <>
                     <span className="absolute inset-0 geo-art" aria-hidden="true" />
                     {nearTiles &&
                       discovery.tilesReady &&
@@ -503,35 +508,55 @@ export function Horizon({
                     <FiArrowUpRight />
                     <strong>{c.name}</strong>
                     <small>{area(c.country)}</small>
-                  </button>
+                  </>
+                );
+                if (!destinationGuide)
+                  return (
+                    <button key={c.id} className="tile" onClick={() => visit(c)}>
+                      {content}
+                    </button>
+                  );
+                return (
+                  <a
+                    key={c.id}
+                    className="tile"
+                    href={pageInfo(lang, destinationGuide).path}
+                    onClick={(event) => followGuide(event, c)}
+                  >
+                    {content}
+                  </a>
                 );
               })}
             </div>
           </section>
         </div>
-        <details className="wrap destinations">
-          <summary>{t("Radios FM en vivo por ciudad")}</summary>
-          <ul>
-            {guides.map((g) => (
-              <li key={g.id}>
-                <a
-                  href={pageInfo(lang, g).path}
-                  aria-current={guide === g ? "page" : undefined}
-                  onClick={(e) => {
-                    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-                    const target = cities.find((c) => c.id === g.id);
-                    if (!target) return;
-                    e.preventDefault();
-                    visit(target, true, true);
-                  }}
-                >
-                  {g[lang]}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <details className="wrap atlas-guides">
+          <summary>{t("Radios FM por país y ciudad")}</summary>
+          <p>
+            {t(
+              "¿Te gusta descubrir radios del mundo? En Radio Atlas podés escuchar emisoras de América en vivo. Elegí una ciudad o recorré el mapa para encontrar más señales.",
+            )}
+          </p>
+          <div>
+            {guides
+              .filter((item) => item.id !== guide?.id)
+              .map((item) => {
+                const destination = cities.find((c) => c.id === item.id);
+                if (!destination) return null;
+                return (
+                  <a
+                    key={item.id}
+                    href={pageInfo(lang, item).path}
+                    onClick={(event) => followGuide(event, destination)}
+                  >
+                    {area(destination.country)} · {item[lang]}
+                  </a>
+                );
+              })}
+          </div>
         </details>
         <div className="wrap end flex items-center justify-between">
+          <MemorialEntry open={() => open("Homenaje")} />
           <button onClick={() => open("Privacidad")}>{t("Privacidad")}</button>
           <button onClick={() => open("Términos de uso")}>{t("Términos de uso")}</button>
           <button onClick={() => open("Contacto")}>{t("Contacto")}</button>
@@ -563,7 +588,6 @@ export function Horizon({
             favorite={state.favorites.some((item) => item.id === current?.id)}
             save={current ? () => controls.save(current) : undefined}
           />
-          <span hidden data-slot="memorial" />
         </div>
       </footer>
       <div className="sr-only" role="status">
@@ -573,8 +597,18 @@ export function Horizon({
       <dialog
         ref={dialog}
         aria-labelledby="heading"
-        onClose={() => setPanel(undefined)}
-        className={panel === "Mapa" ? "atlas" : panel === "Contacto" ? "contact-dialog" : ""}
+        onClose={(event) => {
+          if (event.target === event.currentTarget) setPanel(undefined);
+        }}
+        className={
+          panel === "Mapa"
+            ? "atlas"
+            : panel === "Homenaje"
+              ? "contact-dialog studio-dialog"
+              : panel === "Contacto"
+                ? "contact-dialog"
+                : ""
+        }
       >
         <div className="flex items-center justify-between">
           <h2 id="heading">{panel && t(panel)}</h2>
@@ -624,7 +658,7 @@ export function Horizon({
             <h3>{t("Ubicación")}</h3>
             <p>
               {t(
-                "Con tu permiso, el navegador busca una ciudad cercana usando tus coordenadas. Radio Arias recibe el identificador de la ciudad. Podés desactivar la búsqueda automática en Mi ubicación.",
+                "Con tu permiso, el navegador busca una ciudad cercana usando tus coordenadas. Radio Atlas recibe el identificador de la ciudad. Podés desactivar la búsqueda automática en Mi ubicación.",
               )}
             </p>
             <h3>{t("Búsquedas y servicios externos")}</h3>
@@ -640,6 +674,8 @@ export function Horizon({
               )}
             </p>
           </div>
+        ) : panel === "Homenaje" ? (
+          <Memorial />
         ) : panel === "Contacto" ? (
           <Contact />
         ) : panel === "Términos de uso" ? (
@@ -819,7 +855,7 @@ function Credits({ active, photo }: { active: City; photo?: Photograph }) {
         <a href="https://www.radio-browser.info/">Radio Browser</a>
         {t(". Los horarios corresponden a la hora local. Las fotografías son ilustrativas.")}
       </p>
-      <p>{t("Portadas de Wikimedia Commons y Unsplash, encuadradas para Radio Arias.")}</p>
+      <p>{t("Portadas de Wikimedia Commons y Unsplash, encuadradas para Radio Atlas.")}</p>
       {photo && (
         <p>
           {t("Portada de")} {active.name} · <PhotoCredit photo={photo} />

@@ -1,0 +1,100 @@
+{
+  "en": {
+    "name": "Carlos Alberto Arias",
+    "paragraphs": [
+      "My father devoted much of his life to sports journalism and radio in San Juan. He loved his work, cheered for Boca Juniors and was dearly loved by those fortunate enough to know him and share a microphone with him.",
+      "His love of radio inspired this project. I remember how he treated others, always with kindness, honesty and respect. I carry him in my heart every day."
+    ],
+    "closing": "The best of the best."
+  },
+  "es": {
+    "name": "Carlos Alberto Arias",
+    "paragraphs": [
+      "Mi padre dedicó gran parte de su vida al periodismo deportivo y a la radio sanjuanina. Era un apasionado de su profesión, hincha de Boca y muy querido por quienes tuvieron la suerte de conocerlo y compartir un micrófono con él.",
+      "Su amor por la radio inspiró este proyecto. Recuerdo su manera de tratar a los demás, siempre con amabilidad, honestidad y respeto. Lo llevo todos los días en mi corazón."
+    ],
+    "closing": "El mejor entre los mejores."
+  },
+  "photos": [
+    {
+      "src": "/memorial/01.webp",
+      "x": 50,
+      "y": 55,
+      "zoom": 1.67,
+      "es": "Carlos junto al lago",
+      "en": "Carlos by the lake"
+    },
+    {
+      "src": "/memorial/02.webp",
+      "x": 54,
+      "y": 46,
+      "zoom": 1.46,
+      "es": "Carlos en el estudio de radio",
+      "en": "Carlos in the radio studio"
+    },
+    {
+      "src": "/memorial/03.webp",
+      "x": 41,
+      "y": 52,
+      "zoom": 1.43,
+      "es": "Carlos junto al lago",
+      "en": "Carlos by the lake"
+    },
+    {
+      "src": "/memorial/04.webp",
+      "x": 39,
+      "y": 55,
+      "zoom": 1.32,
+      "es": "Carlos en el estudio de radio",
+      "en": "Carlos in the radio studio"
+    },
+    {
+      "src": "/memorial/05.webp",
+      "x": 55,
+      "y": 53,
+      "zoom": 1.27,
+      "es": "Carlos en el estudio de radio",
+      "en": "Carlos in the radio studio"
+    },
+    {
+      "src": "/memorial/06.webp",
+      "x": 55,
+      "y": 48,
+      "zoom": 1.55,
+      "es": "Carlos en el estudio de radio",
+      "en": "Carlos in the radio studio"
+    },
+    {
+      "src": "/memorial/07.webp",
+      "x": 62,
+      "y": 56,
+      "zoom": 1.48,
+      "es": "Carlos en el estudio de radio",
+      "en": "Carlos in the radio studio"
+    },
+    {
+      "src": "/memorial/08.webp",
+      "x": 56,
+      "y": 49,
+      "zoom": 1.35,
+      "es": "Carlos en el estudio de radio",
+      "en": "Carlos in the radio studio"
+    },
+    {
+      "src": "/memorial/09.webp",
+      "x": 47,
+      "y": 45,
+      "zoom": 1.2,
+      "es": "Carlos en el estudio de radio",
+      "en": "Carlos in the radio studio"
+    },
+    {
+      "src": "/memorial/10.webp",
+      "x": 44,
+      "y": 48,
+      "zoom": 1.17,
+      "es": "Carlos en el estudio de radio",
+      "en": "Carlos in the radio studio"
+    }
+  ]
+}

@@ -125,6 +125,64 @@ header .brand {
   padding: 7px 14px;
   margin-left: -14px;
 }
+header .wrap .brand {
+  gap: 8px;
+}
+.atlas-word {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 1.04em;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-weight: 780;
+  color: var(--color-paper);
+}
+.atlas-word b {
+  font-size: 0.39em;
+  letter-spacing: 0.32em;
+  font-weight: 750;
+  color: #a6beff;
+  text-transform: uppercase;
+}
+.atlas-guides {
+  margin-top: 26px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.atlas-guides summary {
+  cursor: pointer;
+  line-height: 44px;
+  width: fit-content;
+}
+.atlas-guides p {
+  max-width: 68ch;
+  margin: 8px 0 12px;
+}
+.atlas-guides div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 0 20px;
+}
+.atlas-guides a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent);
+}
+.atlas-guides a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 440px) {
+  header .wrap .brand {
+    font-size: clamp(14px, 4.6vw, 20px);
+    gap: 4px;
+  }
+  header .wrap .brand svg {
+    width: 27px;
+  }
+}
 .brand svg {
   width: 40px;
   height: 40px;
@@ -138,10 +196,20 @@ nav {
 }
 .locate {
   font-size: 13px;
+  position: relative;
+  isolation: isolate;
+}
+.locate::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--control-inset) 0;
+  border-radius: var(--radius-button);
   background: #1216379c;
   border: 1px solid #ece8ff40;
 }
 .header-actions {
+  --control-inset: 2px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -161,7 +229,7 @@ nav {
   border-radius: var(--radius-button);
 }
 .language-switch::before {
-  inset: 2px -3px;
+  inset: var(--control-inset) -3px;
   background: #121637ab;
   border: 1px solid #ece8ff40;
 }
@@ -444,6 +512,8 @@ ul,
   gap: 14px;
 }
 .tiles .tile {
+  display: flex;
+  border-radius: var(--radius-button);
   position: relative;
   isolation: isolate;
   height: clamp(192px, 26vh, 286px);
@@ -901,6 +971,23 @@ dialog p {
   font-size: 14px;
   text-align: left;
 }
+.end .memorial-entry {
+  gap: 7px;
+  color: #eacaa2;
+  white-space: nowrap;
+}
+.end .memorial-entry b {
+  font:
+    italic 17px Georgia,
+    serif;
+}
+.end .memorial-entry svg {
+  width: 17px;
+  height: 17px;
+}
+.end .memorial-entry:is(:hover, :focus-visible) {
+  color: #ffb499;
+}
 .special {
   color: var(--color-accent);
 }
@@ -984,34 +1071,6 @@ dialog p {
   max-width: 58ch;
   line-height: 1.6;
   margin-top: 8px;
-}
-.destinations {
-  margin-top: 24px;
-  border-top: 1px solid #b1bcff26;
-  padding-top: 12px;
-}
-.destinations summary,
-.destinations a {
-  padding: 12px 0;
-  cursor: pointer;
-  color: var(--color-accent);
-  font-size: 15px;
-  font-weight: 650;
-}
-.destinations ul {
-  display: flex;
-  gap: 0 24px;
-  flex-wrap: wrap;
-  margin: 0;
-}
-.destinations a {
-  display: inline-block;
-}
-.destinations a:hover,
-.destinations a[aria-current],
-.destinations summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .front .primary:active,

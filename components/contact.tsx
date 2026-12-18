@@ -7,11 +7,11 @@ export function Contact() {
   const { t } = useLanguage();
   return (
     <div className="contact">
-      <h3>{t("Soy Matías Arias")}</h3>
-      <p className="contact-role">{t("Software engineer de San Juan, Argentina.")}</p>
+      <h3>{t("Soy Matias Arias")}</h3>
+      <p className="contact-role">{t("Software Engineer de San Juan, Argentina.")}</p>
       <p>
         {t(
-          "Creé este proyecto con mucho amor en memoria de mi papá. Ojalá que, al sintonizar una radio local, puedas viajar por un ratito y sentirte en otra ciudad.",
+          "Creé este proyecto con mucho amor en memoria de mi papá. Espero que al sintonizar una radio local puedas viajar por un rato y sentirte en otra ciudad.",
         )}
       </p>
       <div className="contact-links">

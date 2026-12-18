@@ -31,6 +31,7 @@ test("keeps the active radio mounted across language changes and remembers Engli
     "true",
   );
   await expect(page.locator(".end button")).toHaveText([
+    "Homenaje",
     "Privacidad",
     "Términos de uso",
     "Contacto",
@@ -40,17 +41,16 @@ test("keeps the active radio mounted across language changes and remembers Engli
   await expect(page.getByRole("dialog")).toContainText("en memoria de mi papá");
   await page.keyboard.press("Escape");
   await expect(page.locator(".live-label")).toHaveText("En vivo");
-  await page.locator(".destinations summary").click();
-  await page.locator('.destinations a[href$="/new-york"]').click();
-  await expect(page).toHaveURL(/radio\/new-york$/);
+  await page.locator(".tile").first().click();
   await expect(page.locator(".live-label")).toHaveText("En vivo");
-  await page.getByRole("button", { name: "Radio Arias, volver al inicio" }).click();
+  await page.getByRole("button", { name: "Radio Atlas, volver al inicio" }).click();
   await expect(page).toHaveURL(/\/es$/);
   const english = selector.getByRole("button", { name: "EN · English" });
   await english.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator(".end button")).toHaveText([
+    "Tribute",
     "Privacy",
     "Terms of use",
     "Contact",

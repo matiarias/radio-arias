@@ -1,7 +1,9 @@
 export const english = {
-  "Radios FM en vivo por ciudad": "Live FM radio by city",
+  "Radios FM por país y ciudad": "FM radio by country and city",
+  "¿Te gusta descubrir radios del mundo? En Radio Atlas podés escuchar emisoras de América en vivo. Elegí una ciudad o recorré el mapa para encontrar más señales.":
+    "Love discovering radio stations around the world? Radio Atlas brings you live FM radio from across the Americas. Choose a city or explore the map to find more stations.",
   "Ir a las emisoras": "Skip to stations",
-  "Radio Arias, volver al inicio": "Radio Arias, return home",
+  "Radio Atlas, volver al inicio": "Radio Atlas, return home",
   local: "local time",
   "localidad en el índice": "place in the index",
   "localidad en la lista.": "place in the list.",
@@ -22,6 +24,11 @@ export const english = {
   "Ver todas": "View all",
   "Créditos y fuentes": "Credits and sources",
   "Términos de uso": "Terms of use",
+  Homenaje: "Tribute",
+  "Foto anterior": "Previous photo",
+  "Foto siguiente": "Next photo",
+  "Ver foto completa": "View full photo",
+  Fotografía: "Photo",
   Contacto: "Contact",
   "El directorio": "The directory",
   "Podés explorar ciudades y escuchar señales públicas. La información de las fichas puede cambiar. La cercanía de una emisora es una estimación y su disponibilidad depende de la fuente.":
@@ -35,17 +42,17 @@ export const english = {
   "Mensajes de contacto": "Contact messages",
   "Si me escribís, uso tu dirección y tu mensaje para responderte. Evitá enviar datos sensibles.":
     "If you email me, I use your address and message to reply. Please leave out sensitive information.",
-  "Soy Matías Arias": "I’m Matías Arias",
-  "Software engineer de San Juan, Argentina.": "Software engineer from San Juan, Argentina.",
-  "Creé este proyecto con mucho amor en memoria de mi papá. Ojalá que, al sintonizar una radio local, puedas viajar por un ratito y sentirte en otra ciudad.":
+  "Soy Matias Arias": "I’m Matias Arias",
+  "Software Engineer de San Juan, Argentina.": "Software Engineer from San Juan, Argentina.",
+  "Creé este proyecto con mucho amor en memoria de mi papá. Espero que al sintonizar una radio local puedas viajar por un rato y sentirte en otra ciudad.":
     "I built this project with love in memory of my dad. I hope tuning in to a local station takes you to another city, even if only for a moment.",
   Privacidad: "Privacy",
   "En este dispositivo": "On this device",
   "El navegador guarda la ciudad, la emisora, tus favoritas, el volumen y la preferencia de ubicación. Una cookie recuerda el idioma durante un año. Podés borrar estos datos desde la configuración del navegador.":
     "Your browser saves the city, station, favorites, volume and location preference. A cookie remembers your language for one year. You can clear this site’s data in your browser settings.",
   Ubicación: "Location",
-  "Con tu permiso, el navegador busca una ciudad cercana usando tus coordenadas. Radio Arias recibe el identificador de la ciudad. Podés desactivar la búsqueda automática en Mi ubicación.":
-    "With your permission, your browser uses your coordinates to find a nearby city. Radio Arias receives the city ID. You can turn off automatic detection in My location.",
+  "Con tu permiso, el navegador busca una ciudad cercana usando tus coordenadas. Radio Atlas recibe el identificador de la ciudad. Podés desactivar la búsqueda automática en Mi ubicación.":
+    "With your permission, your browser uses your coordinates to find a nearby city. Radio Atlas receives the city ID. You can turn off automatic detection in My location.",
   "Búsquedas y servicios externos": "Searches and external services",
   "El servidor recibe tus búsquedas y consulta Radio Browser para encontrar emisoras. Al cargar fotos, abrir el mapa o escuchar una radio, tu navegador se conecta a los proveedores correspondientes, que reciben tu dirección IP. Consultá Créditos y fuentes para conocerlos.":
     "The server receives your searches and queries Radio Browser to find stations. When you load photos, open the map or listen to a station, your browser connects to the relevant providers, who receive your IP address. See Credits and sources for details.",
@@ -55,7 +62,7 @@ export const english = {
   Ciudades: "Cities",
   "Preparando el mapa…": "Preparing the map…",
   "Tocá una emisora para escucharla.": "Tap a station to listen.",
-  "Usar mi ubicación al entrar": "Use my location when I open Radio Arias",
+  "Usar mi ubicación al entrar": "Use my location when I open Radio Atlas",
   "Buscar mi ciudad ahora": "Find my city now",
   "Ciudad, país o emisora": "City, country or station",
   "Ciudad, país o emisora…": "City, country or station…",
@@ -78,8 +85,8 @@ export const english = {
     ". The audio server receives your IP address when you listen. Metadata from",
   ". Los horarios corresponden a la hora local. Las fotografías son ilustrativas.":
     ". Times are local. Photos show selected views of each destination.",
-  "Portadas de Wikimedia Commons y Unsplash, encuadradas para Radio Arias.":
-    "Cover images from Wikimedia Commons and Unsplash, cropped for Radio Arias.",
+  "Portadas de Wikimedia Commons y Unsplash, encuadradas para Radio Atlas.":
+    "Cover images from Wikimedia Commons and Unsplash, cropped for Radio Atlas.",
   "Portada de": "Cover image for",
   "Créditos del catálogo de portadas": "Cover photo credits",
   ". Mapa con OpenFreeMap, OpenStreetMap y Mapzen.":

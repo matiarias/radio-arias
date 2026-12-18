@@ -7,6 +7,7 @@ declare global {
   }
 }
 test("static city pages, headers and redirects", async ({ request }) => {
+  const linked = new Set<string>();
   for (const guide of guides) {
     for (const lang of ["es", "en"] as const) {
       const response = await request.get("/" + lang + "/radio/" + guide.slug);
@@ -15,10 +16,19 @@ test("static city pages, headers and redirects", async ({ request }) => {
       expect(response.headers()["x-content-type-options"]).toBe("nosniff");
       const html = await response.text();
       expect(html).toContain(guide[lang]);
-      expect(html).toContain('href="/' + lang + "/radio/" + guide.slug + '"');
+      const links = Array.from(
+        html.matchAll(/<a [^>]*href="([^"]+)"/g),
+        (match) => match[1],
+      ).filter((path) => path.startsWith("/" + lang + "/radio/"));
+      expect(links.length).toBeGreaterThan(0);
+      expect(links).not.toContain("/" + lang + "/radio/" + guide.slug);
+      for (const href of links) linked.add(href);
       expect(html).toContain('name="description"');
     }
   }
+  expect(linked).toEqual(
+    new Set(guides.flatMap((g) => ["/es/radio/" + g.slug, "/en/radio/" + g.slug])),
+  );
   expect((await request.get("/es/radio/unknown")).status()).toBe(404);
   const api = await request.get("/api/stations?city=g3837213&scope=broken");
   expect(api.status()).toBe(400);
@@ -35,15 +45,13 @@ for (const lang of ["es", "en"] as const)
     await page.route("https://*.wikimedia.org/**", (route) => route.abort());
     await page.goto("/" + lang + "/radio/new-york");
     await expect(page.locator("h1")).toHaveText(lang === "es" ? "Nueva York" : "New York City");
-    await page.locator("summary").click();
-    await page.locator('.destinations a[href$="/medellin"]').click();
-    await expect(page).toHaveURL(/radio\/medellin$/);
+    await expect(page.locator(".destinations")).toHaveCount(0);
     await page.locator(".language-switch [lang=" + (lang === "es" ? "en" : "es") + "]").click();
     await expect(page).toHaveURL(
-      new RegExp("/" + (lang === "es" ? "en" : "es") + "/radio/medellin$"),
+      new RegExp("/" + (lang === "es" ? "en" : "es") + "/radio/new-york$"),
     );
-    await expect(page).toHaveTitle(/Medellín/);
-    await expect(page.locator("h1")).toHaveText("Medellín");
+    await expect(page).toHaveTitle(/Nueva York|New York City/);
+    await expect(page.locator("h1")).toHaveText(lang === "es" ? "New York City" : "Nueva York");
     await page.evaluate(axe.source);
     const violations = await page.evaluate(async () =>
       (

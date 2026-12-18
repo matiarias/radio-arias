@@ -3,7 +3,7 @@ import type { Place } from "./geography";
 import type { Photograph } from "./photos";
 
 const headers = {
-  "User-Agent": "RadioArias/0.7 (https://github.com/matiarias/radio-arias; city photo lookup)",
+  "User-Agent": "RadioAtlas/0.7 (https://github.com/matiarias/radio-arias; city photo lookup)",
 };
 const metadata = { action: "query", format: "json", formatversion: "2", maxlag: "5" };
 const commons = "https://commons.wikimedia.org/w/api.php";

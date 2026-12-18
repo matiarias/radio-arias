@@ -29,4 +29,8 @@ DM Sans variable (TTF y WOFF2 comprimido localmente con wawoff2) · [Google Font
 
 [Catálogo de créditos por archivo](data/photos.json). Cada ficha identifica el título, autor, página de origen y licencia. El catálogo apunta a las imágenes de sus proveedores. El sitio aplica encuadre con CSS.
 
-Imágenes para compartir en /share/es y /share/en · Radio Arias · Diseño local generado desde el código de app/share, licencia MIT del proyecto.
+Imágenes para compartir en /share/es y /share/en · Radio Atlas · Diseño local generado desde el código de app/share, licencia MIT del proyecto.
+
+## Homenaje
+
+Archivo familiar Arias · [Selección autorizada](public/memorial) · Diez copias web y [dedicatoria bilingüe](data/memorial.json) autorizadas para Radio Atlas. Los titulares conservan sus derechos sobre las fotografías.
