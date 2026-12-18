@@ -1,4 +1,4 @@
-# Radio Arias
+# Radio Atlas
 
 [Español](README.md) · **English**
 
@@ -10,7 +10,7 @@ A check mark identifies the selected station. Hover over another station or focu
 
 Open **Privacy** at the bottom of the page to see what your browser stores, how location is used and which services receive data.
 
-## Explore Radio Arias
+## Explore Radio Atlas
 
 **Search** suggests ten cities from different countries and territories with FM listings. Reopening the dialog avoids the previous ten when enough places are available. Type to find places and stations. **More results** appends up to 20 places without moving the viewport. If a request fails, retry the same page.
 **Map** rotates eight highlights from the top 24 destinations by FM listing count, with one candidate per country or territory. Select a cluster to zoom in or use **Filter lights** even without WebGL. Lights estimate directory coverage. Live availability depends on each broadcaster.
@@ -25,24 +25,30 @@ Nearby listings show the catalog region and country. When the region is missing,
 
 **Contact** links to LinkedIn, GitHub and email. To correct or remove a listing, email the station name, location and reason. **Terms of use** explains the scope of the directory.
 
+Studio features the dedication to Carlos Alberto Arias in Spanish and English, with ten approved photographs. Use the arrows or swipe to browse the album. [Design](DESIGN.md).
+
+**Tribute** opens the dedication from the information links at the bottom of the page. Destination cards with guides link to the city and keep playback active during navigation.
+
 ## Screenshots
 
-| Screen                         | Desktop                               | Mobile                                 |
-| ------------------------------ | ------------------------------------- | -------------------------------------- |
-| FM by city                     | [Desktop](docs/cities-en-1150.png)    | [Mobile](docs/cities-en-390.png)       |
-| FM by city in Spanish          | [Desktop](docs/cities-es-1150.png)    | [Mobile](docs/cities-es-390.png)       |
-| Contact                        | [Desktop](docs/contact-en-1150.png)   | [Mobile](docs/contact-en-390.png)      |
-| Contact in Spanish             | [Desktop](docs/contact-es-1150.png)   | [Mobile](docs/contact-es-390.png)      |
-| Home                           | [Desktop](docs/horizonte.png)         | [Mobile](docs/movil.png)               |
-| Home in English                | [Desktop](docs/home-en-1150.png)      | [Mobile](docs/home-en-390.png)         |
-| Directory in English           | [Desktop](docs/directory-en-1150.png) | [Mobile](docs/directory-en-390.png)    |
-| Search                         | [Desktop](docs/buscar.png)            | [Mobile](docs/buscar-movil.png)        |
-| More results                   | [Desktop](docs/resultados.png)        | [Mobile](docs/resultados-movil.png)    |
-| My location                    | [Desktop](docs/ubicacion.png)         | [Mobile](docs/ubicacion-movil.png)     |
-| Regional map                   | [Desktop](docs/region.png)            | [Mobile](docs/mapa-movil.png)          |
-| Station picker                 | [Desktop](docs/selector-onda.png)     | [Mobile](docs/selector-onda-movil.png) |
-| Selected station               | [Desktop](docs/onda1150.png)          | [Mobile](docs/onda390.png)             |
-| Directory and blocked playback | [Desktop](docs/directorio-1150.png)   | [Mobile](docs/directorio-390.png)      |
+| Screen                               | Desktop                               | Mobile                                 |
+| ------------------------------------ | ------------------------------------- | -------------------------------------- |
+| Tribute                              | [Desktop](docs/tribute-en-1150.png)   | [Mobile](docs/tribute-en-390.png)      |
+| Tribute in Spanish                   | [Desktop](docs/tribute-es-1150.png)   | [Mobile](docs/tribute-es-390.png)      |
+| Stations and destinations            | [Desktop](docs/cities-en-1150.png)    | [Mobile](docs/cities-en-390.png)       |
+| Stations and destinations in Spanish | [Desktop](docs/cities-es-1150.png)    | [Mobile](docs/cities-es-390.png)       |
+| Contact                              | [Desktop](docs/contact-en-1150.png)   | [Mobile](docs/contact-en-390.png)      |
+| Contact in Spanish                   | [Desktop](docs/contact-es-1150.png)   | [Mobile](docs/contact-es-390.png)      |
+| Home                                 | [Desktop](docs/horizonte.png)         | [Mobile](docs/movil.png)               |
+| Home in English                      | [Desktop](docs/home-en-1150.png)      | [Mobile](docs/home-en-390.png)         |
+| Directory in English                 | [Desktop](docs/directory-en-1150.png) | [Mobile](docs/directory-en-390.png)    |
+| Search                               | [Desktop](docs/buscar.png)            | [Mobile](docs/buscar-movil.png)        |
+| More results                         | [Desktop](docs/resultados.png)        | [Mobile](docs/resultados-movil.png)    |
+| My location                          | [Desktop](docs/ubicacion.png)         | [Mobile](docs/ubicacion-movil.png)     |
+| Regional map                         | [Desktop](docs/region.png)            | [Mobile](docs/mapa-movil.png)          |
+| Station picker                       | [Desktop](docs/selector-onda.png)     | [Mobile](docs/selector-onda-movil.png) |
+| Selected station                     | [Desktop](docs/onda1150.png)          | [Mobile](docs/onda390.png)             |
+| Directory and blocked playback       | [Desktop](docs/directorio-1150.png)   | [Mobile](docs/directorio-390.png)      |
 
 [Continental map](docs/america.png)
 
@@ -93,7 +99,7 @@ Run `npm run geo:refresh` with network access and ZIP-capable tar to import GeoN
 
 Set **SITE_URL** to the final HTTPS origin without a path before building for production. Leave it unset for development, CI and previews. Without it pages use noindex, the sitemap stays empty and no placeholder domain is published. Rebuild after a domain change. Automatic location on the homepage requires prior permission. Use My location to enable it.
 
-Both homepages and the guides in lib/guides.ts have ES and EN versions. /en/radio/new-york and /es/radio/new-york open the requested destination even with a saved city. Navigation preserves Onda. The live directory is fetched separately. Check /robots.txt, /sitemap.xml, canonical URLs, language links and /share/en before requesting indexing in Search Console. Social images are local Radio Arias designs based on the project icon.
+Radio Atlas offers live FM radio across the Americas. The “FM radio by country and city” index links to ten destinations with individual titles and descriptions. Both homepages and the guides in lib/guides.ts have ES and EN versions. /en/radio/new-york and /es/radio/new-york open the requested destination even with a saved city. Navigation preserves Onda. The live directory is fetched separately. Check /robots.txt, /sitemap.xml, canonical URLs, language links and /share/en before requesting indexing in Search Console. Radio Atlas uses Open Graph and Twitter Cards with 1200 × 630 images. [English preview](docs/atlas-en.png) · [Spanish preview](docs/atlas-es.png).
 
 The CSP permits inline Next bootstrap scripts and HTTPS radio redirects. Directory concurrency limits apply per instance. Configure global limits and HSTS with the hosting provider. Measure LCP, INP and CLS with field data. Axe tests complement manual screen reader checks.
 

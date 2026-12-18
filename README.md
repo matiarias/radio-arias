@@ -1,4 +1,4 @@
-# Radio Arias
+# Radio Atlas
 
 **Español** · [English](README.en.md)
 
@@ -27,12 +27,18 @@ Las fichas cercanas muestran la región y el país del catálogo. Cuando falta l
 
 **Contacto** reúne LinkedIn, GitHub y correo. Para corregir o retirar una ficha, enviá la emisora, localidad y motivo por correo. **Términos de uso** explica el alcance del directorio.
 
+Estudio presenta la dedicatoria a Carlos Alberto Arias en español e inglés y diez fotografías autorizadas. Usá las flechas o deslizá para recorrer el álbum. [Diseño](DESIGN.md).
+
+**Homenaje** abre la dedicatoria desde la fila de enlaces informativos al final de la página. Las tarjetas de destinos con guía permiten abrir el enlace de la ciudad y seguir escuchando al navegar.
+
 ## Capturas
 
 | Pantalla                      | Escritorio                               | Móvil                                 |
 | ----------------------------- | ---------------------------------------- | ------------------------------------- |
-| FM por ciudad                 | [Escritorio](docs/cities-es-1150.png)    | [Móvil](docs/cities-es-390.png)       |
-| FM por ciudad en inglés       | [Escritorio](docs/cities-en-1150.png)    | [Móvil](docs/cities-en-390.png)       |
+| Homenaje                      | [Escritorio](docs/tribute-es-1150.png)   | [Móvil](docs/tribute-es-390.png)      |
+| Homenaje en inglés            | [Escritorio](docs/tribute-en-1150.png)   | [Móvil](docs/tribute-en-390.png)      |
+| Radios y destinos             | [Escritorio](docs/cities-es-1150.png)    | [Móvil](docs/cities-es-390.png)       |
+| Radios y destinos en inglés   | [Escritorio](docs/cities-en-1150.png)    | [Móvil](docs/cities-en-390.png)       |
 | Contacto                      | [Escritorio](docs/contact-es-1150.png)   | [Móvil](docs/contact-es-390.png)      |
 | Contacto en inglés            | [Escritorio](docs/contact-en-1150.png)   | [Móvil](docs/contact-en-390.png)      |
 | Inicio                        | [Escritorio](docs/horizonte.png)         | [Móvil](docs/movil.png)               |
@@ -95,7 +101,7 @@ Ejecutá `npm run geo:refresh` con red y tar compatible con ZIP para importar Ge
 
 Antes de compilar para producción, configurá **SITE_URL** con el origen HTTPS definitivo, sin ruta. Dejala sin definir en desarrollo, CI y previews. Así las páginas llevan noindex, el sitemap queda vacío y no se publica un dominio ficticio. Recompilá al cambiar el dominio. Las solicitudes de ubicación al abrir la portada requieren permiso previo. Para habilitarlo usá Mi ubicación.
 
-Las dos portadas y las guías de lib/guides.ts tienen versiones ES y EN. Los enlaces /es/radio/new-york y /en/radio/new-york abren el destino aunque haya otra ciudad guardada. Al navegar, Onda mantiene su estado. El directorio en vivo se consulta por separado. Verificá /robots.txt, /sitemap.xml, las URLs canónicas, los enlaces entre idiomas y /share/es antes de solicitar indexación en Search Console. Las imágenes sociales son composiciones locales de Radio Arias basadas en el icono del proyecto.
+Radio Atlas permite escuchar FM en vivo de toda América. El índice «Radios FM por país y ciudad» enlaza diez destinos, con títulos y descripciones propios. Las dos portadas y las guías de lib/guides.ts tienen versiones ES y EN. Los enlaces /es/radio/new-york y /en/radio/new-york abren el destino aunque haya otra ciudad guardada. Al navegar, Onda mantiene su estado. El directorio en vivo se consulta por separado. Verificá /robots.txt, /sitemap.xml, las URLs canónicas, los enlaces entre idiomas y /share/es antes de solicitar indexación en Search Console. Las tarjetas de Radio Atlas usan Open Graph y Twitter Cards con imágenes de 1200 × 630. [Vista previa en español](docs/atlas-es.png) · [Vista previa en inglés](docs/atlas-en.png).
 
 La CSP conserva los scripts de inicio en línea de Next y las radios HTTPS con redirecciones. El límite concurrente del directorio es por instancia. Configurar límites globales y HSTS al elegir el proveedor. Medir LCP, INP y CLS con tráfico real. Las pruebas de axe no reemplazan una revisión con lector de pantalla.
 

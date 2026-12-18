@@ -11,7 +11,7 @@ import { fmEvidence } from "../lib/fm.ts";
         "https://de1.api.radio-browser.info/json/stations/search?has_geo_info=true&limit=3000&order=stationuuid&offset=" +
         offset;
       const response = await fetch(url, {
-        headers: { "User-Agent": "RadioArias/0.3 map metadata" },
+        headers: { "User-Agent": "RadioAtlas/0.3 map metadata" },
         signal: AbortSignal.timeout(45000),
       });
       if (!response.ok) throw Error(response.status);

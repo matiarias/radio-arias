@@ -1,18 +1,30 @@
-# Radio Arias · Continuidad del proyecto
+# Radio Atlas · Continuidad del proyecto
 
-Revisión del 17 de diciembre de 2026. Este documento está pensado para comenzar otro chat sin perder las decisiones de producto ni el estado de la implementación.
+## Para comenzar el próximo chat
 
-## Fase 3 · Preparación para producción
+Abrí el checkout de Radio Atlas en la rama feat/memorial. Leé AGENTS.md y ambos README. Comprobá el directorio con git rev-parse --show-toplevel y revisá git status -sb, git log -1 y git diff antes de editar. Al redactar esta guía, main y la base local coinciden en 708bbe6 (PR #9 integrado manualmente, CI verde). Hay trabajo local pendiente de revisión, incluido components/memorial-entry.tsx y capturas. Conservarlo al sincronizar.
 
-El PR #7 se integró en main con 815f186. La rama local de fase 3 retira Luz ambiente, conserva las preferencias anteriores compatibles y reserva el extremo derecho de Onda para la futura entrada al homenaje. El espacio permanece oculto. El pie incluye Privacidad, Términos de uso, Contacto y Créditos y fuentes.
+**Objetivo inmediato.** Matias va a reunir fotos y videos de su papá, incluido un fragmento de radio en vivo en el que se lo ve y se escucha su voz. Retomar desde la revisión de Estudio y la dedicatoria. Radio Atlas es el nombre definitivo. La identidad elegida es Lejanía · Vuelta al mundo. El proyecto es personal, gratuito y sin fines de lucro.
+
+**Decisiones aprobadas.** Horizonte usa DM Sans, pervinca y fotografía. Onda mantiene la FM al navegar y cambiar de idioma. Luz ambiente se retiró. La entrada elegida es la opción A, micrófono cálido #EACAA2 con Homenaje en cursiva al inicio de los enlaces informativos, también en móvil. Ver [escritorio](tribute-es-1150.png) y [móvil](tribute-es-390.png). Contacto usa Matias sin tilde, Software Engineer y la frase Espero que al sintonizar. Mantener solo LinkedIn, GitHub y correo.
+
+**Estudio aprobado.** Publicación autorizada de la dedicatoria bilingüe de data/memorial.json y las diez copias de public/memorial. Mantener privados los originales y demás archivos en assets/memorial.
+
+**Mapa técnico.** components/horizon.tsx integra las ciudades, los paneles y el reproductor. components/memorial-entry.tsx contiene el botón, app/geography.css su estilo y lib/messages.ts las traducciones. components/contact.tsx contiene el texto personal. components/onda-player.tsx y lib/tuner.ts manejan el audio. TanStack Query y fetch gestionan las consultas. Las guías de lib/guides.ts siguen en /[lang]/radio/[slug] y el sitemap público. Las tarjetas rotativas enlazan a las guías cuando corresponde. Se retiró el desplegable fijo de seis ciudades.
+
+**Verificación y entrega.** Node 24, npm ci para un clon limpio y npm run skills:install para restaurar las cinco guías. Usar npm run dev -- --port 3218 si el servidor está apagado. Revisar /es y /en, teclado, Escape, foco, texto largo, volumen y FM activa. Ejecutar los controles del README sobre el build de producción. Mostrar resultados y capturas antes de hacer commit. Esperar instrucciones para push, PR, merge y despliegue. Mantener la convención feat/, fix/, chore/ y demás prefijos definidos en README.
+
+## Plan vigente
 
 - **3A · Privacidad.** Información sobre almacenamiento, ubicación y proveedores en ES y EN. Los [datos de contacto](contact-es-390.png) incluyen LinkedIn, GitHub y correo. Las solicitudes se atienden por correo sin formulario. Verificar nombre, localidad, fuente y motivo antes de decidir sobre la ficha local. Si el error proviene de Radio Browser, distinguir la corrección en origen del cambio local y comunicar el resultado. El portfolio queda pendiente. La documentación es informativa y no constituye una evaluación jurídica.
-- **3B · Calidad.** Seis guías por idioma, metadatos, sitemap, robots, imágenes sociales, pruebas de accesibilidad y políticas HTTP en feat/seo-and-web-quality. El PR #8 se integró en 84c0a74. Las vistas previas permanecen fuera del índice. En 3C configurar SITE_URL antes del build público y validar Search Console, límites del proveedor y métricas reales.
-- **3C · Despliegue.** Evaluar infraestructura, costos, dominio y monitoreo. Publicar solo con autorización.
-- **4 · Identidad y homenaje.** Preparar el acceso desde Onda y trabajar únicamente con materiales aprobados. La escucha debe continuar al abrir y cerrar el homenaje.
+- **3B · Calidad.** Diez guías por idioma, metadatos, sitemap, robots, imágenes sociales, pruebas de accesibilidad y políticas HTTP en feat/seo-and-web-quality. El PR #8 se integró en 84c0a74. Las vistas previas permanecen fuera del índice. En 3C configurar SITE_URL antes del build público y validar Search Console, límites del proveedor y métricas reales.
+- **4 · Identidad y homenaje.** El PR #9 se integró en 708bbe6. Estudio implementado para revisión local. La identidad de Radio Atlas está aprobada. La dedicatoria está aprobada.
+- **3C · Despliegue final.** Despliegue autorizado en Vercel Hobby desde main. Configurar SITE_URL de producción y validar la URL pública.
 - **5 · Opcional.** Mantener la cobertura en América durante el lanzamiento. Evaluar la expansión geográfica en una iteración futura, después de observar el funcionamiento y la adopción durante los primeros días en producción. Considerar también directorio propio, galerías e idiomas según uso.
 
-## Estado de las fases anteriores
+## Archivo histórico de las fases anteriores
+
+Ante diferencias con decisiones antiguas, usar el plan vigente de arriba.
 
 La fase de fotografía se cierra con 120 galerías, 83 con varias portadas, búsqueda bajo demanda y fondo gráfico. [Buscar](buscar.png) renueva diez sugerencias y [Más resultados](resultados.png) conserva la posición. [Mapa](region.png) rota ocho destacados entre 24 líderes por fichas FM. [Mi ubicación](ubicacion.png) comparte alineación y radio de botón con el resto de Horizonte. Consultar [README](../README.md) o su [versión inglesa](../README.en.md) para uso, pruebas y capturas móviles.
 
@@ -124,7 +136,7 @@ El reproductor anterior elegía la presentación según la existencia de una fue
 
 Los cuatro canales meteorológicos avanzaron en Chromium silenciado en una prueba anterior. [WeatherIndex](https://wxindex.org/api/), [GWES](https://weatherradio.org/). Pueden tener demora y no deben usarse para alertas. FM Activa de Chivilcoy y Radio Activa 88.7 de San Juan son emisoras distintas. No existe integración directa verificada de una FM de San Juan en este corte.
 
-[Radio Browser](https://api.radio-browser.info/) permite usar la API sin presentar el proyecto por correo. [Su formulario](https://www.radio-browser.info/add) distingue los datos del contenido emitido. [World’s Radio](https://www.worldsradio.com/about) describe conexiones directas y una excepción para HTTP. Su [política de retiro](https://www.worldsradio.com/copyright) ilustra su modelo. No se trasladan permisos de otro sitio a Radio Arias. Mantener MIT. No se contactó a emisoras ni proveedores.
+[Radio Browser](https://api.radio-browser.info/) permite usar la API sin presentar el proyecto por correo. [Su formulario](https://www.radio-browser.info/add) distingue los datos del contenido emitido. [World’s Radio](https://www.worldsradio.com/about) describe conexiones directas y una excepción para HTTP. Su [política de retiro](https://www.worldsradio.com/copyright) ilustra su modelo. No se trasladan permisos de otro sitio a Radio Atlas. Mantener MIT. No se contactó a emisoras ni proveedores.
 
 ## Prueba manual y evidencias
 

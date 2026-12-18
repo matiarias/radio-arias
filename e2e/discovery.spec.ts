@@ -34,7 +34,7 @@ test("localizes with permission without sending coordinates", async ({ page, con
   expect([...new Set(radii)]).toEqual([radius]);
   await page.getByRole("checkbox").uncheck();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Radio Arias, volver al inicio" }).click();
+  await page.getByRole("button", { name: "Radio Atlas, volver al inicio" }).click();
   await page.reload();
   await expect(page.locator("h1")).toHaveText("Gran San Juan");
   await expect(page.locator("time").first()).toHaveText(/\d\d:\d\d/);
@@ -62,7 +62,7 @@ test("rotates the city cover on return and keeps it when refreshing suggestions"
   await expect(image).toBeVisible();
   const initial = await image.getAttribute("src");
   await page.getByRole("button", { name: "Ciudad siguiente" }).click();
-  await page.getByRole("button", { name: "Radio Arias, volver al inicio" }).click();
+  await page.getByRole("button", { name: "Radio Atlas, volver al inicio" }).click();
   await expect(image).toBeVisible();
   await expect(image).not.toHaveAttribute("src", initial!);
   const rotated = await image.getAttribute("src");

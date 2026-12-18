@@ -3,6 +3,46 @@ import { titles, descriptions, type Locale } from "./languages";
 // Only publish destinations with an editorial introduction in both languages.
 export const guides = [
   {
+    id: "pe",
+    slug: "lima",
+    es: "Lima",
+    en: "Lima",
+    summary: {
+      es: "Escuchá radios FM de Lima, Perú. Buscá por nombre de emisora o explorá las señales de los distritos de la capital en el mapa.",
+      en: "Listen to live FM radio from Lima, Peru. Search by station name or explore the capital’s districts on the map.",
+    },
+  },
+  {
+    id: "pa",
+    slug: "ciudad-de-panama",
+    es: "Ciudad de Panamá",
+    en: "Panama City",
+    summary: {
+      es: "Descubrí las radios FM de Ciudad de Panamá. Para explorar más allá de la capital, elegí otra localidad de Panamá en el mapa.",
+      en: "Explore live FM stations in Panama City, Panama. Select another town on the map to hear radio from beyond the capital.",
+    },
+  },
+  {
+    id: "pr",
+    slug: "san-juan-puerto-rico",
+    es: "San Juan de Puerto Rico",
+    en: "San Juan, Puerto Rico",
+    summary: {
+      es: "Escuchá las emisoras FM de San Juan de Puerto Rico. Explorá el área metropolitana o elegí otro municipio de la isla en el mapa.",
+      en: "Tune in to FM stations in San Juan, Puerto Rico. Explore the metro area or choose another municipality on the island.",
+    },
+  },
+  {
+    id: "cw",
+    slug: "willemstad",
+    es: "Willemstad",
+    en: "Willemstad",
+    summary: {
+      es: "Escuchá radios locales de Willemstad, capital de Curazao. Explorá el mapa del Caribe para pasar de una isla a otra sin interrumpir la señal.",
+      en: "Listen to local FM radio in Willemstad, the capital of Curaçao. Explore nearby Caribbean islands on the map while your station keeps playing.",
+    },
+  },
+  {
     id: "vista",
     slug: "gran-san-juan",
     es: "Gran San Juan",
@@ -71,7 +111,7 @@ export function pageInfo(lang: Locale, guide?: Guide) {
     languages: { es: path("es"), en: path("en"), "x-default": path("es") },
     title: guide
       ? (lang === "es" ? "Radios FM en vivo en " + guide.es : "Live FM radio in " + guide.en) +
-        " | Radio Arias"
+        " | Radio Atlas"
       : titles[lang],
     description: guide ? guide.summary[lang] : descriptions[lang],
   };

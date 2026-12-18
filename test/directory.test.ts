@@ -61,7 +61,7 @@ it("omits empty country filters for name search", async () => {
 
 it("redirects only a matching FM UUID to its public HTTPS media URL", async () => {
   const endpoint = new Request(
-    "https://radio-arias.example/api/stations/" + row.stationuuid + "/stream",
+    "https://radio-atlas.example/api/stations/" + row.stationuuid + "/stream",
   );
   const resolve = (uuid: string) => stream(endpoint, { params: Promise.resolve({ uuid }) });
   let responseRow: unknown = row;

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Locale } from "@/lib/languages";
+import { shareLines, type Locale } from "@/lib/languages";
 import { pageInfo, type Guide } from "@/lib/guides";
 
 // Keep the player mounted when changing language or following a destination.
@@ -25,6 +25,10 @@ export function usePageInfo(lang: Locale, guide?: Guide) {
     set(
       'meta[property="og:image"],meta[name="twitter:image"]',
       new URL("/share/" + lang, canonical.href).href,
+    );
+    set(
+      'meta[property="og:image:alt"],meta[name="twitter:image:alt"]',
+      "Radio Atlas · " + shareLines[lang],
     );
     for (const [locale, href] of Object.entries(languages)) {
       document

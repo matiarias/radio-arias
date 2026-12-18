@@ -119,7 +119,7 @@ test("isolates city and region results, cancels late pages and reuses fresh list
   await list.getByRole("button", { name: "Escuchar emisora La Mega 97.9" }).click();
   await expect(page.locator("footer")).toContainText("Zona de Brooklyn, Estados Unidos");
   await expect(list).not.toContainText("FM Jáchal");
-  await page.getByRole("button", { name: "Radio Arias, volver al inicio" }).click();
+  await page.getByRole("button", { name: "Radio Atlas, volver al inicio" }).click();
   await expect(list).toContainText("Light FM");
   await expect(list).not.toContainText("La Mega");
   await expect(page.locator("footer")).toContainText("La Mega");

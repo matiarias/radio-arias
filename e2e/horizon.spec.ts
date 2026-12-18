@@ -48,11 +48,22 @@ test("explore independently, restore selection and return to station", async ({
   await expect(page.locator("footer")).toContainText("Light FM");
   await expect(page.getByText("Radios de muestra")).toHaveCount(0);
   await expect(button("Luz ambiente")).toHaveCount(0);
-  await expect(page.locator("footer [data-slot=memorial]")).toBeHidden();
+  await button("Homenaje").hover();
+  await expect(button("Homenaje")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await button("Homenaje").click();
+  await expect(page.getByRole("dialog")).toContainText("Lo llevo todos los días en mi corazón.");
+  await expect(page.locator(".studio-strip output")).toHaveText("01 / 10");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(".studio-strip output")).toHaveText("10 / 10");
+  await button("Ver foto completa").click();
+  await page.keyboard.press("Escape");
+  await expect(button("Ver foto completa")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button("Homenaje")).toBeFocused();
   await button("Favoritas").click();
   await expect(page.getByRole("dialog")).toContainText("Light FM");
   await page.keyboard.press("Escape");
-  await button("Radio Arias, volver al inicio").click();
+  await button("Radio Atlas, volver al inicio").click();
   await expect(button("Favorita Light FM")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("audio")).toHaveCount(0);
 });
@@ -122,9 +133,21 @@ test("long station details fit the dock and retain their full text", async ({ pa
 
 test("Onda persists volume without audio", async ({ page }) => {
   const level = page.getByRole("slider", { name: "Volumen de radio" });
-  await level.fill("15");
+  await level.fill("55");
+  await page.addInitScript(() => {
+    function sample() {
+      const slider = document.querySelector<HTMLInputElement>('.mixer input[type="range"]');
+      if (slider && getComputedStyle(slider).visibility === "visible") {
+        slider.dataset.firstVisibleValue = slider.value;
+        return;
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
   await page.reload();
-  await expect(level).toHaveValue("15");
+  await expect(level).toHaveValue("55");
+  await expect(level).toHaveAttribute("data-first-visible-value", "55");
 });
 test("Onda retries once", async ({ page }) => {
   await page.getByRole("button", { name: "Elegir señal en vivo" }).click();

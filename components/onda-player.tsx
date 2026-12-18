@@ -6,7 +6,6 @@ import {
   useImperativeHandle,
   useCallback,
   useLayoutEffect,
-  useRef,
   useState,
 } from "react";
 import {
@@ -47,8 +46,8 @@ export function OndaPlayer({
   favorite: boolean;
 }) {
   const { t } = useLanguage();
-  const [volume, setVolume] = useState(30);
-  const level = useRef<HTMLInputElement>(null);
+  const [savedLevel, setVolume] = useState<number | null>(null);
+  const volume = savedLevel ?? 30;
   const idle = source ? "Escuchar" : "Elegir señal en vivo";
   const [tuner] = useState(() => new Tuner());
   const status = useSyncExternalStore(tuner.subscribe, tuner.getStatus, tuner.getStatus);
@@ -56,17 +55,15 @@ export function OndaPlayer({
   const busy =
     playing || status === "Conectando" || status === "Reconectando" || status === "Cambiando";
   const restore = useCallback((input: HTMLInputElement | null) => {
-    level.current = input;
     if (!input) return;
+    let initial = 30;
     try {
       const value = localStorage.getItem(key);
-      if (level.current && value && Number(value) >= 0 && Number(value) <= 100) {
-        level.current.value = value;
-        setVolume(Number(value));
-      }
+      if (value?.trim() && Number(value) >= 0 && Number(value) <= 100) initial = Number(value);
     } catch {
       /* Storage is optional. */
     }
+    setVolume(initial);
   }, []);
   useLayoutEffect(() => () => tuner.stop(), [tuner]);
   useLayoutEffect(() => {
@@ -154,7 +151,8 @@ export function OndaPlayer({
           aria-label={t("Volumen de radio")}
           ref={restore}
           type="range"
-          defaultValue="30"
+          value={volume}
+          style={{ visibility: savedLevel === null ? "hidden" : "visible" }}
           min="0"
           max="100"
           aria-valuetext={volume + " %"}
@@ -170,7 +168,7 @@ export function OndaPlayer({
             }
           }}
         />
-        <span aria-hidden="true">{volume}%</span>
+        <span aria-hidden="true">{savedLevel === null ? null : volume + "%"}</span>
       </div>
     </div>
   );

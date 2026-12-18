@@ -42,3 +42,6 @@ next-env.d.ts
 .env*
 !.env.example
 /public/map-worker.mjs
+
+# Private memorial previews and family photographs
+/assets/memorial/
