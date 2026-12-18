@@ -56,6 +56,10 @@ test("explore independently, restore selection and return to station", async ({
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator(".studio-strip output")).toHaveText("10 / 10");
   await button("Ver foto completa").click();
+  const fullPhoto = page.getByRole("dialog", { name: "Ver foto completa" });
+  await expect(fullPhoto.locator("img")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(fullPhoto.getByRole("button", { name: "Cerrar" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(button("Ver foto completa")).toBeFocused();
   await page.keyboard.press("Escape");

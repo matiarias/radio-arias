@@ -139,6 +139,16 @@ test("English dialogs, map filtering, directory details and saved stations", asy
   async function open(trigger: string, title: string) {
     await button(trigger).click();
     await expect(dialog).toHaveAccessibleName(title);
+    const closeButton = dialog.getByRole("button", { name: "Close", exact: true });
+    await expect(closeButton).not.toBeFocused();
+    if (title === "Search" || title === "Cities") {
+      await expect(dialog.getByRole("searchbox")).toBeFocused();
+    } else {
+      await expect(dialog.getByRole("heading", { name: title, exact: true })).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(closeButton).toBeFocused();
+      await expect(closeButton).toHaveCSS("outline-style", "solid");
+    }
   }
   async function close() {
     expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
@@ -163,6 +173,10 @@ test("English dialogs, map filtering, directory details and saved stations", asy
   await close();
   await open("Terms of use", "Terms of use");
   await expect(dialog).toContainText("Corrections and removals");
+  await close();
+  await open("Contact", "Contact");
+  await close();
+  await open("Tribute", "Tribute");
   await close();
   await open("Privacy", "Privacy");
   await expect(dialog).toContainText("On this device");

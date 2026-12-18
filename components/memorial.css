@@ -163,6 +163,9 @@
   border: 0;
   border-radius: 0;
 }
+.studio-full img:focus {
+  outline: none;
+}
 .studio-full img {
   object-fit: contain;
 }

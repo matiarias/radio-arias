@@ -10,6 +10,7 @@ export function Memorial() {
   const { lang, t } = useLanguage();
   const [index, setIndex] = useState(0);
   const full = useRef<HTMLDialogElement>(null);
+  const fullPhoto = useRef<HTMLImageElement>(null);
   const start = useRef(0);
   const count = data.photos.length;
   useEffect(() => {
@@ -72,6 +73,7 @@ export function Memorial() {
           onClick={(event) => {
             event.currentTarget.focus({ preventScroll: true });
             full.current?.showModal();
+            fullPhoto.current?.focus({ preventScroll: true });
           }}
         >
           <FiMaximize />
@@ -109,7 +111,7 @@ export function Memorial() {
         <em>{letter.closing}</em>
       </article>
       <dialog ref={full} className="studio-full" aria-label={t("Ver foto completa")}>
-        <Image unoptimized fill src={photo.src} alt={photo[lang]} />
+        <Image ref={fullPhoto} tabIndex={-1} unoptimized fill src={photo.src} alt={photo[lang]} />
         <button aria-label={t("Cerrar")} onClick={() => full.current?.close()}>
           <FiX />
         </button>

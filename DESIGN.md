@@ -12,6 +12,10 @@ Leé esta guía junto con [AGENTS.md](AGENTS.md) antes de tocar la interfaz. El 
 - El foco de teclado debe ser visible y distinguible del hover. No quitar el contorno para esconder un fondo. Mantener objetivos de 44 px y etiquetas accesibles en botones de solo icono.
 - Respetar prefers-reduced-motion en transiciones y animaciones. Verificar contraste, teclado, foco al cerrar, Escape, gestos, texto largo, errores, carga y estados vacíos en ES y EN, escritorio y móvil.
 
+En pantallas táctiles, conservar el desplazamiento sin ampliar la página mediante gestos. Mantener la ampliación de fotos de Estudio y usar al menos 16 px en campos de búsqueda. Comprobar el ajuste a 320 px de ancho.
+
+Al abrir un diálogo, enfocar el título. Buscar y Ciudades enfocan su campo de búsqueda. La vista ampliada enfoca la fotografía para anunciar su descripción. Conservar el indicador visible en controles enfocados con teclado.
+
 ## Recorrido y Onda
 
 - Renovar nueve de diez destinos conservando el primero y la selección. Verificar estabilidad al geolocalizar y renovar, foco de Ver radios y etiquetas del mapa libres de controles.
