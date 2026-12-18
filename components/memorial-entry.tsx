@@ -6,7 +6,10 @@ export function MemorialEntry({ open }: { open: () => void }) {
   return (
     <button
       className="memorial-entry"
-      onClick={open}
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        open();
+      }}
       aria-haspopup="dialog"
       aria-label={label}
       title={label}

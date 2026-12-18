@@ -59,6 +59,7 @@ test("explore independently, restore selection and return to station", async ({
   await page.keyboard.press("Escape");
   await expect(button("Ver foto completa")).toBeFocused();
   await page.keyboard.press("Escape");
+  await expect(button("Homenaje")).toBeFocused();
   await button("Favoritas").click();
   await expect(page.getByRole("dialog")).toContainText("Light FM");
   await page.keyboard.press("Escape");

@@ -69,7 +69,10 @@ export function Memorial() {
         <button
           className="studio-expand"
           aria-label={t("Ver foto completa")}
-          onClick={() => full.current?.showModal()}
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            full.current?.showModal();
+          }}
         >
           <FiMaximize />
         </button>
