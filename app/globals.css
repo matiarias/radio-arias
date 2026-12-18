@@ -146,34 +146,6 @@ header .wrap .brand {
   color: #a6beff;
   text-transform: uppercase;
 }
-.atlas-guides {
-  margin-top: 26px;
-  color: var(--color-muted);
-  font-size: 14px;
-}
-.atlas-guides summary {
-  cursor: pointer;
-  line-height: 44px;
-  width: fit-content;
-}
-.atlas-guides p {
-  max-width: 68ch;
-  margin: 8px 0 12px;
-}
-.atlas-guides div {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
-  gap: 0 20px;
-}
-.atlas-guides a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-accent);
-}
-.atlas-guides a:hover {
-  text-decoration: underline;
-}
 @media (max-width: 440px) {
   header .wrap .brand {
     font-size: clamp(14px, 4.6vw, 20px);

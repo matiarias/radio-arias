@@ -1,7 +1,4 @@
 export const english = {
-  "Radios FM por país y ciudad": "FM radio by country and city",
-  "¿Te gusta descubrir radios del mundo? En Radio Atlas podés escuchar emisoras de América en vivo. Elegí una ciudad o recorré el mapa para encontrar más señales.":
-    "Love discovering radio stations around the world? Radio Atlas brings you live FM radio from across the Americas. Choose a city or explore the map to find more stations.",
   "Ir a las emisoras": "Skip to stations",
   "Radio Atlas, volver al inicio": "Radio Atlas, return home",
   local: "local time",

@@ -99,7 +99,7 @@ Run `npm run geo:refresh` with network access and ZIP-capable tar to import GeoN
 
 Set **SITE_URL** to the final HTTPS origin without a path before building for production. Leave it unset for development, CI and previews. Without it pages use noindex, the sitemap stays empty and no placeholder domain is published. Rebuild after a domain change. Automatic location on the homepage requires prior permission. Use My location to enable it.
 
-Radio Atlas offers live FM radio across the Americas. The “FM radio by country and city” index links to ten destinations with individual titles and descriptions. Both homepages and the guides in lib/guides.ts have ES and EN versions. /en/radio/new-york and /es/radio/new-york open the requested destination even with a saved city. Navigation preserves Onda. The live directory is fetched separately. Check /robots.txt, /sitemap.xml, canonical URLs, language links and /share/en before requesting indexing in Search Console. Radio Atlas uses Open Graph and Twitter Cards with 1200 × 630 images. [English preview](docs/atlas-en.png) · [Spanish preview](docs/atlas-es.png).
+Radio Atlas offers live FM radio across the Americas. The sitemap includes ten destination guides with individual titles and descriptions. City cards link to their guides when available. Both homepages and the guides in lib/guides.ts have ES and EN versions. /en/radio/new-york and /es/radio/new-york open the requested destination even with a saved city. Navigation preserves Onda. The live directory is fetched separately. Check /robots.txt, /sitemap.xml, canonical URLs, language links and /share/en before requesting indexing in Search Console. Radio Atlas uses Open Graph and Twitter Cards with 1200 × 630 images. [English preview](docs/atlas-en.png) · [Spanish preview](docs/atlas-es.png).
 
 The CSP permits inline Next bootstrap scripts and HTTPS radio redirects. Directory concurrency limits apply per instance. Configure global limits and HSTS with the hosting provider. Measure LCP, INP and CLS with field data. Axe tests complement manual screen reader checks.
 
@@ -122,7 +122,7 @@ npm audit --package-lock-only --include=dev --audit-level=high
 
 Playwright serves the production build on port 3100 or uses `PLAYWRIGHT_BASE_URL`. Tests use controlled media. Use `npm run test:watch` for watch mode, `npm run format` for formatting and `npm start` to serve production. Husky runs lint-staged before commits.
 
-[CI](https://github.com/matiarias/radio-arias/actions/workflows/ci.yml) · [Radio Browser](https://docs.radio-browser.info/) · [Project notes in Spanish](docs/CONTINUIDAD.md)
+[CI](https://github.com/matiarias/radio-atlas/actions/workflows/ci.yml) · [Radio Browser](https://docs.radio-browser.info/) · [Project notes in Spanish](docs/CONTINUIDAD.md)
 
 ## Licensing
 

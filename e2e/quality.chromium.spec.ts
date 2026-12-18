@@ -16,6 +16,7 @@ test("static city pages, headers and redirects", async ({ request }) => {
       expect(response.headers()["x-content-type-options"]).toBe("nosniff");
       const html = await response.text();
       expect(html).toContain(guide[lang]);
+      expect(html).not.toContain("atlas-guides");
       const links = Array.from(
         html.matchAll(/<a [^>]*href="([^"]+)"/g),
         (match) => match[1],
