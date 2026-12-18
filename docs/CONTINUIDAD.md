@@ -87,7 +87,7 @@ Onda solicita la señal de Radio Browser al pulsar Play y mantiene la selección
 
 ## Repositorio y entorno
 
-- Repositorio público [matiarias/radio-arias](https://github.com/matiarias/radio-arias), licencia MIT para el código. Carpeta real `C:\Users\matta\Documents\ChatGPT\radio-arias`. La carpeta hermana `nuevo-proyecto` contiene prototipos.
+- Repositorio público [matiarias/radio-atlas](https://github.com/matiarias/radio-atlas), licencia MIT para el código. Carpeta real `C:\Users\matta\Documents\ChatGPT\radio-arias`. La carpeta hermana `nuevo-proyecto` contiene prototipos.
 - Antes de seguir, revisar `git status -sb`, `git diff --stat` y `git ls-files --others --exclude-standard`. No restaurar archivos ni limpiar el árbol. Hay capturas de Halo históricas que no forman parte del diseño elegido.
 - Desarrollo en Windows con Node 24 y npm. Si no está levantado, ejecutar `npm.cmd run dev -- --port 3218` dentro de radio-arias. Usar [localhost](http://localhost:3218/) siempre con el mismo host. 127.0.0.1 y localhost tienen almacenamientos distintos.
 - Stack de package.json al revisar, Next.js 16.5.1 App Router, React 19.3.1, TypeScript 6.0.3 estricto, Tailwind 4.3.5, Motion 15.0.2 y MapLibre GL JS 6.22.0. Mantener el repositorio único full stack, sin PostgreSQL, sin cuentas ni servicios de pago en el MVP.

@@ -530,31 +530,6 @@ export function Horizon({
             </div>
           </section>
         </div>
-        <details className="wrap atlas-guides">
-          <summary>{t("Radios FM por país y ciudad")}</summary>
-          <p>
-            {t(
-              "¿Te gusta descubrir radios del mundo? En Radio Atlas podés escuchar emisoras de América en vivo. Elegí una ciudad o recorré el mapa para encontrar más señales.",
-            )}
-          </p>
-          <div>
-            {guides
-              .filter((item) => item.id !== guide?.id)
-              .map((item) => {
-                const destination = cities.find((c) => c.id === item.id);
-                if (!destination) return null;
-                return (
-                  <a
-                    key={item.id}
-                    href={pageInfo(lang, item).path}
-                    onClick={(event) => followGuide(event, destination)}
-                  >
-                    {area(destination.country)} · {item[lang]}
-                  </a>
-                );
-              })}
-          </div>
-        </details>
         <div className="wrap end flex items-center justify-between">
           <MemorialEntry open={() => open("Homenaje")} />
           <button onClick={() => open("Privacidad")}>{t("Privacidad")}</button>
