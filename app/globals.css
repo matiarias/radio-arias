@@ -80,6 +80,15 @@ body {
   fill: currentColor;
 }
 
+@media (pointer: coarse) {
+  html,
+  dialog,
+  .geography,
+  .city-list,
+  .studio article {
+    touch-action: pan-x pan-y;
+  }
+}
 button:disabled {
   opacity: 0.45;
   cursor: default;
@@ -617,6 +626,7 @@ input:not([type="range"]) {
 }
 
 dialog input[type="search"] {
+  font-size: 1rem;
   transition: border-color var(--feedback);
 }
 dialog input[type="search"]:focus {

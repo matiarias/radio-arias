@@ -8,7 +8,7 @@ import { OndaPlayer, type TuningControls } from "./onda-player";
 import { discoverySeed, useDiscovery } from "./use-discovery";
 import { anchorItinerary, asCity, mapHighlights, searchSuggestions } from "@/lib/discovery";
 import { FiCrosshair, FiShuffle } from "react-icons/fi";
-import { useRef, useState, useReducer, useEffect, useMemo } from "react";
+import { useRef, useState, useReducer, useEffect, useLayoutEffect, useMemo } from "react";
 import Image from "next/image";
 import { guides, pageInfo } from "@/lib/guides";
 import { usePageInfo } from "./use-page-info";
@@ -93,6 +93,14 @@ export function Horizon({
     city: initialCity ?? cities[0].id,
     ready: false,
   });
+  useEffect(() => {
+    // Safari can also deliver a page pinch as a native gesture event.
+    function preventPagePinch(event: Event) {
+      if (window.matchMedia("(pointer: coarse)").matches) event.preventDefault();
+    }
+    document.addEventListener("gesturestart", preventPagePinch, { passive: false });
+    return () => document.removeEventListener("gesturestart", preventPagePinch);
+  }, []);
   const [panel, setPanel] = useState<Panel>();
   const [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -240,10 +248,15 @@ export function Horizon({
       /* Keep session state in memory. */
     }
   }, [state]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!panel) return;
-    dialog.current?.showModal();
-    if (panel === "Buscar" || panel === "Ciudades") dialog.current?.querySelector("input")?.focus();
+    const modal = dialog.current;
+    if (!modal) return;
+    modal.showModal();
+    const search = panel === "Buscar" || panel === "Ciudades";
+    modal.querySelector<HTMLElement>(search ? 'input[type="search"]' : "#heading")?.focus({
+      preventScroll: true,
+    });
   }, [panel]);
   function open(value: Panel) {
     if (value === "Buscar") {
@@ -586,7 +599,9 @@ export function Horizon({
         }
       >
         <div className="flex items-center justify-between">
-          <h2 id="heading">{panel && t(panel)}</h2>
+          <h2 id="heading" tabIndex={-1}>
+            {panel && t(panel)}
+          </h2>
           <button aria-label={t("Cerrar")} onClick={() => dialog.current?.close()}>
             <FiX />
           </button>
